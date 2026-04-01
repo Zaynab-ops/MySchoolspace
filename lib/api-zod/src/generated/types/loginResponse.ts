@@ -5,9 +5,9 @@
  * School Fee Management System API
  * OpenAPI spec version: 0.1.0
  */
-import type { Admin } from "./admin";
+import type { AdminWithSchool } from "./adminWithSchool";
 
 export interface LoginResponse {
-  admin: Admin;
+  admin: AdminWithSchool;
   message: string;
 }

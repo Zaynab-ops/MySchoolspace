@@ -11,6 +11,8 @@ tags:
     description: Health operations
   - name: auth
     description: Authentication operations
+  - name: schools
+    description: School management
   - name: students
     description: Student management
   - name: fee-structures
@@ -87,7 +89,74 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Admin"
+                $ref: "#/components/schemas/AdminWithSchool"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /schools/register:
+    post:
+      operationId: registerSchool
+      tags: [schools]
+      summary: Register a new school with an admin account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterSchoolBody"
+      responses:
+        "201":
+          description: School registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /schools/me:
+    get:
+      operationId: getMySchool
+      tags: [schools]
+      summary: Get current school info
+      responses:
+        "200":
+          description: School details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateMySchool
+      tags: [schools]
+      summary: Update current school info
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSchoolBody"
+      responses:
+        "200":
+          description: School updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
         "401":
           description: Not authenticated
           content:
@@ -99,7 +168,7 @@ paths:
     get:
       operationId: listStudents
       tags: [students]
-      summary: List all students
+      summary: List all students in the current school
       parameters:
         - in: query
           name: search
@@ -219,7 +288,7 @@ paths:
     get:
       operationId: listFeeStructures
       tags: [fee-structures]
-      summary: List all fee structures
+      summary: List all fee structures for the current school
       responses:
         "200":
           description: List of fee structures
@@ -232,7 +301,7 @@ paths:
     post:
       operationId: createFeeStructure
       tags: [fee-structures]
-      summary: Create a fee structure and auto-generate invoices
+      summary: Create a fee structure and auto-generate invoices for all students
       requestBody:
         required: true
         content:
@@ -301,7 +370,7 @@ paths:
     get:
       operationId: listInvoices
       tags: [invoices]
-      summary: List invoices
+      summary: List invoices for the current school
       parameters:
         - in: query
           name: studentId
@@ -355,7 +424,7 @@ paths:
     get:
       operationId: listPayments
       tags: [payments]
-      summary: List all payments
+      summary: List all payments for the current school
       parameters:
         - in: query
           name: studentId
@@ -448,7 +517,7 @@ paths:
     get:
       operationId: getDashboardSummary
       tags: [dashboard]
-      summary: Get dashboard summary statistics
+      summary: Get dashboard summary statistics for the current school
       responses:
         "200":
           description: Dashboard summary
@@ -461,7 +530,7 @@ paths:
     get:
       operationId: getRecentPayments
       tags: [dashboard]
-      summary: Get recent payment activity
+      summary: Get recent payment activity for the current school
       responses:
         "200":
           description: Recent payments
@@ -476,7 +545,7 @@ paths:
     get:
       operationId: getClassBreakdown
       tags: [dashboard]
-      summary: Get fee collection breakdown by class
+      summary: Get fee collection breakdown by class for the current school
       responses:
         "200":
           description: Class breakdown
@@ -513,6 +582,62 @@ components:
       required:
         - message
 
+    School:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        address:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - createdAt
+
+    UpdateSchoolBody:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+
+    RegisterSchoolBody:
+      type: object
+      properties:
+        schoolName:
+          type: string
+        schoolAddress:
+          type: string
+        schoolPhone:
+          type: string
+        schoolEmail:
+          type: string
+        adminName:
+          type: string
+        adminEmail:
+          type: string
+        adminPassword:
+          type: string
+      required:
+        - schoolName
+        - adminName
+        - adminEmail
+        - adminPassword
+
     Admin:
       type: object
       properties:
@@ -522,10 +647,33 @@ components:
           type: string
         name:
           type: string
+        schoolId:
+          type: integer
       required:
         - id
         - email
         - name
+        - schoolId
+
+    AdminWithSchool:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        schoolId:
+          type: integer
+        schoolName:
+          type: string
+      required:
+        - id
+        - email
+        - name
+        - schoolId
+        - schoolName
 
     LoginBody:
       type: object
@@ -542,7 +690,7 @@ components:
       type: object
       properties:
         admin:
-          $ref: "#/components/schemas/Admin"
+          $ref: "#/components/schemas/AdminWithSchool"
         message:
           type: string
       required:
@@ -553,6 +701,8 @@ components:
       type: object
       properties:
         id:
+          type: integer
+        schoolId:
           type: integer
         name:
           type: string
@@ -570,6 +720,7 @@ components:
           format: date-time
       required:
         - id
+        - schoolId
         - name
         - admissionNumber
         - class
@@ -611,6 +762,8 @@ components:
       properties:
         id:
           type: integer
+        schoolId:
+          type: integer
         name:
           type: string
         amount:
@@ -627,6 +780,7 @@ components:
           format: date-time
       required:
         - id
+        - schoolId
         - name
         - amount
         - dueDate

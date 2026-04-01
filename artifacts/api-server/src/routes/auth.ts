@@ -1,9 +1,9 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcrypt";
-import { db, adminsTable } from "@workspace/db";
+import { db, adminsTable, schoolsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { LoginBody } from "@workspace/api-zod";
-import { SESSION_ADMIN_KEY } from "../lib/session.js";
+import { SESSION_ADMIN_KEY, SESSION_SCHOOL_KEY } from "../lib/session.js";
 
 const router: IRouter = Router();
 
@@ -28,11 +28,20 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     return;
   }
 
+  const [school] = await db.select().from(schoolsTable).where(eq(schoolsTable.id, admin.schoolId));
+
   const session = req.session as Record<string, unknown>;
   session[SESSION_ADMIN_KEY] = admin.id;
+  session[SESSION_SCHOOL_KEY] = admin.schoolId;
 
   res.json({
-    admin: { id: admin.id, email: admin.email, name: admin.name },
+    admin: {
+      id: admin.id,
+      email: admin.email,
+      name: admin.name,
+      schoolId: admin.schoolId,
+      schoolName: school?.name ?? "",
+    },
     message: "Login successful",
   });
 });
@@ -58,7 +67,15 @@ router.get("/auth/me", async (req, res): Promise<void> => {
     return;
   }
 
-  res.json({ id: admin.id, email: admin.email, name: admin.name });
+  const [school] = await db.select().from(schoolsTable).where(eq(schoolsTable.id, admin.schoolId));
+
+  res.json({
+    id: admin.id,
+    email: admin.email,
+    name: admin.name,
+    schoolId: admin.schoolId,
+    schoolName: school?.name ?? "",
+  });
 });
 
 export default router;

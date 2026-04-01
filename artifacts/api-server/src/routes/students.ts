@@ -9,20 +9,21 @@ import {
   DeleteStudentParams,
   ListStudentsQueryParams,
 } from "@workspace/api-zod";
-import { requireAuth } from "../lib/session.js";
+import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
 
 router.use(requireAuth);
 
 router.get("/students", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
   const params = ListStudentsQueryParams.safeParse(req.query);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
 
-  const conditions = [];
+  const conditions = [eq(studentsTable.schoolId, schoolId)];
   if (params.data.search) {
     conditions.push(
       sql`(${ilike(studentsTable.name, `%${params.data.search}%`)} OR ${ilike(studentsTable.admissionNumber, `%${params.data.search}%`)})`
@@ -32,32 +33,35 @@ router.get("/students", async (req, res): Promise<void> => {
     conditions.push(eq(studentsTable.class, params.data.class));
   }
 
-  const students = conditions.length > 0
-    ? await db.select().from(studentsTable).where(and(...conditions)).orderBy(studentsTable.name)
-    : await db.select().from(studentsTable).orderBy(studentsTable.name);
-
+  const students = await db.select().from(studentsTable).where(and(...conditions)).orderBy(studentsTable.name);
   res.json(students);
 });
 
 router.post("/students", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
   const parsed = CreateStudentBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
     return;
   }
 
-  const [student] = await db.insert(studentsTable).values(parsed.data).returning();
+  const [student] = await db.insert(studentsTable).values({ ...parsed.data, schoolId }).returning();
   res.status(201).json(student);
 });
 
 router.get("/students/:id", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
   const params = GetStudentParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
 
-  const [student] = await db.select().from(studentsTable).where(eq(studentsTable.id, params.data.id));
+  const [student] = await db
+    .select()
+    .from(studentsTable)
+    .where(and(eq(studentsTable.id, params.data.id), eq(studentsTable.schoolId, schoolId)));
+
   if (!student) {
     res.status(404).json({ error: "Student not found" });
     return;
@@ -67,6 +71,7 @@ router.get("/students/:id", async (req, res): Promise<void> => {
 });
 
 router.patch("/students/:id", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
   const params = UpdateStudentParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -82,7 +87,7 @@ router.patch("/students/:id", async (req, res): Promise<void> => {
   const [student] = await db
     .update(studentsTable)
     .set({ ...parsed.data, updatedAt: new Date() })
-    .where(eq(studentsTable.id, params.data.id))
+    .where(and(eq(studentsTable.id, params.data.id), eq(studentsTable.schoolId, schoolId)))
     .returning();
 
   if (!student) {
@@ -94,13 +99,18 @@ router.patch("/students/:id", async (req, res): Promise<void> => {
 });
 
 router.delete("/students/:id", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
   const params = DeleteStudentParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
 
-  const [student] = await db.delete(studentsTable).where(eq(studentsTable.id, params.data.id)).returning();
+  const [student] = await db
+    .delete(studentsTable)
+    .where(and(eq(studentsTable.id, params.data.id), eq(studentsTable.schoolId, schoolId)))
+    .returning();
+
   if (!student) {
     res.status(404).json({ error: "Student not found" });
     return;

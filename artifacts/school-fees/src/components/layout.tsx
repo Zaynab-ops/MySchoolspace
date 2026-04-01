@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { useGetMe, useLogout, getGetMeQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { LayoutDashboard, Users, CreditCard, FileText, Send, LogOut, Loader2, GraduationCap, DollarSign } from "lucide-react";
+import { LayoutDashboard, Users, CreditCard, FileText, Send, LogOut, Loader2, GraduationCap, DollarSign, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface LayoutProps {
@@ -51,6 +51,8 @@ export default function Layout({ children }: LayoutProps) {
     { href: "/sms", label: "SMS Reminders", icon: Send },
   ];
 
+  const schoolName = (user as { schoolName?: string }).schoolName ?? "My School";
+
   return (
     <div className="min-h-[100dvh] flex bg-muted/20">
       {/* Sidebar */}
@@ -59,7 +61,10 @@ export default function Layout({ children }: LayoutProps) {
           <div className="bg-primary/20 p-1.5 rounded-md">
             <GraduationCap className="h-5 w-5 text-primary" />
           </div>
-          <span className="font-bold text-lg tracking-tight">SchoolFee</span>
+          <div className="overflow-hidden">
+            <span className="font-bold text-sm tracking-tight block truncate">{schoolName}</span>
+            <span className="text-[10px] text-sidebar-foreground/50 uppercase tracking-widest">Fee Management</span>
+          </div>
         </div>
         
         <div className="flex-1 overflow-y-auto py-6 px-4 space-y-1">
@@ -82,14 +87,18 @@ export default function Layout({ children }: LayoutProps) {
         </div>
         
         <div className="p-4 border-t border-sidebar-border bg-sidebar/50">
-          <div className="flex items-center gap-3 px-2 mb-4">
-            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold uppercase">
+          <div className="flex items-center gap-3 px-2 mb-3">
+            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold uppercase flex-shrink-0">
               {user.name.charAt(0)}
             </div>
             <div className="overflow-hidden">
               <p className="text-sm font-medium truncate">{user.name}</p>
               <p className="text-xs text-sidebar-foreground/60 truncate">{user.email}</p>
             </div>
+          </div>
+          <div className="flex items-center gap-2 px-2 mb-3 text-xs text-sidebar-foreground/50">
+            <Building2 className="h-3 w-3 flex-shrink-0" />
+            <span className="truncate">{schoolName}</span>
           </div>
           <Button 
             variant="outline" 
@@ -108,7 +117,7 @@ export default function Layout({ children }: LayoutProps) {
         <header className="h-16 md:hidden flex items-center px-4 border-b bg-background sticky top-0 z-20">
           <div className="font-bold text-lg tracking-tight flex items-center gap-2">
              <GraduationCap className="h-5 w-5 text-primary" />
-             SchoolFee
+             {schoolName}
           </div>
         </header>
         <div className="flex-1 p-6 md:p-8 max-w-7xl mx-auto w-full">

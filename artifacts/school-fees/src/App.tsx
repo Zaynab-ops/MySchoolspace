@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 
 import Layout from "@/components/layout";
 import LoginPage from "@/pages/login";
+import RegisterPage from "@/pages/register";
 import DashboardPage from "@/pages/dashboard";
 import StudentsPage from "@/pages/students/index";
 import StudentFormPage from "@/pages/students/form";
@@ -31,6 +32,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={LoginPage} />
+      <Route path="/register" component={RegisterPage} />
       
       {/* Protected Routes wrapped in Layout */}
       <Route path="/">

@@ -27,6 +27,8 @@ export const LoginResponse = zod.object({
     id: zod.number(),
     email: zod.string(),
     name: zod.string(),
+    schoolId: zod.number(),
+    schoolName: zod.string(),
   }),
   message: zod.string(),
 });
@@ -45,10 +47,56 @@ export const GetMeResponse = zod.object({
   id: zod.number(),
   email: zod.string(),
   name: zod.string(),
+  schoolId: zod.number(),
+  schoolName: zod.string(),
 });
 
 /**
- * @summary List all students
+ * @summary Register a new school with an admin account
+ */
+export const RegisterSchoolBody = zod.object({
+  schoolName: zod.string(),
+  schoolAddress: zod.string().optional(),
+  schoolPhone: zod.string().optional(),
+  schoolEmail: zod.string().optional(),
+  adminName: zod.string(),
+  adminEmail: zod.string(),
+  adminPassword: zod.string(),
+});
+
+/**
+ * @summary Get current school info
+ */
+export const GetMySchoolResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  address: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update current school info
+ */
+export const UpdateMySchoolBody = zod.object({
+  name: zod.string().optional(),
+  address: zod.string().optional(),
+  phone: zod.string().optional(),
+  email: zod.string().optional(),
+});
+
+export const UpdateMySchoolResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  address: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary List all students in the current school
  */
 export const ListStudentsQueryParams = zod.object({
   search: zod.coerce.string().optional(),
@@ -57,6 +105,7 @@ export const ListStudentsQueryParams = zod.object({
 
 export const ListStudentsResponseItem = zod.object({
   id: zod.number(),
+  schoolId: zod.number(),
   name: zod.string(),
   admissionNumber: zod.string(),
   class: zod.string(),
@@ -85,6 +134,7 @@ export const GetStudentParams = zod.object({
 
 export const GetStudentResponse = zod.object({
   id: zod.number(),
+  schoolId: zod.number(),
   name: zod.string(),
   admissionNumber: zod.string(),
   class: zod.string(),
@@ -109,6 +159,7 @@ export const UpdateStudentBody = zod.object({
 
 export const UpdateStudentResponse = zod.object({
   id: zod.number(),
+  schoolId: zod.number(),
   name: zod.string(),
   admissionNumber: zod.string(),
   class: zod.string(),
@@ -125,10 +176,11 @@ export const DeleteStudentParams = zod.object({
 });
 
 /**
- * @summary List all fee structures
+ * @summary List all fee structures for the current school
  */
 export const ListFeeStructuresResponseItem = zod.object({
   id: zod.number(),
+  schoolId: zod.number(),
   name: zod.string(),
   amount: zod.number(),
   dueDate: zod.coerce.date(),
@@ -141,7 +193,7 @@ export const ListFeeStructuresResponse = zod.array(
 );
 
 /**
- * @summary Create a fee structure and auto-generate invoices
+ * @summary Create a fee structure and auto-generate invoices for all students
  */
 export const CreateFeeStructureBody = zod.object({
   name: zod.string(),
@@ -159,6 +211,7 @@ export const GetFeeStructureParams = zod.object({
 
 export const GetFeeStructureResponse = zod.object({
   id: zod.number(),
+  schoolId: zod.number(),
   name: zod.string(),
   amount: zod.number(),
   dueDate: zod.coerce.date(),
@@ -175,7 +228,7 @@ export const DeleteFeeStructureParams = zod.object({
 });
 
 /**
- * @summary List invoices
+ * @summary List invoices for the current school
  */
 export const ListInvoicesQueryParams = zod.object({
   studentId: zod.coerce.number().optional(),
@@ -224,7 +277,7 @@ export const GetInvoiceResponse = zod.object({
 });
 
 /**
- * @summary List all payments
+ * @summary List all payments for the current school
  */
 export const ListPaymentsQueryParams = zod.object({
   studentId: zod.coerce.number().optional(),
@@ -274,7 +327,7 @@ export const SendSmsRemindersResponse = zod.object({
 });
 
 /**
- * @summary Get dashboard summary statistics
+ * @summary Get dashboard summary statistics for the current school
  */
 export const GetDashboardSummaryResponse = zod.object({
   totalStudents: zod.number(),
@@ -288,7 +341,7 @@ export const GetDashboardSummaryResponse = zod.object({
 });
 
 /**
- * @summary Get recent payment activity
+ * @summary Get recent payment activity for the current school
  */
 export const GetRecentPaymentsResponseItem = zod.object({
   id: zod.number(),
@@ -308,7 +361,7 @@ export const GetRecentPaymentsResponse = zod.array(
 );
 
 /**
- * @summary Get fee collection breakdown by class
+ * @summary Get fee collection breakdown by class for the current school
  */
 export const GetClassBreakdownResponseItem = zod.object({
   class: zod.string(),

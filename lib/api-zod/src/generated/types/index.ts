@@ -7,6 +7,7 @@
  */
 
 export * from "./admin";
+export * from "./adminWithSchool";
 export * from "./classBreakdown";
 export * from "./createFeeStructureBody";
 export * from "./createStudentBody";
@@ -26,7 +27,10 @@ export * from "./messageResponse";
 export * from "./payment";
 export * from "./paymentWithStudent";
 export * from "./recordPaymentBody";
+export * from "./registerSchoolBody";
+export * from "./school";
 export * from "./sendRemindersBody";
 export * from "./smsRemindersResponse";
 export * from "./student";
+export * from "./updateSchoolBody";
 export * from "./updateStudentBody";

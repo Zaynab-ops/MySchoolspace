@@ -5,7 +5,7 @@ import {
   GetInvoiceParams,
   ListInvoicesQueryParams,
 } from "@workspace/api-zod";
-import { requireAuth } from "../lib/session.js";
+import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
 
@@ -42,13 +42,14 @@ function formatInvoice(row: Record<string, unknown>) {
 }
 
 router.get("/invoices", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
   const params = ListInvoicesQueryParams.safeParse(req.query);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
 
-  const conditions = [];
+  const conditions = [eq(studentsTable.schoolId, schoolId)];
   if (params.data.studentId) {
     conditions.push(eq(invoicesTable.studentId, params.data.studentId));
   }
@@ -59,21 +60,21 @@ router.get("/invoices", async (req, res): Promise<void> => {
     conditions.push(eq(invoicesTable.status, params.data.status));
   }
 
-  const invoices = conditions.length > 0
-    ? await buildInvoiceSelect().where(and(...conditions)).orderBy(invoicesTable.createdAt)
-    : await buildInvoiceSelect().orderBy(invoicesTable.createdAt);
-
+  const invoices = await buildInvoiceSelect().where(and(...conditions)).orderBy(invoicesTable.createdAt);
   res.json(invoices.map(formatInvoice));
 });
 
 router.get("/invoices/:id", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
   const params = GetInvoiceParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
     return;
   }
 
-  const [invoice] = await buildInvoiceSelect().where(eq(invoicesTable.id, params.data.id));
+  const [invoice] = await buildInvoiceSelect().where(
+    and(eq(invoicesTable.id, params.data.id), eq(studentsTable.schoolId, schoolId))
+  );
   if (!invoice) {
     res.status(404).json({ error: "Invoice not found" });
     return;

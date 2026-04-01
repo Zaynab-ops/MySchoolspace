@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useLogin, getGetMeQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -65,9 +65,7 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-              </div>
+              <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
                 type="password"
@@ -91,8 +89,16 @@ export default function LoginPage() {
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="flex justify-center text-xs text-muted-foreground border-t pt-4">
-          &copy; {new Date().getFullYear()} School Fee Management System
+        <CardFooter className="flex flex-col gap-3 border-t pt-4">
+          <p className="text-sm text-muted-foreground text-center">
+            New school?{" "}
+            <Link href="/register" className="text-primary font-medium hover:underline">
+              Register your school
+            </Link>
+          </p>
+          <p className="text-xs text-muted-foreground text-center">
+            &copy; {new Date().getFullYear()} School Fee Management System
+          </p>
         </CardFooter>
       </Card>
     </div>

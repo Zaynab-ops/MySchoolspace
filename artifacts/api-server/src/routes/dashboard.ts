@@ -1,17 +1,30 @@
 import { Router, type IRouter } from "express";
 import { db, invoicesTable, paymentsTable, studentsTable, feeStructuresTable } from "@workspace/db";
-import { eq, sum, count } from "drizzle-orm";
-import { requireAuth } from "../lib/session.js";
+import { eq, sum, count, and } from "drizzle-orm";
+import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
 
 router.use(requireAuth);
 
 router.get("/dashboard/summary", async (req, res): Promise<void> => {
-  const [studentCount] = await db.select({ count: count() }).from(studentsTable);
+  const schoolId = getSessionSchoolId(req);
+
+  const [studentCount] = await db
+    .select({ count: count() })
+    .from(studentsTable)
+    .where(eq(studentsTable.schoolId, schoolId));
+
   const invoiceStats = await db
-    .select({ status: invoicesTable.status, cnt: count(), totalAmount: sum(invoicesTable.amount), totalPaid: sum(invoicesTable.amountPaid) })
+    .select({
+      status: invoicesTable.status,
+      cnt: count(),
+      totalAmount: sum(invoicesTable.amount),
+      totalPaid: sum(invoicesTable.amountPaid),
+    })
     .from(invoicesTable)
+    .innerJoin(studentsTable, eq(invoicesTable.studentId, studentsTable.id))
+    .where(eq(studentsTable.schoolId, schoolId))
     .groupBy(invoicesTable.status);
 
   let totalFeesCollected = 0;
@@ -41,6 +54,8 @@ router.get("/dashboard/summary", async (req, res): Promise<void> => {
 });
 
 router.get("/dashboard/recent-payments", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
+
   const recent = await db
     .select({
       id: paymentsTable.id,
@@ -56,7 +71,7 @@ router.get("/dashboard/recent-payments", async (req, res): Promise<void> => {
       feeStructureName: feeStructuresTable.name,
     })
     .from(paymentsTable)
-    .innerJoin(studentsTable, eq(paymentsTable.studentId, studentsTable.id))
+    .innerJoin(studentsTable, and(eq(paymentsTable.studentId, studentsTable.id), eq(studentsTable.schoolId, schoolId)))
     .innerJoin(invoicesTable, eq(paymentsTable.invoiceId, invoicesTable.id))
     .innerJoin(feeStructuresTable, eq(invoicesTable.feeStructureId, feeStructuresTable.id))
     .orderBy(paymentsTable.createdAt)
@@ -66,8 +81,17 @@ router.get("/dashboard/recent-payments", async (req, res): Promise<void> => {
 });
 
 router.get("/dashboard/class-breakdown", async (req, res): Promise<void> => {
-  const students = await db.select().from(studentsTable);
-  const invoices = await db.select().from(invoicesTable);
+  const schoolId = getSessionSchoolId(req);
+
+  const students = await db
+    .select()
+    .from(studentsTable)
+    .where(eq(studentsTable.schoolId, schoolId));
+
+  const invoices = await db
+    .select({ inv: invoicesTable, studentId: studentsTable.id, class: studentsTable.class })
+    .from(invoicesTable)
+    .innerJoin(studentsTable, and(eq(invoicesTable.studentId, studentsTable.id), eq(studentsTable.schoolId, schoolId)));
 
   const classMap = new Map<string, { studentCount: number; totalExpected: number; totalCollected: number }>();
 
@@ -78,14 +102,12 @@ router.get("/dashboard/class-breakdown", async (req, res): Promise<void> => {
     classMap.get(s.class)!.studentCount++;
   }
 
-  const studentClassMap = new Map(students.map((s) => [s.id, s.class]));
-
-  for (const inv of invoices) {
-    const cls = studentClassMap.get(inv.studentId);
+  for (const row of invoices) {
+    const cls = row.class;
     if (cls && classMap.has(cls)) {
       const entry = classMap.get(cls)!;
-      entry.totalExpected += Number(inv.amount);
-      entry.totalCollected += Number(inv.amountPaid);
+      entry.totalExpected += Number(row.inv.amount);
+      entry.totalCollected += Number(row.inv.amountPaid);
     }
   }
 

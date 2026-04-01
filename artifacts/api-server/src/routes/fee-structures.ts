@@ -1,23 +1,32 @@
 import { Router, type IRouter } from "express";
 import { db, feeStructuresTable, invoicesTable, studentsTable } from "@workspace/db";
-import { eq, count } from "drizzle-orm";
+import { eq, count, and } from "drizzle-orm";
 import {
   CreateFeeStructureBody,
   GetFeeStructureParams,
   DeleteFeeStructureParams,
 } from "@workspace/api-zod";
-import { requireAuth } from "../lib/session.js";
+import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
 
 router.use(requireAuth);
 
 router.get("/fee-structures", async (req, res): Promise<void> => {
-  const structures = await db.select().from(feeStructuresTable).orderBy(feeStructuresTable.createdAt);
+  const schoolId = getSessionSchoolId(req);
+  const structures = await db
+    .select()
+    .from(feeStructuresTable)
+    .where(eq(feeStructuresTable.schoolId, schoolId))
+    .orderBy(feeStructuresTable.createdAt);
+
   const invoiceCounts = await db
     .select({ feeStructureId: invoicesTable.feeStructureId, count: count() })
     .from(invoicesTable)
+    .innerJoin(studentsTable, eq(invoicesTable.studentId, studentsTable.id))
+    .where(eq(studentsTable.schoolId, schoolId))
     .groupBy(invoicesTable.feeStructureId);
+
   const countMap = new Map(invoiceCounts.map((r) => [r.feeStructureId, Number(r.count)]));
   const result = structures.map((s) => ({
     ...s,
@@ -28,6 +37,7 @@ router.get("/fee-structures", async (req, res): Promise<void> => {
 });
 
 router.post("/fee-structures", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
   const parsed = CreateFeeStructureBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -37,6 +47,7 @@ router.post("/fee-structures", async (req, res): Promise<void> => {
   const [feeStructure] = await db
     .insert(feeStructuresTable)
     .values({
+      schoolId,
       name: parsed.data.name,
       amount: String(parsed.data.amount),
       dueDate: new Date(parsed.data.dueDate),
@@ -44,7 +55,7 @@ router.post("/fee-structures", async (req, res): Promise<void> => {
     })
     .returning();
 
-  const students = await db.select().from(studentsTable);
+  const students = await db.select().from(studentsTable).where(eq(studentsTable.schoolId, schoolId));
   if (students.length > 0) {
     await db.insert(invoicesTable).values(
       students.map((s) => ({
@@ -65,6 +76,7 @@ router.post("/fee-structures", async (req, res): Promise<void> => {
 });
 
 router.get("/fee-structures/:id", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
   const params = GetFeeStructureParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -74,7 +86,7 @@ router.get("/fee-structures/:id", async (req, res): Promise<void> => {
   const [structure] = await db
     .select()
     .from(feeStructuresTable)
-    .where(eq(feeStructuresTable.id, params.data.id));
+    .where(and(eq(feeStructuresTable.id, params.data.id), eq(feeStructuresTable.schoolId, schoolId)));
 
   if (!structure) {
     res.status(404).json({ error: "Fee structure not found" });
@@ -90,6 +102,7 @@ router.get("/fee-structures/:id", async (req, res): Promise<void> => {
 });
 
 router.delete("/fee-structures/:id", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
   const params = DeleteFeeStructureParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -98,7 +111,7 @@ router.delete("/fee-structures/:id", async (req, res): Promise<void> => {
 
   const [structure] = await db
     .delete(feeStructuresTable)
-    .where(eq(feeStructuresTable.id, params.data.id))
+    .where(and(eq(feeStructuresTable.id, params.data.id), eq(feeStructuresTable.schoolId, schoolId)))
     .returning();
 
   if (!structure) {

@@ -8,6 +8,7 @@
 
 export interface Student {
   id: number;
+  schoolId: number;
   name: string;
   admissionNumber: string;
   class: string;

@@ -17,7 +17,7 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
-  Admin,
+  AdminWithSchool,
   ClassBreakdown,
   CreateFeeStructureBody,
   CreateStudentBody,
@@ -35,9 +35,12 @@ import type {
   Payment,
   PaymentWithStudent,
   RecordPaymentBody,
+  RegisterSchoolBody,
+  School,
   SendRemindersBody,
   SmsRemindersResponse,
   Student,
+  UpdateSchoolBody,
   UpdateStudentBody,
 } from "./api.schemas";
 
@@ -299,8 +302,10 @@ export const getGetMeUrl = () => {
   return `/api/auth/me`;
 };
 
-export const getMe = async (options?: RequestInit): Promise<Admin> => {
-  return customFetch<Admin>(getGetMeUrl(), {
+export const getMe = async (
+  options?: RequestInit,
+): Promise<AdminWithSchool> => {
+  return customFetch<AdminWithSchool>(getGetMeUrl(), {
     ...options,
     method: "GET",
   });
@@ -356,7 +361,252 @@ export function useGetMe<
 }
 
 /**
- * @summary List all students
+ * @summary Register a new school with an admin account
+ */
+export const getRegisterSchoolUrl = () => {
+  return `/api/schools/register`;
+};
+
+export const registerSchool = async (
+  registerSchoolBody: RegisterSchoolBody,
+  options?: RequestInit,
+): Promise<LoginResponse> => {
+  return customFetch<LoginResponse>(getRegisterSchoolUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(registerSchoolBody),
+  });
+};
+
+export const getRegisterSchoolMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof registerSchool>>,
+    TError,
+    { data: BodyType<RegisterSchoolBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof registerSchool>>,
+  TError,
+  { data: BodyType<RegisterSchoolBody> },
+  TContext
+> => {
+  const mutationKey = ["registerSchool"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof registerSchool>>,
+    { data: BodyType<RegisterSchoolBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return registerSchool(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RegisterSchoolMutationResult = NonNullable<
+  Awaited<ReturnType<typeof registerSchool>>
+>;
+export type RegisterSchoolMutationBody = BodyType<RegisterSchoolBody>;
+export type RegisterSchoolMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Register a new school with an admin account
+ */
+export const useRegisterSchool = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof registerSchool>>,
+    TError,
+    { data: BodyType<RegisterSchoolBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof registerSchool>>,
+  TError,
+  { data: BodyType<RegisterSchoolBody> },
+  TContext
+> => {
+  return useMutation(getRegisterSchoolMutationOptions(options));
+};
+
+/**
+ * @summary Get current school info
+ */
+export const getGetMySchoolUrl = () => {
+  return `/api/schools/me`;
+};
+
+export const getMySchool = async (options?: RequestInit): Promise<School> => {
+  return customFetch<School>(getGetMySchoolUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMySchoolQueryKey = () => {
+  return [`/api/schools/me`] as const;
+};
+
+export const getGetMySchoolQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMySchool>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMySchool>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMySchoolQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMySchool>>> = ({
+    signal,
+  }) => getMySchool({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMySchool>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMySchoolQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMySchool>>
+>;
+export type GetMySchoolQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get current school info
+ */
+
+export function useGetMySchool<
+  TData = Awaited<ReturnType<typeof getMySchool>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMySchool>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMySchoolQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update current school info
+ */
+export const getUpdateMySchoolUrl = () => {
+  return `/api/schools/me`;
+};
+
+export const updateMySchool = async (
+  updateSchoolBody: UpdateSchoolBody,
+  options?: RequestInit,
+): Promise<School> => {
+  return customFetch<School>(getUpdateMySchoolUrl(), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateSchoolBody),
+  });
+};
+
+export const getUpdateMySchoolMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMySchool>>,
+    TError,
+    { data: BodyType<UpdateSchoolBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateMySchool>>,
+  TError,
+  { data: BodyType<UpdateSchoolBody> },
+  TContext
+> => {
+  const mutationKey = ["updateMySchool"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateMySchool>>,
+    { data: BodyType<UpdateSchoolBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateMySchool(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateMySchoolMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateMySchool>>
+>;
+export type UpdateMySchoolMutationBody = BodyType<UpdateSchoolBody>;
+export type UpdateMySchoolMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update current school info
+ */
+export const useUpdateMySchool = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMySchool>>,
+    TError,
+    { data: BodyType<UpdateSchoolBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateMySchool>>,
+  TError,
+  { data: BodyType<UpdateSchoolBody> },
+  TContext
+> => {
+  return useMutation(getUpdateMySchoolMutationOptions(options));
+};
+
+/**
+ * @summary List all students in the current school
  */
 export const getListStudentsUrl = (params?: ListStudentsParams) => {
   const normalizedParams = new URLSearchParams();
@@ -423,7 +673,7 @@ export type ListStudentsQueryResult = NonNullable<
 export type ListStudentsQueryError = ErrorType<unknown>;
 
 /**
- * @summary List all students
+ * @summary List all students in the current school
  */
 
 export function useListStudents<
@@ -794,7 +1044,7 @@ export const useDeleteStudent = <
 };
 
 /**
- * @summary List all fee structures
+ * @summary List all fee structures for the current school
  */
 export const getListFeeStructuresUrl = () => {
   return `/api/fee-structures`;
@@ -845,7 +1095,7 @@ export type ListFeeStructuresQueryResult = NonNullable<
 export type ListFeeStructuresQueryError = ErrorType<unknown>;
 
 /**
- * @summary List all fee structures
+ * @summary List all fee structures for the current school
  */
 
 export function useListFeeStructures<
@@ -869,7 +1119,7 @@ export function useListFeeStructures<
 }
 
 /**
- * @summary Create a fee structure and auto-generate invoices
+ * @summary Create a fee structure and auto-generate invoices for all students
  */
 export const getCreateFeeStructureUrl = () => {
   return `/api/fee-structures`;
@@ -932,7 +1182,7 @@ export type CreateFeeStructureMutationBody = BodyType<CreateFeeStructureBody>;
 export type CreateFeeStructureMutationError = ErrorType<ErrorResponse>;
 
 /**
- * @summary Create a fee structure and auto-generate invoices
+ * @summary Create a fee structure and auto-generate invoices for all students
  */
 export const useCreateFeeStructure = <
   TError = ErrorType<ErrorResponse>,
@@ -1126,7 +1376,7 @@ export const useDeleteFeeStructure = <
 };
 
 /**
- * @summary List invoices
+ * @summary List invoices for the current school
  */
 export const getListInvoicesUrl = (params?: ListInvoicesParams) => {
   const normalizedParams = new URLSearchParams();
@@ -1193,7 +1443,7 @@ export type ListInvoicesQueryResult = NonNullable<
 export type ListInvoicesQueryError = ErrorType<unknown>;
 
 /**
- * @summary List invoices
+ * @summary List invoices for the current school
  */
 
 export function useListInvoices<
@@ -1307,7 +1557,7 @@ export function useGetInvoice<
 }
 
 /**
- * @summary List all payments
+ * @summary List all payments for the current school
  */
 export const getListPaymentsUrl = (params?: ListPaymentsParams) => {
   const normalizedParams = new URLSearchParams();
@@ -1374,7 +1624,7 @@ export type ListPaymentsQueryResult = NonNullable<
 export type ListPaymentsQueryError = ErrorType<unknown>;
 
 /**
- * @summary List all payments
+ * @summary List all payments for the current school
  */
 
 export function useListPayments<
@@ -1657,7 +1907,7 @@ export const useSendSmsReminders = <
 };
 
 /**
- * @summary Get dashboard summary statistics
+ * @summary Get dashboard summary statistics for the current school
  */
 export const getGetDashboardSummaryUrl = () => {
   return `/api/dashboard/summary`;
@@ -1708,7 +1958,7 @@ export type GetDashboardSummaryQueryResult = NonNullable<
 export type GetDashboardSummaryQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get dashboard summary statistics
+ * @summary Get dashboard summary statistics for the current school
  */
 
 export function useGetDashboardSummary<
@@ -1732,7 +1982,7 @@ export function useGetDashboardSummary<
 }
 
 /**
- * @summary Get recent payment activity
+ * @summary Get recent payment activity for the current school
  */
 export const getGetRecentPaymentsUrl = () => {
   return `/api/dashboard/recent-payments`;
@@ -1783,7 +2033,7 @@ export type GetRecentPaymentsQueryResult = NonNullable<
 export type GetRecentPaymentsQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get recent payment activity
+ * @summary Get recent payment activity for the current school
  */
 
 export function useGetRecentPayments<
@@ -1807,7 +2057,7 @@ export function useGetRecentPayments<
 }
 
 /**
- * @summary Get fee collection breakdown by class
+ * @summary Get fee collection breakdown by class for the current school
  */
 export const getGetClassBreakdownUrl = () => {
   return `/api/dashboard/class-breakdown`;
@@ -1858,7 +2108,7 @@ export type GetClassBreakdownQueryResult = NonNullable<
 export type GetClassBreakdownQueryError = ErrorType<unknown>;
 
 /**
- * @summary Get fee collection breakdown by class
+ * @summary Get fee collection breakdown by class for the current school
  */
 
 export function useGetClassBreakdown<

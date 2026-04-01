@@ -3,13 +3,14 @@ import { db, invoicesTable, studentsTable, feeStructuresTable } from "@workspace
 import { eq, and, ne } from "drizzle-orm";
 import { SendSmsRemindersBody } from "@workspace/api-zod";
 import { sendSms } from "../lib/sms.js";
-import { requireAuth } from "../lib/session.js";
+import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
 
 router.use(requireAuth);
 
 router.post("/sms/send-reminders", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
   const parsed = SendSmsRemindersBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -19,7 +20,7 @@ router.post("/sms/send-reminders", async (req, res): Promise<void> => {
   const [feeStructure] = await db
     .select()
     .from(feeStructuresTable)
-    .where(eq(feeStructuresTable.id, parsed.data.feeStructureId));
+    .where(and(eq(feeStructuresTable.id, parsed.data.feeStructureId), eq(feeStructuresTable.schoolId, schoolId)));
 
   if (!feeStructure) {
     res.status(400).json({ error: "Fee structure not found" });
@@ -36,7 +37,7 @@ router.post("/sms/send-reminders", async (req, res): Promise<void> => {
       status: invoicesTable.status,
     })
     .from(invoicesTable)
-    .innerJoin(studentsTable, eq(invoicesTable.studentId, studentsTable.id))
+    .innerJoin(studentsTable, and(eq(invoicesTable.studentId, studentsTable.id), eq(studentsTable.schoolId, schoolId)))
     .where(
       and(
         eq(invoicesTable.feeStructureId, parsed.data.feeStructureId),

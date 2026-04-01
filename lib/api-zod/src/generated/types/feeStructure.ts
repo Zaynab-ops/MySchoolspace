@@ -8,6 +8,7 @@
 
 export interface FeeStructure {
   id: number;
+  schoolId: number;
   name: string;
   amount: number;
   dueDate: Date;

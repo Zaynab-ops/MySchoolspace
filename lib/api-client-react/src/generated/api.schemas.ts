@@ -17,10 +17,48 @@ export interface MessageResponse {
   message: string;
 }
 
+export interface School {
+  id: number;
+  name: string;
+  /** @nullable */
+  address?: string | null;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  email?: string | null;
+  createdAt: string;
+}
+
+export interface UpdateSchoolBody {
+  name?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+}
+
+export interface RegisterSchoolBody {
+  schoolName: string;
+  schoolAddress?: string;
+  schoolPhone?: string;
+  schoolEmail?: string;
+  adminName: string;
+  adminEmail: string;
+  adminPassword: string;
+}
+
 export interface Admin {
   id: number;
   email: string;
   name: string;
+  schoolId: number;
+}
+
+export interface AdminWithSchool {
+  id: number;
+  email: string;
+  name: string;
+  schoolId: number;
+  schoolName: string;
 }
 
 export interface LoginBody {
@@ -29,12 +67,13 @@ export interface LoginBody {
 }
 
 export interface LoginResponse {
-  admin: Admin;
+  admin: AdminWithSchool;
   message: string;
 }
 
 export interface Student {
   id: number;
+  schoolId: number;
   name: string;
   admissionNumber: string;
   class: string;
@@ -59,6 +98,7 @@ export interface UpdateStudentBody {
 
 export interface FeeStructure {
   id: number;
+  schoolId: number;
   name: string;
   amount: number;
   dueDate: string;
