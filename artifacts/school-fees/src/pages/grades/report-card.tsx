@@ -34,7 +34,7 @@ export default function ReportCardPage() {
           <h1 className="text-3xl font-bold tracking-tight">Report Card</h1>
         </div>
         <div className="flex items-center gap-3">
-          <Select value={selectedYear} onValueChange={setSelectedYear}>
+          <Select value={selectedYear || undefined} onValueChange={setSelectedYear}>
             <SelectTrigger className="w-44"><SelectValue placeholder="Select term" /></SelectTrigger>
             <SelectContent>{years?.map(y => <SelectItem key={y.id} value={String(y.id)}>{y.year} {y.term}</SelectItem>)}</SelectContent>
           </Select>

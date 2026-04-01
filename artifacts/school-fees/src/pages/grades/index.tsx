@@ -87,17 +87,17 @@ export default function GradesPage() {
         <CardHeader>
           <div className="flex items-center gap-4 flex-wrap">
             <div className="flex items-center gap-2 text-sm font-medium"><Filter className="h-4 w-4" /> Filters:</div>
-            <Select value={filterStudent} onValueChange={setFilterStudent}>
+            <Select value={filterStudent || "all"} onValueChange={(v) => setFilterStudent(v === "all" ? "" : v)}>
               <SelectTrigger className="w-48"><SelectValue placeholder="All Students" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Students</SelectItem>
+                <SelectItem value="all">All Students</SelectItem>
                 {students?.map(s => <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Select value={filterYear} onValueChange={setFilterYear}>
+            <Select value={filterYear || "all"} onValueChange={(v) => setFilterYear(v === "all" ? "" : v)}>
               <SelectTrigger className="w-48"><SelectValue placeholder="All Terms" /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Terms</SelectItem>
+                <SelectItem value="all">All Terms</SelectItem>
                 {years?.map(y => <SelectItem key={y.id} value={String(y.id)}>{y.year} {y.term}</SelectItem>)}
               </SelectContent>
             </Select>
@@ -153,21 +153,21 @@ export default function GradesPage() {
           <div className="space-y-3">
             <div className="space-y-1.5">
               <Label>Student *</Label>
-              <Select value={form.studentId} onValueChange={(v) => setForm(p => ({ ...p, studentId: v }))}>
+              <Select value={form.studentId || undefined} onValueChange={(v) => setForm(p => ({ ...p, studentId: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select student" /></SelectTrigger>
                 <SelectContent>{students?.map(s => <SelectItem key={s.id} value={String(s.id)}>{s.name} ({s.admissionNumber})</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>Subject *</Label>
-              <Select value={form.subjectId} onValueChange={(v) => setForm(p => ({ ...p, subjectId: v }))}>
+              <Select value={form.subjectId || undefined} onValueChange={(v) => setForm(p => ({ ...p, subjectId: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select subject" /></SelectTrigger>
                 <SelectContent>{subjects?.map(s => <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>Academic Year / Term *</Label>
-              <Select value={form.academicYearId} onValueChange={(v) => setForm(p => ({ ...p, academicYearId: v }))}>
+              <Select value={form.academicYearId || undefined} onValueChange={(v) => setForm(p => ({ ...p, academicYearId: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select term" /></SelectTrigger>
                 <SelectContent>{years?.map(y => <SelectItem key={y.id} value={String(y.id)}>{y.year} {y.term}</SelectItem>)}</SelectContent>
               </Select>

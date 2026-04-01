@@ -94,8 +94,8 @@ export default function StudentFormPage() {
   const onSubmit = async (data: StudentFormValues) => {
     const clean = {
       ...data,
-      stream: data.stream || undefined,
-      gender: data.gender || undefined,
+      stream: (data.stream && data.stream !== "none") ? data.stream : undefined,
+      gender: (data.gender && data.gender !== "unspecified") ? data.gender : undefined,
       dateOfBirth: data.dateOfBirth || undefined,
       admissionDate: data.admissionDate || undefined,
       parentName: data.parentName || undefined,
@@ -165,7 +165,7 @@ export default function StudentFormPage() {
                 <FormField control={form.control} name="class" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Class / Grade *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value || undefined}>
                       <FormControl><SelectTrigger><SelectValue placeholder="Select class" /></SelectTrigger></FormControl>
                       <SelectContent>{CLASSES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                     </Select>
@@ -175,10 +175,10 @@ export default function StudentFormPage() {
                 <FormField control={form.control} name="stream" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Stream</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value || undefined}>
                       <FormControl><SelectTrigger><SelectValue placeholder="Select stream" /></SelectTrigger></FormControl>
                       <SelectContent>
-                        <SelectItem value="">No Stream</SelectItem>
+                        <SelectItem value="none">No Stream</SelectItem>
                         {STREAMS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
                       </SelectContent>
                     </Select>
@@ -188,10 +188,10 @@ export default function StudentFormPage() {
                 <FormField control={form.control} name="gender" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Gender</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value || undefined}>
                       <FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl>
                       <SelectContent>
-                        <SelectItem value="">Prefer not to say</SelectItem>
+                        <SelectItem value="unspecified">Prefer not to say</SelectItem>
                         {GENDERS.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
                       </SelectContent>
                     </Select>

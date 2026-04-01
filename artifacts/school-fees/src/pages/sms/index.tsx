@@ -71,7 +71,7 @@ export default function SmsRemindersPage() {
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label>Fee Structure *</Label>
-                  <Select value={selectedFee} onValueChange={setSelectedFee}>
+                  <Select value={selectedFee || undefined} onValueChange={setSelectedFee}>
                     <SelectTrigger><SelectValue placeholder="Select fee structure" /></SelectTrigger>
                     <SelectContent>
                       {feeStructures?.map((f) => (
