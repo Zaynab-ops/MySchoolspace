@@ -6,3 +6,9 @@ id = "i7nYvdfwbl_-f4A8lQN2N"
 uri = "file://school-fee-management.tar.gz"
 type = "unspecified"
 title = "School Fee Management System (source code)"
+
+[[outputs]]
+id = "wn53T-6sjuY7Xwan4Jwsa"
+uri = "file://school-management-system.tar.gz"
+type = "unspecified"
+title = "School Management System — Full Source Code"
