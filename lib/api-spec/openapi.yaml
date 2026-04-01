@@ -1,22 +1,35 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: School Fee Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: students
+    description: Student management
+  - name: fee-structures
+    description: Fee structure management
+  - name: invoices
+    description: Invoice management
+  - name: payments
+    description: Payment management
+  - name: sms
+    description: SMS reminder operations
+  - name: dashboard
+    description: Dashboard summary data
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +37,456 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Admin logout
+      responses:
+        "200":
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current admin user
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Admin"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List all students
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: class
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Create a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentBody"
+      responses:
+        "201":
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get a student by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          description: Student not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update a student
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStudentBody"
+      responses:
+        "200":
+          description: Student updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          description: Student not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteStudent
+      tags: [students]
+      summary: Delete a student
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Student deleted
+        "404":
+          description: Student not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /fee-structures:
+    get:
+      operationId: listFeeStructures
+      tags: [fee-structures]
+      summary: List all fee structures
+      responses:
+        "200":
+          description: List of fee structures
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeeStructure"
+    post:
+      operationId: createFeeStructure
+      tags: [fee-structures]
+      summary: Create a fee structure and auto-generate invoices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFeeStructureBody"
+      responses:
+        "201":
+          description: Fee structure created with invoices
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeStructure"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /fee-structures/{id}:
+    get:
+      operationId: getFeeStructure
+      tags: [fee-structures]
+      summary: Get a fee structure by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Fee structure details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeeStructure"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteFeeStructure
+      tags: [fee-structures]
+      summary: Delete a fee structure
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Fee structure deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /invoices:
+    get:
+      operationId: listInvoices
+      tags: [invoices]
+      summary: List invoices
+      parameters:
+        - in: query
+          name: studentId
+          schema:
+            type: integer
+        - in: query
+          name: feeStructureId
+          schema:
+            type: integer
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, partial, paid]
+      responses:
+        "200":
+          description: List of invoices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Invoice"
+
+  /invoices/{id}:
+    get:
+      operationId: getInvoice
+      tags: [invoices]
+      summary: Get an invoice by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invoice details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List all payments
+      parameters:
+        - in: query
+          name: studentId
+          schema:
+            type: integer
+        - in: query
+          name: invoiceId
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+    post:
+      operationId: recordPayment
+      tags: [payments]
+      summary: Record an M-Pesa payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecordPaymentBody"
+      responses:
+        "201":
+          description: Payment recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /payments/{id}:
+    delete:
+      operationId: deletePayment
+      tags: [payments]
+      summary: Delete a payment record
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Payment deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /sms/send-reminders:
+    post:
+      operationId: sendSmsReminders
+      tags: [sms]
+      summary: Send SMS reminders to parents with pending/partial invoices
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendRemindersBody"
+      responses:
+        "200":
+          description: SMS sending result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SmsRemindersResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-payments:
+    get:
+      operationId: getRecentPayments
+      tags: [dashboard]
+      summary: Get recent payment activity
+      responses:
+        "200":
+          description: Recent payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PaymentWithStudent"
+
+  /dashboard/class-breakdown:
+    get:
+      operationId: getClassBreakdown
+      tags: [dashboard]
+      summary: Get fee collection breakdown by class
+      responses:
+        "200":
+          description: Class breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassBreakdown"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +497,356 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    Admin:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - email
+        - name
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        admin:
+          $ref: "#/components/schemas/Admin"
+        message:
+          type: string
+      required:
+        - admin
+        - message
+
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        admissionNumber:
+          type: string
+        class:
+          type: string
+        parentPhone:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - admissionNumber
+        - class
+        - parentPhone
+        - createdAt
+        - updatedAt
+
+    CreateStudentBody:
+      type: object
+      properties:
+        name:
+          type: string
+        admissionNumber:
+          type: string
+        class:
+          type: string
+        parentPhone:
+          type: string
+      required:
+        - name
+        - admissionNumber
+        - class
+        - parentPhone
+
+    UpdateStudentBody:
+      type: object
+      properties:
+        name:
+          type: string
+        admissionNumber:
+          type: string
+        class:
+          type: string
+        parentPhone:
+          type: string
+
+    FeeStructure:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        amount:
+          type: number
+        dueDate:
+          type: string
+          format: date-time
+        description:
+          type: ["string", "null"]
+        invoiceCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - amount
+        - dueDate
+        - invoiceCount
+        - createdAt
+
+    CreateFeeStructureBody:
+      type: object
+      properties:
+        name:
+          type: string
+        amount:
+          type: number
+        dueDate:
+          type: string
+          format: date-time
+        description:
+          type: string
+      required:
+        - name
+        - amount
+        - dueDate
+
+    Invoice:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        feeStructureId:
+          type: integer
+        amount:
+          type: number
+        amountPaid:
+          type: number
+        status:
+          type: string
+          enum: [pending, partial, paid]
+        studentName:
+          type: string
+        admissionNumber:
+          type: string
+        class:
+          type: string
+        parentPhone:
+          type: string
+        feeStructureName:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - studentId
+        - feeStructureId
+        - amount
+        - amountPaid
+        - status
+        - studentName
+        - admissionNumber
+        - class
+        - parentPhone
+        - feeStructureName
+        - dueDate
+        - createdAt
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        invoiceId:
+          type: integer
+        studentId:
+          type: integer
+        amount:
+          type: number
+        transactionId:
+          type: string
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - invoiceId
+        - studentId
+        - amount
+        - transactionId
+        - createdAt
+
+    RecordPaymentBody:
+      type: object
+      properties:
+        invoiceId:
+          type: integer
+        amount:
+          type: number
+        transactionId:
+          type: string
+        notes:
+          type: string
+      required:
+        - invoiceId
+        - amount
+        - transactionId
+
+    PaymentWithStudent:
+      type: object
+      properties:
+        id:
+          type: integer
+        invoiceId:
+          type: integer
+        studentId:
+          type: integer
+        amount:
+          type: number
+        transactionId:
+          type: string
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        studentName:
+          type: string
+        admissionNumber:
+          type: string
+        class:
+          type: string
+        feeStructureName:
+          type: string
+      required:
+        - id
+        - invoiceId
+        - studentId
+        - amount
+        - transactionId
+        - createdAt
+        - studentName
+        - admissionNumber
+        - class
+        - feeStructureName
+
+    SendRemindersBody:
+      type: object
+      properties:
+        feeStructureId:
+          type: integer
+      required:
+        - feeStructureId
+
+    SmsRemindersResponse:
+      type: object
+      properties:
+        sent:
+          type: integer
+        failed:
+          type: integer
+        total:
+          type: integer
+        message:
+          type: string
+      required:
+        - sent
+        - failed
+        - total
+        - message
+
+    DashboardSummary:
+      type: object
+      properties:
+        totalStudents:
+          type: integer
+        totalFeesCollected:
+          type: number
+        totalFeesExpected:
+          type: number
+        totalPendingBalance:
+          type: number
+        invoicesPaid:
+          type: integer
+        invoicesPartial:
+          type: integer
+        invoicesPending:
+          type: integer
+        totalInvoices:
+          type: integer
+      required:
+        - totalStudents
+        - totalFeesCollected
+        - totalFeesExpected
+        - totalPendingBalance
+        - invoicesPaid
+        - invoicesPartial
+        - invoicesPending
+        - totalInvoices
+
+    ClassBreakdown:
+      type: object
+      properties:
+        class:
+          type: string
+        studentCount:
+          type: integer
+        totalExpected:
+          type: number
+        totalCollected:
+          type: number
+        pendingBalance:
+          type: number
+      required:
+        - class
+        - studentCount
+        - totalExpected
+        - totalCollected
+        - pendingBalance

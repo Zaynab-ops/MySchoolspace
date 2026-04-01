@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "School Fee Management"
+version = "1.0.0"
+id = "artifacts/school-fees"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21735
+
+[services.development]
+run = "pnpm --filter @workspace/school-fees run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/school-fees", "run", "build" ]
+publicDir = "artifacts/school-fees/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21735"
+BASE_PATH = "/"
