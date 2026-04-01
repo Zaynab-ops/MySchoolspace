@@ -2,39 +2,35 @@ openapi: 3.1.0
 info:
   title: Api
   version: 0.1.0
-  description: School Fee Management System API
+  description: School Management System API
 servers:
   - url: /api
-    description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: auth
-    description: Authentication operations
   - name: schools
-    description: School management
   - name: students
-    description: Student management
+  - name: parents
+  - name: staff
+  - name: academic-years
+  - name: subjects
+  - name: grades
   - name: fee-structures
-    description: Fee structure management
   - name: invoices
-    description: Invoice management
   - name: payments
-    description: Payment management
+  - name: mpesa
   - name: sms
-    description: SMS reminder operations
+  - name: audit-logs
   - name: dashboard
-    description: Dashboard summary data
 
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
-      summary: Health check
       responses:
         "200":
-          description: Healthy
+          description: OK
           content:
             application/json:
               schema:
@@ -44,7 +40,6 @@ paths:
     post:
       operationId: login
       tags: [auth]
-      summary: Admin login
       requestBody:
         required: true
         content:
@@ -53,13 +48,13 @@ paths:
               $ref: "#/components/schemas/LoginBody"
       responses:
         "200":
-          description: Login successful
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/LoginResponse"
         "401":
-          description: Invalid credentials
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -69,10 +64,9 @@ paths:
     post:
       operationId: logout
       tags: [auth]
-      summary: Admin logout
       responses:
         "200":
-          description: Logout successful
+          description: OK
           content:
             application/json:
               schema:
@@ -82,16 +76,15 @@ paths:
     get:
       operationId: getMe
       tags: [auth]
-      summary: Get current admin user
       responses:
         "200":
-          description: Current user info
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/AdminWithSchool"
         "401":
-          description: Not authenticated
+          description: Unauthorized
           content:
             application/json:
               schema:
@@ -101,7 +94,6 @@ paths:
     post:
       operationId: registerSchool
       tags: [schools]
-      summary: Register a new school with an admin account
       requestBody:
         required: true
         content:
@@ -110,13 +102,13 @@ paths:
               $ref: "#/components/schemas/RegisterSchoolBody"
       responses:
         "201":
-          description: School registered
+          description: Created
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/LoginResponse"
         "400":
-          description: Validation error
+          description: Bad Request
           content:
             application/json:
               schema:
@@ -126,24 +118,16 @@ paths:
     get:
       operationId: getMySchool
       tags: [schools]
-      summary: Get current school info
       responses:
         "200":
-          description: School details
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/School"
-        "401":
-          description: Not authenticated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
     patch:
       operationId: updateMySchool
       tags: [schools]
-      summary: Update current school info
       requestBody:
         required: true
         content:
@@ -152,23 +136,16 @@ paths:
               $ref: "#/components/schemas/UpdateSchoolBody"
       responses:
         "200":
-          description: School updated
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/School"
-        "401":
-          description: Not authenticated
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
 
   /students:
     get:
       operationId: listStudents
       tags: [students]
-      summary: List all students in the current school
       parameters:
         - in: query
           name: search
@@ -180,7 +157,7 @@ paths:
             type: string
       responses:
         "200":
-          description: List of students
+          description: OK
           content:
             application/json:
               schema:
@@ -190,7 +167,6 @@ paths:
     post:
       operationId: createStudent
       tags: [students]
-      summary: Create a new student
       requestBody:
         required: true
         content:
@@ -199,23 +175,16 @@ paths:
               $ref: "#/components/schemas/CreateStudentBody"
       responses:
         "201":
-          description: Student created
+          description: Created
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Student"
-        "400":
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
 
   /students/{id}:
     get:
       operationId: getStudent
       tags: [students]
-      summary: Get a student by ID
       parameters:
         - in: path
           name: id
@@ -224,13 +193,13 @@ paths:
             type: integer
       responses:
         "200":
-          description: Student details
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Student"
         "404":
-          description: Student not found
+          description: Not Found
           content:
             application/json:
               schema:
@@ -238,7 +207,6 @@ paths:
     patch:
       operationId: updateStudent
       tags: [students]
-      summary: Update a student
       parameters:
         - in: path
           name: id
@@ -253,21 +221,14 @@ paths:
               $ref: "#/components/schemas/UpdateStudentBody"
       responses:
         "200":
-          description: Student updated
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Student"
-        "404":
-          description: Student not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
     delete:
       operationId: deleteStudent
       tags: [students]
-      summary: Delete a student
       parameters:
         - in: path
           name: id
@@ -276,22 +237,466 @@ paths:
             type: integer
       responses:
         "204":
-          description: Student deleted
-        "404":
-          description: Student not found
+          description: No Content
+
+  /parents:
+    get:
+      operationId: listParents
+      tags: [parents]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ParentProfile"
+    post:
+      operationId: createParent
+      tags: [parents]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateParentBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParentProfile"
+
+  /parents/login:
+    post:
+      operationId: parentLogin
+      tags: [parents]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParentLoginResponse"
+        "401":
+          description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /parents/logout:
+    post:
+      operationId: parentLogout
+      tags: [parents]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /parents/me:
+    get:
+      operationId: getParentMe
+      tags: [parents]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParentDashboard"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /parents/{id}:
+    get:
+      operationId: getParent
+      tags: [parents]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParentProfile"
+    delete:
+      operationId: deleteParent
+      tags: [parents]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: No Content
+
+  /parents/{id}/students:
+    post:
+      operationId: linkParentStudent
+      tags: [parents]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LinkParentStudentBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /staff:
+    get:
+      operationId: listStaff
+      tags: [staff]
+      parameters:
+        - in: query
+          name: role
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StaffMember"
+    post:
+      operationId: createStaff
+      tags: [staff]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStaffBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+
+  /staff/{id}:
+    get:
+      operationId: getStaffMember
+      tags: [staff]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+        "404":
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateStaff
+      tags: [staff]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStaffBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+    delete:
+      operationId: deleteStaff
+      tags: [staff]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: No Content
+
+  /academic-years:
+    get:
+      operationId: listAcademicYears
+      tags: [academic-years]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AcademicYear"
+    post:
+      operationId: createAcademicYear
+      tags: [academic-years]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAcademicYearBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcademicYear"
+
+  /academic-years/{id}:
+    patch:
+      operationId: updateAcademicYear
+      tags: [academic-years]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAcademicYearBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AcademicYear"
+    delete:
+      operationId: deleteAcademicYear
+      tags: [academic-years]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: No Content
+
+  /subjects:
+    get:
+      operationId: listSubjects
+      tags: [subjects]
+      parameters:
+        - in: query
+          name: class
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subject"
+    post:
+      operationId: createSubject
+      tags: [subjects]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSubjectBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+
+  /subjects/{id}:
+    patch:
+      operationId: updateSubject
+      tags: [subjects]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSubjectBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+    delete:
+      operationId: deleteSubject
+      tags: [subjects]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: No Content
+
+  /grades:
+    get:
+      operationId: listGrades
+      tags: [grades]
+      parameters:
+        - in: query
+          name: studentId
+          schema:
+            type: integer
+        - in: query
+          name: subjectId
+          schema:
+            type: integer
+        - in: query
+          name: academicYearId
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GradeWithDetails"
+    post:
+      operationId: upsertGrade
+      tags: [grades]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpsertGradeBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GradeWithDetails"
+
+  /grades/{id}:
+    delete:
+      operationId: deleteGrade
+      tags: [grades]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: No Content
+
+  /grades/report-card/{studentId}:
+    get:
+      operationId: getReportCard
+      tags: [grades]
+      parameters:
+        - in: path
+          name: studentId
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: academicYearId
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportCard"
+
   /fee-structures:
     get:
       operationId: listFeeStructures
       tags: [fee-structures]
-      summary: List all fee structures for the current school
       responses:
         "200":
-          description: List of fee structures
+          description: OK
           content:
             application/json:
               schema:
@@ -301,7 +706,6 @@ paths:
     post:
       operationId: createFeeStructure
       tags: [fee-structures]
-      summary: Create a fee structure and auto-generate invoices for all students
       requestBody:
         required: true
         content:
@@ -310,23 +714,16 @@ paths:
               $ref: "#/components/schemas/CreateFeeStructureBody"
       responses:
         "201":
-          description: Fee structure created with invoices
+          description: Created
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeeStructure"
-        "400":
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
 
   /fee-structures/{id}:
     get:
       operationId: getFeeStructure
       tags: [fee-structures]
-      summary: Get a fee structure by ID
       parameters:
         - in: path
           name: id
@@ -335,21 +732,14 @@ paths:
             type: integer
       responses:
         "200":
-          description: Fee structure details
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/FeeStructure"
-        "404":
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
     delete:
       operationId: deleteFeeStructure
       tags: [fee-structures]
-      summary: Delete a fee structure
       parameters:
         - in: path
           name: id
@@ -358,19 +748,12 @@ paths:
             type: integer
       responses:
         "204":
-          description: Fee structure deleted
-        "404":
-          description: Not found
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
+          description: No Content
 
   /invoices:
     get:
       operationId: listInvoices
       tags: [invoices]
-      summary: List invoices for the current school
       parameters:
         - in: query
           name: studentId
@@ -387,7 +770,7 @@ paths:
             enum: [pending, partial, paid]
       responses:
         "200":
-          description: List of invoices
+          description: OK
           content:
             application/json:
               schema:
@@ -399,7 +782,6 @@ paths:
     get:
       operationId: getInvoice
       tags: [invoices]
-      summary: Get an invoice by ID
       parameters:
         - in: path
           name: id
@@ -408,13 +790,13 @@ paths:
             type: integer
       responses:
         "200":
-          description: Invoice details
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Invoice"
         "404":
-          description: Not found
+          description: Not Found
           content:
             application/json:
               schema:
@@ -424,7 +806,6 @@ paths:
     get:
       operationId: listPayments
       tags: [payments]
-      summary: List all payments for the current school
       parameters:
         - in: query
           name: studentId
@@ -436,7 +817,7 @@ paths:
             type: integer
       responses:
         "200":
-          description: List of payments
+          description: OK
           content:
             application/json:
               schema:
@@ -446,7 +827,6 @@ paths:
     post:
       operationId: recordPayment
       tags: [payments]
-      summary: Record an M-Pesa payment
       requestBody:
         required: true
         content:
@@ -455,23 +835,16 @@ paths:
               $ref: "#/components/schemas/RecordPaymentBody"
       responses:
         "201":
-          description: Payment recorded
+          description: Created
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Payment"
-        "400":
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
 
   /payments/{id}:
     delete:
       operationId: deletePayment
       tags: [payments]
-      summary: Delete a payment record
       parameters:
         - in: path
           name: id
@@ -480,19 +853,77 @@ paths:
             type: integer
       responses:
         "204":
-          description: Payment deleted
-        "404":
-          description: Not found
+          description: No Content
+
+  /mpesa/stk-push:
+    post:
+      operationId: initiateStkPush
+      tags: [mpesa]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StkPushBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StkPushResponse"
+        "400":
+          description: Bad Request
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /mpesa/callback:
+    post:
+      operationId: mpesaCallback
+      tags: [mpesa]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /mpesa/transactions:
+    get:
+      operationId: listMpesaTransactions
+      tags: [mpesa]
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: invoiceId
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MpesaTransaction"
+
   /sms/send-reminders:
     post:
       operationId: sendSmsReminders
       tags: [sms]
-      summary: Send SMS reminders to parents with pending/partial invoices
       requestBody:
         required: true
         content:
@@ -501,26 +932,78 @@ paths:
               $ref: "#/components/schemas/SendRemindersBody"
       responses:
         "200":
-          description: SMS sending result
+          description: OK
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/SmsRemindersResponse"
-        "400":
-          description: Validation error
+
+  /sms/bulk:
+    post:
+      operationId: sendBulkSms
+      tags: [sms]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkSmsBody"
+      responses:
+        "200":
+          description: OK
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ErrorResponse"
+                $ref: "#/components/schemas/SmsRemindersResponse"
+
+  /sms/logs:
+    get:
+      operationId: listSmsLogs
+      tags: [sms]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SmsLog"
+
+  /audit-logs:
+    get:
+      operationId: listAuditLogs
+      tags: [audit-logs]
+      parameters:
+        - in: query
+          name: entity
+          schema:
+            type: string
+        - in: query
+          name: action
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AuditLog"
 
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
       tags: [dashboard]
-      summary: Get dashboard summary statistics for the current school
       responses:
         "200":
-          description: Dashboard summary
+          description: OK
           content:
             application/json:
               schema:
@@ -530,10 +1013,9 @@ paths:
     get:
       operationId: getRecentPayments
       tags: [dashboard]
-      summary: Get recent payment activity for the current school
       responses:
         "200":
-          description: Recent payments
+          description: OK
           content:
             application/json:
               schema:
@@ -545,16 +1027,29 @@ paths:
     get:
       operationId: getClassBreakdown
       tags: [dashboard]
-      summary: Get fee collection breakdown by class for the current school
       responses:
         "200":
-          description: Class breakdown
+          description: OK
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/ClassBreakdown"
+
+  /dashboard/fee-trends:
+    get:
+      operationId: getFeeTrends
+      tags: [dashboard]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeeTrend"
 
 components:
   schemas:
@@ -563,24 +1058,21 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     ErrorResponse:
       type: object
       properties:
         error:
           type: string
-      required:
-        - error
+      required: [error]
 
     MessageResponse:
       type: object
       properties:
         message:
           type: string
-      required:
-        - message
+      required: [message]
 
     School:
       type: object
@@ -598,10 +1090,7 @@ components:
         createdAt:
           type: string
           format: date-time
-      required:
-        - id
-        - name
-        - createdAt
+      required: [id, name, createdAt]
 
     UpdateSchoolBody:
       type: object
@@ -632,28 +1121,7 @@ components:
           type: string
         adminPassword:
           type: string
-      required:
-        - schoolName
-        - adminName
-        - adminEmail
-        - adminPassword
-
-    Admin:
-      type: object
-      properties:
-        id:
-          type: integer
-        email:
-          type: string
-        name:
-          type: string
-        schoolId:
-          type: integer
-      required:
-        - id
-        - email
-        - name
-        - schoolId
+      required: [schoolName, adminName, adminEmail, adminPassword]
 
     AdminWithSchool:
       type: object
@@ -668,12 +1136,7 @@ components:
           type: integer
         schoolName:
           type: string
-      required:
-        - id
-        - email
-        - name
-        - schoolId
-        - schoolName
+      required: [id, email, name, schoolId, schoolName]
 
     LoginBody:
       type: object
@@ -682,9 +1145,7 @@ components:
           type: string
         password:
           type: string
-      required:
-        - email
-        - password
+      required: [email, password]
 
     LoginResponse:
       type: object
@@ -693,9 +1154,7 @@ components:
           $ref: "#/components/schemas/AdminWithSchool"
         message:
           type: string
-      required:
-        - admin
-        - message
+      required: [admin, message]
 
     Student:
       type: object
@@ -710,23 +1169,29 @@ components:
           type: string
         class:
           type: string
+        stream:
+          type: ["string", "null"]
+        gender:
+          type: ["string", "null"]
+        dateOfBirth:
+          type: ["string", "null"]
+        admissionDate:
+          type: ["string", "null"]
         parentPhone:
           type: string
+        parentName:
+          type: ["string", "null"]
+        parentEmail:
+          type: ["string", "null"]
+        photoUrl:
+          type: ["string", "null"]
         createdAt:
           type: string
           format: date-time
         updatedAt:
           type: string
           format: date-time
-      required:
-        - id
-        - schoolId
-        - name
-        - admissionNumber
-        - class
-        - parentPhone
-        - createdAt
-        - updatedAt
+      required: [id, schoolId, name, admissionNumber, class, parentPhone, createdAt, updatedAt]
 
     CreateStudentBody:
       type: object
@@ -737,13 +1202,21 @@ components:
           type: string
         class:
           type: string
+        stream:
+          type: string
+        gender:
+          type: string
+        dateOfBirth:
+          type: string
+        admissionDate:
+          type: string
         parentPhone:
           type: string
-      required:
-        - name
-        - admissionNumber
-        - class
-        - parentPhone
+        parentName:
+          type: string
+        parentEmail:
+          type: string
+      required: [name, admissionNumber, class, parentPhone]
 
     UpdateStudentBody:
       type: object
@@ -754,8 +1227,335 @@ components:
           type: string
         class:
           type: string
+        stream:
+          type: string
+        gender:
+          type: string
+        dateOfBirth:
+          type: string
+        admissionDate:
+          type: string
         parentPhone:
           type: string
+        parentName:
+          type: string
+        parentEmail:
+          type: string
+        photoUrl:
+          type: string
+
+    ParentProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        students:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+              admissionNumber:
+                type: string
+              class:
+                type: string
+            required: [id, name, admissionNumber, class]
+      required: [id, schoolId, name, email, phone, createdAt]
+
+    CreateParentBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        password:
+          type: string
+        studentIds:
+          type: array
+          items:
+            type: integer
+      required: [name, email, phone, password]
+
+    ParentLoginResponse:
+      type: object
+      properties:
+        parent:
+          $ref: "#/components/schemas/ParentProfile"
+        message:
+          type: string
+      required: [parent, message]
+
+    ParentDashboard:
+      type: object
+      properties:
+        parent:
+          $ref: "#/components/schemas/ParentProfile"
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/StudentWithInvoices"
+      required: [parent, children]
+
+    StudentWithInvoices:
+      type: object
+      properties:
+        student:
+          $ref: "#/components/schemas/Student"
+        invoices:
+          type: array
+          items:
+            $ref: "#/components/schemas/Invoice"
+        totalOwed:
+          type: number
+        totalPaid:
+          type: number
+        balance:
+          type: number
+      required: [student, invoices, totalOwed, totalPaid, balance]
+
+    LinkParentStudentBody:
+      type: object
+      properties:
+        studentId:
+          type: integer
+      required: [studentId]
+
+    StaffMember:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        role:
+          type: string
+        subject:
+          type: ["string", "null"]
+        employeeNumber:
+          type: ["string", "null"]
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, schoolId, name, role, status, createdAt, updatedAt]
+
+    CreateStaffBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+        subject:
+          type: string
+        employeeNumber:
+          type: string
+        status:
+          type: string
+      required: [name, role]
+
+    UpdateStaffBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+        subject:
+          type: string
+        employeeNumber:
+          type: string
+        status:
+          type: string
+
+    AcademicYear:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        year:
+          type: string
+        term:
+          type: string
+        isCurrent:
+          type: integer
+        startDate:
+          type: ["string", "null"]
+        endDate:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, schoolId, year, term, isCurrent, createdAt]
+
+    CreateAcademicYearBody:
+      type: object
+      properties:
+        year:
+          type: string
+        term:
+          type: string
+        isCurrent:
+          type: integer
+        startDate:
+          type: string
+        endDate:
+          type: string
+      required: [year, term]
+
+    UpdateAcademicYearBody:
+      type: object
+      properties:
+        year:
+          type: string
+        term:
+          type: string
+        isCurrent:
+          type: integer
+        startDate:
+          type: string
+        endDate:
+          type: string
+
+    Subject:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        name:
+          type: string
+        code:
+          type: ["string", "null"]
+        class:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, schoolId, name, createdAt]
+
+    CreateSubjectBody:
+      type: object
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        class:
+          type: string
+      required: [name]
+
+    GradeWithDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        subjectId:
+          type: integer
+        academicYearId:
+          type: integer
+        score:
+          type: number
+        maxScore:
+          type: number
+        grade:
+          type: ["string", "null"]
+        remarks:
+          type: ["string", "null"]
+        studentName:
+          type: string
+        subjectName:
+          type: string
+        academicYear:
+          type: string
+        term:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, studentId, subjectId, academicYearId, score, maxScore, studentName, subjectName, academicYear, term, createdAt]
+
+    UpsertGradeBody:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        subjectId:
+          type: integer
+        academicYearId:
+          type: integer
+        score:
+          type: number
+        maxScore:
+          type: number
+        grade:
+          type: string
+        remarks:
+          type: string
+      required: [studentId, subjectId, academicYearId, score]
+
+    ReportCard:
+      type: object
+      properties:
+        student:
+          $ref: "#/components/schemas/Student"
+        academicYear:
+          $ref: "#/components/schemas/AcademicYear"
+        grades:
+          type: array
+          items:
+            $ref: "#/components/schemas/GradeWithDetails"
+        totalScore:
+          type: number
+        maxTotalScore:
+          type: number
+        percentage:
+          type: number
+        overallGrade:
+          type: string
+        position:
+          type: ["integer", "null"]
+      required: [student, academicYear, grades, totalScore, maxTotalScore, percentage, overallGrade]
 
     FeeStructure:
       type: object
@@ -778,14 +1578,7 @@ components:
         createdAt:
           type: string
           format: date-time
-      required:
-        - id
-        - schoolId
-        - name
-        - amount
-        - dueDate
-        - invoiceCount
-        - createdAt
+      required: [id, schoolId, name, amount, dueDate, invoiceCount, createdAt]
 
     CreateFeeStructureBody:
       type: object
@@ -799,10 +1592,7 @@ components:
           format: date-time
         description:
           type: string
-      required:
-        - name
-        - amount
-        - dueDate
+      required: [name, amount, dueDate]
 
     Invoice:
       type: object
@@ -836,20 +1626,7 @@ components:
         createdAt:
           type: string
           format: date-time
-      required:
-        - id
-        - studentId
-        - feeStructureId
-        - amount
-        - amountPaid
-        - status
-        - studentName
-        - admissionNumber
-        - class
-        - parentPhone
-        - feeStructureName
-        - dueDate
-        - createdAt
+      required: [id, studentId, feeStructureId, amount, amountPaid, status, studentName, admissionNumber, class, parentPhone, feeStructureName, dueDate, createdAt]
 
     Payment:
       type: object
@@ -869,13 +1646,7 @@ components:
         createdAt:
           type: string
           format: date-time
-      required:
-        - id
-        - invoiceId
-        - studentId
-        - amount
-        - transactionId
-        - createdAt
+      required: [id, invoiceId, studentId, amount, transactionId, createdAt]
 
     RecordPaymentBody:
       type: object
@@ -888,10 +1659,7 @@ components:
           type: string
         notes:
           type: string
-      required:
-        - invoiceId
-        - amount
-        - transactionId
+      required: [invoiceId, amount, transactionId]
 
     PaymentWithStudent:
       type: object
@@ -919,25 +1687,80 @@ components:
           type: string
         feeStructureName:
           type: string
-      required:
-        - id
-        - invoiceId
-        - studentId
-        - amount
-        - transactionId
-        - createdAt
-        - studentName
-        - admissionNumber
-        - class
-        - feeStructureName
+      required: [id, invoiceId, studentId, amount, transactionId, createdAt, studentName, admissionNumber, class, feeStructureName]
+
+    StkPushBody:
+      type: object
+      properties:
+        invoiceId:
+          type: integer
+        phone:
+          type: string
+        amount:
+          type: number
+      required: [invoiceId, phone, amount]
+
+    StkPushResponse:
+      type: object
+      properties:
+        transactionId:
+          type: integer
+        checkoutRequestId:
+          type: string
+        message:
+          type: string
+      required: [transactionId, message]
+
+    MpesaTransaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        invoiceId:
+          type: ["integer", "null"]
+        phone:
+          type: string
+        amount:
+          type: number
+        status:
+          type: string
+        checkoutRequestId:
+          type: ["string", "null"]
+        mpesaReceiptNumber:
+          type: ["string", "null"]
+        resultDesc:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, schoolId, phone, amount, status, createdAt, updatedAt]
 
     SendRemindersBody:
       type: object
       properties:
         feeStructureId:
           type: integer
-      required:
-        - feeStructureId
+        channel:
+          type: string
+          enum: [sms, whatsapp]
+      required: [feeStructureId]
+
+    BulkSmsBody:
+      type: object
+      properties:
+        message:
+          type: string
+        class:
+          type: string
+        channel:
+          type: string
+          enum: [sms, whatsapp]
+      required: [message]
 
     SmsRemindersResponse:
       type: object
@@ -950,16 +1773,62 @@ components:
           type: integer
         message:
           type: string
-      required:
-        - sent
-        - failed
-        - total
-        - message
+      required: [sent, failed, total, message]
+
+    SmsLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        channel:
+          type: string
+        message:
+          type: string
+        recipients:
+          type: integer
+        sent:
+          type: integer
+        failed:
+          type: integer
+        triggeredBy:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, schoolId, channel, message, recipients, sent, failed, createdAt]
+
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        adminId:
+          type: ["integer", "null"]
+        actor:
+          type: string
+        action:
+          type: string
+        entity:
+          type: string
+        entityId:
+          type: ["string", "null"]
+        details:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, schoolId, actor, action, entity, createdAt]
 
     DashboardSummary:
       type: object
       properties:
         totalStudents:
+          type: integer
+        totalStaff:
           type: integer
         totalFeesCollected:
           type: number
@@ -975,15 +1844,7 @@ components:
           type: integer
         totalInvoices:
           type: integer
-      required:
-        - totalStudents
-        - totalFeesCollected
-        - totalFeesExpected
-        - totalPendingBalance
-        - invoicesPaid
-        - invoicesPartial
-        - invoicesPending
-        - totalInvoices
+      required: [totalStudents, totalStaff, totalFeesCollected, totalFeesExpected, totalPendingBalance, invoicesPaid, invoicesPartial, invoicesPending, totalInvoices]
 
     ClassBreakdown:
       type: object
@@ -998,9 +1859,15 @@ components:
           type: number
         pendingBalance:
           type: number
-      required:
-        - class
-        - studentCount
-        - totalExpected
-        - totalCollected
-        - pendingBalance
+      required: [class, studentCount, totalExpected, totalCollected, pendingBalance]
+
+    FeeTrend:
+      type: object
+      properties:
+        month:
+          type: string
+        collected:
+          type: number
+        expected:
+          type: number
+      required: [month, collected, expected]

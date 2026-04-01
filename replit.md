@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. School Fee Management System — a full-stack admin portal for school administrators to manage students, fee structures, invoices, and M-Pesa payments, with SMS reminders via Africa's Talking.
+pnpm workspace monorepo using TypeScript. Full-stack School Management System — supporting multiple schools, with admin login, student management, academic records, M-Pesa payments, parent portal, staff management, SMS/WhatsApp messaging, audit logs, and reporting dashboards.
 
 ## Stack
 
@@ -15,14 +15,16 @@ pnpm workspace monorepo using TypeScript. School Fee Management System — a ful
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (ESM bundle)
-- **Frontend**: React + Vite + Tailwind CSS + shadcn/ui
-- **Auth**: bcrypt password hashing + express-session cookies
-- **SMS**: Africa's Talking API (placeholder key in environment)
+- **Frontend**: React + Vite + Tailwind CSS + shadcn/ui + Recharts
+- **Auth**: bcrypt password hashing + express-session cookies (admin + parent sessions)
+- **SMS**: Africa's Talking API
+- **M-Pesa**: Daraja STK Push API
 
 ## Default Admin Account
 
 - Email: `admin@school.com`
 - Password: `admin123`
+- School: Demo Primary School (schoolId=1)
 
 ## Structure
 
@@ -30,18 +32,34 @@ pnpm workspace monorepo using TypeScript. School Fee Management System — a ful
 artifacts-monorepo/
 ├── artifacts/
 │   ├── api-server/         # Express API server
+│   │   └── src/
+│   │       ├── routes/     # All API route handlers
+│   │       └── lib/        # session, audit, mpesa, sms helpers
 │   └── school-fees/        # React + Vite frontend
+│       └── src/
+│           ├── pages/      # All frontend pages
+│           └── components/ # Layout + UI components
 ├── lib/
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
 │   ├── api-zod/            # Generated Zod schemas from OpenAPI
 │   └── db/                 # Drizzle ORM schema + DB connection
 │       └── src/schema/
+│           ├── schools.ts
 │           ├── admins.ts
 │           ├── students.ts
+│           ├── parents.ts
+│           ├── student-parents.ts
+│           ├── staff.ts
+│           ├── academic-years.ts
+│           ├── subjects.ts
+│           ├── grades.ts
 │           ├── fee-structures.ts
 │           ├── invoices.ts
-│           └── payments.ts
+│           ├── payments.ts
+│           ├── audit-logs.ts
+│           ├── mpesa-transactions.ts
+│           └── sms-logs.ts
 ├── pnpm-workspace.yaml
 ├── tsconfig.base.json
 ├── tsconfig.json
@@ -50,58 +68,121 @@ artifacts-monorepo/
 
 ## Features
 
-1. **Admin Login** — email/password with session cookies
-2. **Dashboard** — total students, fees collected, pending balance, invoice status breakdown, recent payments, class breakdown
-3. **Student Management** — add, edit, delete students (name, admission number, class, parent phone)
-4. **Fee Structures** — create fee structures (e.g. "Term 1 2026") with due dates and amounts; automatically generates invoices for all existing students
-5. **Invoice Tracking** — per-student invoices with status (pending/partial/paid)
-6. **M-Pesa Payments** — manually record payments with transaction ID, amount, notes; invoice status auto-updates
-7. **SMS Reminders** — send bulk SMS via Africa's Talking to parents with pending/partial balances
-8. **Payment History** — full history of payments per student/invoice
+### Admin Portal
+1. **Multi-School Support** — each school has isolated data; register at `/register`
+2. **Dashboard** — stats (students, staff, fees, invoices), 6-month fee trend chart, class breakdown chart, recent payments
+3. **Student Management** — full CRUD with expanded profiles: gender, DOB, stream, parent name/email/phone, admission date
+4. **Staff Management** — CRUD for all staff roles (teacher, admin, accountant, principal, etc.)
+5. **Academic Years** — create/manage academic years and terms; set current term
+6. **Subjects** — manage school subjects per class
+7. **Grades** — record and view student grades (auto-computes A-E grade); report cards with class position
+8. **Fee Structures** — create fee periods with amounts and due dates; auto-generates invoices for all students
+9. **Invoice Tracking** — per-student invoices (pending/partial/paid status)
+10. **Payments** — manually record payments; invoice status auto-updates
+11. **M-Pesa STK Push** — initiate Daraja STK Push payments; callback auto-records payment
+12. **SMS & Messaging** — fee reminders (to pending/partial invoices) + bulk messages by class; message history log
+13. **Audit Logs** — all admin actions are logged (entity, action, actor, timestamp, IP)
+
+### Parent Portal
+14. **Parent Login** — at `/parent-portal/login` — separate session from admin
+15. **Parent Dashboard** — view children's invoices, balances, and fee statuses
+
+## Session Keys
+
+- Admin: `adminId`, `schoolId`
+- Parent: `parentId`, `parentSchoolId`
+
+## Grade Computation
+
+- A ≥ 80%, B ≥ 70%, C ≥ 60%, D ≥ 50%, E otherwise
 
 ## API Routes
 
-All routes require authentication via session cookie except `/api/auth/login`.
+### Auth
+- `POST /api/auth/login` — admin login
+- `POST /api/auth/logout` — admin logout
+- `GET /api/auth/me` — current admin user
 
-- `POST /api/auth/login` — login
-- `POST /api/auth/logout` — logout
-- `GET /api/auth/me` — current user
-- `GET/POST /api/students` — list/create students
-- `GET/PATCH/DELETE /api/students/:id` — get/update/delete student
-- `GET/POST /api/fee-structures` — list/create fee structures (auto-generates invoices)
+### Schools
+- `POST /api/schools/register` — register new school + admin
+- `GET /api/schools/me` — current school info
+- `PATCH /api/schools/me` — update school info
+
+### Students
+- `GET/POST /api/students`
+- `GET/PATCH/DELETE /api/students/:id`
+
+### Parents
+- `GET/POST /api/parents` — admin list/create parents
+- `POST /api/parents/login` — parent login
+- `POST /api/parents/logout`
+- `GET /api/parents/me` — parent dashboard (children + invoices)
+- `GET/DELETE /api/parents/:id`
+- `POST /api/parents/:id/students` — link student to parent
+
+### Staff
+- `GET/POST /api/staff`
+- `GET/PATCH/DELETE /api/staff/:id`
+
+### Academic Years
+- `GET/POST /api/academic-years`
+- `PATCH/DELETE /api/academic-years/:id`
+
+### Subjects
+- `GET/POST /api/subjects`
+- `PATCH/DELETE /api/subjects/:id`
+
+### Grades
+- `GET/POST /api/grades`
+- `DELETE /api/grades/:id`
+- `GET /api/grades/report-card/:studentId`
+
+### Finance
+- `GET/POST /api/fee-structures`
 - `GET/DELETE /api/fee-structures/:id`
-- `GET /api/invoices` — list invoices (filter by studentId, feeStructureId, status)
+- `GET /api/invoices`
 - `GET /api/invoices/:id`
-- `GET/POST /api/payments` — list/record payments
+- `GET/POST /api/payments`
 - `DELETE /api/payments/:id`
-- `POST /api/sms/send-reminders` — send SMS via Africa's Talking
+
+### M-Pesa
+- `POST /api/mpesa/stk-push` — initiate STK push
+- `POST /api/mpesa/callback` — Safaricom callback (no auth)
+- `GET /api/mpesa/transactions`
+
+### SMS
+- `POST /api/sms/send-reminders` — send fee reminder SMS
+- `POST /api/sms/bulk` — send bulk SMS by class or all
+- `GET /api/sms/logs`
+
+### Audit & Dashboard
+- `GET /api/audit-logs`
 - `GET /api/dashboard/summary`
 - `GET /api/dashboard/recent-payments`
 - `GET /api/dashboard/class-breakdown`
+- `GET /api/dashboard/fee-trends`
 
 ## Environment Variables
 
 - `DATABASE_URL` — PostgreSQL connection string (auto-provisioned)
-- `SESSION_SECRET` — Session signing secret (set in Replit secrets)
-- `AFRICAS_TALKING_API_KEY` — Africa's Talking API key (placeholder, set before use)
+- `SESSION_SECRET` — Session signing secret
+- `AFRICAS_TALKING_API_KEY` — Africa's Talking API key
 - `AFRICAS_TALKING_USERNAME` — Africa's Talking username (default: "sandbox")
 - `AFRICAS_TALKING_SENDER_ID` — Optional sender ID
-
-## Database Schema
-
-- `admins` — admin users with hashed passwords
-- `students` — student records
-- `fee_structures` — fee periods with amounts and due dates
-- `invoices` — auto-generated per student per fee structure
-- `payments` — M-Pesa payment records linked to invoices
+- `MPESA_CONSUMER_KEY` — Daraja API consumer key
+- `MPESA_CONSUMER_SECRET` — Daraja API consumer secret
+- `MPESA_SHORTCODE` — M-Pesa shortcode (default: "174379" sandbox)
+- `MPESA_PASSKEY` — Daraja passkey
+- `MPESA_CALLBACK_URL` — Public URL for M-Pesa callback
+- `MPESA_ENV` — "production" or "sandbox" (default: sandbox)
 
 ## TypeScript & Composite Projects
 
-Every package extends `tsconfig.base.json` with `composite: true`. The root `tsconfig.json` lists all lib packages as project references. Leaf workspace packages (artifacts, scripts) are not in the root references.
+Every package extends `tsconfig.base.json` with `composite: true`. The root `tsconfig.json` lists all lib packages as project references.
 
 ## Root Scripts
 
 - `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages
 - `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` for libs
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API types
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate API types from openapi.yaml
 - `pnpm --filter @workspace/db run push` — push DB schema changes

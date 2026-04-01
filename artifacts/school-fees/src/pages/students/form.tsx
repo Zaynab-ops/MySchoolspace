@@ -3,12 +3,12 @@ import { useLocation, useParams } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { 
-  useCreateStudent, 
-  useUpdateStudent, 
+import {
+  useCreateStudent,
+  useUpdateStudent,
   useGetStudent,
   getGetStudentQueryKey,
-  getListStudentsQueryKey
+  getListStudentsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -27,13 +27,21 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Loader2, Save } from "lucide-react";
 import { Link } from "wouter";
 
-const CLASSES = ["Form 1", "Form 2", "Form 3", "Form 4", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Class 7", "Class 8"];
+const CLASSES = ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Class 7", "Class 8", "Form 1", "Form 2", "Form 3", "Form 4"];
+const STREAMS = ["A", "B", "C", "D", "East", "West", "North", "South"];
+const GENDERS = ["Male", "Female", "Other"];
 
 const studentSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   admissionNumber: z.string().min(2, "Admission number is required"),
   class: z.string().min(1, "Class is required"),
+  stream: z.string().optional(),
+  gender: z.string().optional(),
+  dateOfBirth: z.string().optional(),
+  admissionDate: z.string().optional(),
   parentPhone: z.string().min(10, "Valid phone number is required"),
+  parentName: z.string().optional(),
+  parentEmail: z.string().email("Invalid email").optional().or(z.literal("")),
 });
 
 type StudentFormValues = z.infer<typeof studentSchema>;
@@ -43,15 +51,15 @@ export default function StudentFormPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   const isEditing = !!params.id && params.id !== "new";
   const studentId = isEditing ? parseInt(params.id as string) : undefined;
-  
+
   const { data: student, isPending: isLoadingStudent } = useGetStudent(studentId || 0, {
     query: {
       enabled: isEditing && !!studentId,
       queryKey: studentId ? getGetStudentQueryKey(studentId) : ["none"],
-    }
+    },
   });
 
   const createMutation = useCreateStudent();
@@ -60,10 +68,9 @@ export default function StudentFormPage() {
   const form = useForm<StudentFormValues>({
     resolver: zodResolver(studentSchema),
     defaultValues: {
-      name: "",
-      admissionNumber: "",
-      class: "",
-      parentPhone: "",
+      name: "", admissionNumber: "", class: "", stream: "",
+      gender: "", dateOfBirth: "", admissionDate: "",
+      parentPhone: "", parentName: "", parentEmail: "",
     },
   });
 
@@ -73,28 +80,43 @@ export default function StudentFormPage() {
         name: student.name,
         admissionNumber: student.admissionNumber,
         class: student.class,
+        stream: student.stream ?? "",
+        gender: student.gender ?? "",
+        dateOfBirth: student.dateOfBirth ?? "",
+        admissionDate: student.admissionDate ?? "",
         parentPhone: student.parentPhone,
+        parentName: student.parentName ?? "",
+        parentEmail: student.parentEmail ?? "",
       });
     }
   }, [student, isEditing, form]);
 
   const onSubmit = async (data: StudentFormValues) => {
+    const clean = {
+      ...data,
+      stream: data.stream || undefined,
+      gender: data.gender || undefined,
+      dateOfBirth: data.dateOfBirth || undefined,
+      admissionDate: data.admissionDate || undefined,
+      parentName: data.parentName || undefined,
+      parentEmail: data.parentEmail || undefined,
+    };
     try {
       if (isEditing && studentId) {
-        await updateMutation.mutateAsync({ id: studentId, data });
+        await updateMutation.mutateAsync({ id: studentId, data: clean });
         toast({ title: "Student updated successfully" });
         queryClient.invalidateQueries({ queryKey: getGetStudentQueryKey(studentId) });
       } else {
-        await createMutation.mutateAsync({ data });
+        await createMutation.mutateAsync({ data: clean });
         toast({ title: "Student created successfully" });
       }
       queryClient.invalidateQueries({ queryKey: getListStudentsQueryKey() });
       setLocation("/students");
-    } catch (error: any) {
+    } catch (error: unknown) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: error.error || "Failed to save student",
+        description: (error as { error?: string })?.error || "Failed to save student",
       });
     }
   };
@@ -110,12 +132,10 @@ export default function StudentFormPage() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
         <Link href="/students">
-          <Button variant="outline" size="icon">
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
+          <Button variant="outline" size="icon"><ArrowLeft className="h-4 w-4" /></Button>
         </Link>
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
@@ -127,100 +147,98 @@ export default function StudentFormPage() {
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Student Information</CardTitle>
-          <CardDescription>
-            All fields are required.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid gap-6 sm:grid-cols-2">
-                <FormField
-                  control={form.control}
-                  name="admissionNumber"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Admission Number</FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. ADM-2026" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Full Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="John Doe" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                
-                <FormField
-                  control={form.control}
-                  name="class"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Class/Grade</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a class" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {CLASSES.map(c => (
-                            <SelectItem key={c} value={c}>{c}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                
-                <FormField
-                  control={form.control}
-                  name="parentPhone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Parent Phone Number</FormLabel>
-                      <FormControl>
-                        <Input placeholder="+254..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Basic Information</CardTitle>
+              <CardDescription>Student identity and class details</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField control={form.control} name="admissionNumber" render={({ field }) => (
+                  <FormItem><FormLabel>Admission Number *</FormLabel><FormControl><Input placeholder="ADM-2026-001" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="name" render={({ field }) => (
+                  <FormItem><FormLabel>Full Name *</FormLabel><FormControl><Input placeholder="John Kamau" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="class" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Class / Grade *</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select class" /></SelectTrigger></FormControl>
+                      <SelectContent>{CLASSES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="stream" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Stream</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select stream" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="">No Stream</SelectItem>
+                        {STREAMS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="gender" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Gender</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="">Prefer not to say</SelectItem>
+                        {GENDERS.map((g) => <SelectItem key={g} value={g}>{g}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={form.control} name="dateOfBirth" render={({ field }) => (
+                  <FormItem><FormLabel>Date of Birth</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="admissionDate" render={({ field }) => (
+                  <FormItem><FormLabel>Admission Date</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
               </div>
+            </CardContent>
+          </Card>
 
-              <div className="flex justify-end gap-4 border-t pt-6">
-                <Link href="/students">
-                  <Button variant="outline" type="button">Cancel</Button>
-                </Link>
-                <Button type="submit" disabled={isSaving}>
-                  {isSaving ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <Save className="mr-2 h-4 w-4" />
-                  )}
-                  {isEditing ? "Update Student" : "Save Student"}
-                </Button>
+          <Card>
+            <CardHeader>
+              <CardTitle>Parent / Guardian Details</CardTitle>
+              <CardDescription>Contact information for the student's parent or guardian</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField control={form.control} name="parentName" render={({ field }) => (
+                  <FormItem><FormLabel>Parent / Guardian Name</FormLabel><FormControl><Input placeholder="Jane Kamau" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="parentPhone" render={({ field }) => (
+                  <FormItem><FormLabel>Parent Phone *</FormLabel><FormControl><Input placeholder="+254..." {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={form.control} name="parentEmail" render={({ field }) => (
+                  <FormItem className="sm:col-span-2"><FormLabel>Parent Email</FormLabel><FormControl><Input type="email" placeholder="parent@email.com" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
               </div>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+
+          <div className="flex justify-end gap-4">
+            <Link href="/students">
+              <Button variant="outline" type="button">Cancel</Button>
+            </Link>
+            <Button type="submit" disabled={isSaving}>
+              {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+              {isEditing ? "Update Student" : "Save Student"}
+            </Button>
+          </div>
+        </form>
+      </Form>
     </div>
   );
 }

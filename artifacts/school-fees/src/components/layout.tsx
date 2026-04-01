@@ -1,19 +1,68 @@
 import { Link, useLocation } from "wouter";
 import { useGetMe, useLogout, getGetMeQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { LayoutDashboard, Users, CreditCard, FileText, Send, LogOut, Loader2, GraduationCap, DollarSign, Building2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  LayoutDashboard, Users, CreditCard, FileText, Send, LogOut, Loader2,
+  GraduationCap, DollarSign, Building2, UserCheck, BookOpen, ShieldCheck,
+  ChevronLeft, ChevronRight, Menu
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface LayoutProps {
   children: React.ReactNode;
 }
 
+const NAV_GROUPS = [
+  {
+    label: "Overview",
+    items: [
+      { href: "/", label: "Dashboard", icon: LayoutDashboard },
+    ],
+  },
+  {
+    label: "People",
+    items: [
+      { href: "/students", label: "Students", icon: Users },
+      { href: "/staff", label: "Staff", icon: UserCheck },
+    ],
+  },
+  {
+    label: "Academics",
+    items: [
+      { href: "/academics", label: "Subjects & Years", icon: BookOpen },
+      { href: "/grades", label: "Grades", icon: GraduationCap },
+    ],
+  },
+  {
+    label: "Finance",
+    items: [
+      { href: "/fee-structures", label: "Fee Structures", icon: CreditCard },
+      { href: "/invoices", label: "Invoices", icon: FileText },
+      { href: "/payments", label: "Payments", icon: DollarSign },
+    ],
+  },
+  {
+    label: "Communication",
+    items: [
+      { href: "/sms", label: "SMS & Messaging", icon: Send },
+    ],
+  },
+  {
+    label: "Admin",
+    items: [
+      { href: "/audit-logs", label: "Audit Logs", icon: ShieldCheck },
+    ],
+  },
+];
+
 export default function Layout({ children }: LayoutProps) {
   const [location, setLocation] = useLocation();
   const { data: user, isPending, isError } = useGetMe();
   const logoutMutation = useLogout();
   const queryClient = useQueryClient();
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     if (!isPending && (isError || !user)) {
@@ -38,86 +87,113 @@ export default function Layout({ children }: LayoutProps) {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
         setLocation("/login");
-      }
+      },
     });
   };
 
-  const navItems = [
-    { href: "/", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/students", label: "Students", icon: Users },
-    { href: "/fee-structures", label: "Fee Structures", icon: CreditCard },
-    { href: "/invoices", label: "Invoices", icon: FileText },
-    { href: "/payments", label: "Payments", icon: DollarSign },
-    { href: "/sms", label: "SMS Reminders", icon: Send },
-  ];
-
   const schoolName = (user as { schoolName?: string }).schoolName ?? "My School";
+  const sidebarW = collapsed ? "w-16" : "w-64";
 
-  return (
-    <div className="min-h-[100dvh] flex bg-muted/20">
-      {/* Sidebar */}
-      <aside className="w-64 bg-sidebar border-r border-sidebar-border hidden md:flex flex-col text-sidebar-foreground fixed inset-y-0 z-10">
-        <div className="h-16 flex items-center px-6 border-b border-sidebar-border gap-3 bg-sidebar/95 backdrop-blur">
-          <div className="bg-primary/20 p-1.5 rounded-md">
-            <GraduationCap className="h-5 w-5 text-primary" />
-          </div>
-          <div className="overflow-hidden">
+  const NavContent = () => (
+    <>
+      <div className={`h-16 flex items-center px-4 border-b border-sidebar-border bg-sidebar/95 backdrop-blur gap-3 flex-shrink-0`}>
+        <div className="bg-primary/20 p-1.5 rounded-md flex-shrink-0">
+          <GraduationCap className="h-5 w-5 text-primary" />
+        </div>
+        {!collapsed && (
+          <div className="overflow-hidden flex-1">
             <span className="font-bold text-sm tracking-tight block truncate">{schoolName}</span>
-            <span className="text-[10px] text-sidebar-foreground/50 uppercase tracking-widest">Fee Management</span>
+            <span className="text-[10px] text-sidebar-foreground/50 uppercase tracking-widest">School Admin</span>
           </div>
-        </div>
-        
-        <div className="flex-1 overflow-y-auto py-6 px-4 space-y-1">
-          {navItems.map((item) => {
-            const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
-            return (
-              <Link key={item.href} href={item.href} className="block">
-                <Button
-                  variant={isActive ? "secondary" : "ghost"}
-                  className={`w-full justify-start gap-3 transition-colors ${
-                    isActive ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium shadow-sm" : "hover:bg-sidebar-accent/50 text-sidebar-foreground/80 hover:text-sidebar-foreground"
-                  }`}
-                >
-                  <item.icon className="h-4 w-4" />
-                  {item.label}
-                </Button>
-              </Link>
-            );
-          })}
-        </div>
-        
-        <div className="p-4 border-t border-sidebar-border bg-sidebar/50">
-          <div className="flex items-center gap-3 px-2 mb-3">
+        )}
+        <Button variant="ghost" size="icon" className="hidden md:flex ml-auto h-7 w-7 text-sidebar-foreground/60 hover:text-sidebar-foreground" onClick={() => setCollapsed(!collapsed)}>
+          {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+        </Button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto py-4 px-2 space-y-4">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label}>
+            {!collapsed && (
+              <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40">{group.label}</p>
+            )}
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+                return (
+                  <Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)}>
+                    <Button
+                      variant={isActive ? "secondary" : "ghost"}
+                      className={`w-full ${collapsed ? "justify-center px-0" : "justify-start gap-3"} transition-colors ${
+                        isActive
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium shadow-sm"
+                          : "hover:bg-sidebar-accent/50 text-sidebar-foreground/80 hover:text-sidebar-foreground"
+                      }`}
+                      title={collapsed ? item.label : undefined}
+                    >
+                      <item.icon className="h-4 w-4 flex-shrink-0" />
+                      {!collapsed && item.label}
+                    </Button>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="p-3 border-t border-sidebar-border bg-sidebar/50">
+        {!collapsed && (
+          <div className="flex items-center gap-3 px-2 mb-2">
             <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold uppercase flex-shrink-0">
               {user.name.charAt(0)}
             </div>
             <div className="overflow-hidden">
               <p className="text-sm font-medium truncate">{user.name}</p>
-              <p className="text-xs text-sidebar-foreground/60 truncate">{user.email}</p>
+              <p className="text-xs text-sidebar-foreground/60 truncate flex items-center gap-1"><Building2 className="h-3 w-3" />{schoolName}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 px-2 mb-3 text-xs text-sidebar-foreground/50">
-            <Building2 className="h-3 w-3 flex-shrink-0" />
-            <span className="truncate">{schoolName}</span>
-          </div>
-          <Button 
-            variant="outline" 
-            className="w-full justify-start gap-3 border-sidebar-border hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            onClick={handleLogout}
-            disabled={logoutMutation.isPending}
-          >
-            {logoutMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-            Logout
-          </Button>
-        </div>
+        )}
+        <Button
+          variant="outline"
+          className={`w-full ${collapsed ? "justify-center px-0" : "justify-start gap-3"} border-sidebar-border hover:bg-sidebar-accent hover:text-sidebar-accent-foreground`}
+          onClick={handleLogout}
+          disabled={logoutMutation.isPending}
+          title={collapsed ? "Logout" : undefined}
+        >
+          {logoutMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+          {!collapsed && "Logout"}
+        </Button>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="min-h-[100dvh] flex bg-muted/20">
+      {/* Desktop Sidebar */}
+      <aside className={`${sidebarW} bg-sidebar border-r border-sidebar-border hidden md:flex flex-col text-sidebar-foreground fixed inset-y-0 z-10 transition-all duration-200`}>
+        <NavContent />
       </aside>
 
+      {/* Mobile Sidebar Overlay */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 md:hidden">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
+          <aside className="absolute left-0 top-0 bottom-0 w-64 bg-sidebar flex flex-col text-sidebar-foreground border-r border-sidebar-border">
+            <NavContent />
+          </aside>
+        </div>
+      )}
+
       {/* Main Content */}
-      <main className="flex-1 md:ml-64 flex flex-col min-h-[100dvh]">
-        <header className="h-16 md:hidden flex items-center px-4 border-b bg-background sticky top-0 z-20">
+      <main className={`flex-1 ${collapsed ? "md:ml-16" : "md:ml-64"} flex flex-col min-h-[100dvh] transition-all duration-200`}>
+        <header className="h-16 md:hidden flex items-center px-4 border-b bg-background sticky top-0 z-20 gap-3">
+          <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)}>
+            <Menu className="h-5 w-5" />
+          </Button>
           <div className="font-bold text-lg tracking-tight flex items-center gap-2">
-             <GraduationCap className="h-5 w-5 text-primary" />
-             {schoolName}
+            <GraduationCap className="h-5 w-5 text-primary" />
+            {schoolName}
           </div>
         </header>
         <div className="flex-1 p-6 md:p-8 max-w-7xl mx-auto w-full">

@@ -15,6 +15,13 @@ import InvoicesPage from "@/pages/invoices/index";
 import InvoiceDetailPage from "@/pages/invoices/detail";
 import PaymentsPage from "@/pages/payments/index";
 import SmsRemindersPage from "@/pages/sms/index";
+import StaffPage from "@/pages/staff/index";
+import AcademicsPage from "@/pages/academics/index";
+import GradesPage from "@/pages/grades/index";
+import ReportCardPage from "@/pages/grades/report-card";
+import AuditLogsPage from "@/pages/audit-logs/index";
+import ParentLoginPage from "@/pages/parent-portal/login";
+import ParentDashboardPage from "@/pages/parent-portal/dashboard";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -33,8 +40,12 @@ function Router() {
     <Switch>
       <Route path="/login" component={LoginPage} />
       <Route path="/register" component={RegisterPage} />
-      
-      {/* Protected Routes wrapped in Layout */}
+
+      {/* Parent portal — no admin Layout */}
+      <Route path="/parent-portal/login" component={ParentLoginPage} />
+      <Route path="/parent-portal" component={ParentDashboardPage} />
+
+      {/* Admin protected routes */}
       <Route path="/">
         <Layout><DashboardPage /></Layout>
       </Route>
@@ -46,6 +57,18 @@ function Router() {
       </Route>
       <Route path="/students/:id/edit">
         <Layout><StudentFormPage /></Layout>
+      </Route>
+      <Route path="/staff">
+        <Layout><StaffPage /></Layout>
+      </Route>
+      <Route path="/academics">
+        <Layout><AcademicsPage /></Layout>
+      </Route>
+      <Route path="/grades">
+        <Layout><GradesPage /></Layout>
+      </Route>
+      <Route path="/grades/report-card/:studentId">
+        <Layout><ReportCardPage /></Layout>
       </Route>
       <Route path="/fee-structures">
         <Layout><FeeStructuresPage /></Layout>
@@ -62,7 +85,10 @@ function Router() {
       <Route path="/sms">
         <Layout><SmsRemindersPage /></Layout>
       </Route>
-      
+      <Route path="/audit-logs">
+        <Layout><AuditLogsPage /></Layout>
+      </Route>
+
       <Route component={NotFound} />
     </Switch>
   );
