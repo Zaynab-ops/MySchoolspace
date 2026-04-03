@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { 
   useListInvoices, 
@@ -31,7 +31,10 @@ export function InvoiceStatusBadge({ status }: { status: "pending" | "partial" |
 }
 
 export default function InvoicesPage() {
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const initialStatus = new URLSearchParams(window.location.search).get("status") ?? "all";
+  const [statusFilter, setStatusFilter] = useState<string>(
+    ["pending", "partial", "paid"].includes(initialStatus) ? initialStatus : "all"
+  );
   
   const { data: invoices, isPending } = useListInvoices({ 
     status: statusFilter === "all" ? undefined : (statusFilter as ListInvoicesStatus)

@@ -4,7 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { Users, DollarSign, AlertCircle, FileText, UserCheck } from "lucide-react";
+import { Users, DollarSign, AlertCircle, UserCheck, ChevronRight, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { Link } from "wouter";
 
 export default function DashboardPage() {
   const { data: summary, isPending: summaryPending } = useGetDashboardSummary();
@@ -15,27 +16,70 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-      
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <StatCard title="Total Students" value={summary?.totalStudents} icon={<Users className="h-4 w-4 text-muted-foreground" />} loading={summaryPending} />
-        <StatCard title="Active Staff" value={summary?.totalStaff} icon={<UserCheck className="h-4 w-4 text-muted-foreground" />} loading={summaryPending} />
-        <StatCard title="Fees Collected" value={summary?.totalFeesCollected ? formatCurrency(summary.totalFeesCollected) : undefined} icon={<DollarSign className="h-4 w-4 text-green-500" />} loading={summaryPending} />
-        <StatCard title="Pending Balance" value={summary?.totalPendingBalance ? formatCurrency(summary.totalPendingBalance) : undefined} icon={<AlertCircle className="h-4 w-4 text-destructive" />} loading={summaryPending} />
+        <StatCard
+          title="Total Students"
+          value={summary?.totalStudents}
+          icon={<Users className="h-4 w-4 text-muted-foreground" />}
+          loading={summaryPending}
+          href="/students"
+          hint="View all students"
+        />
+        <StatCard
+          title="Active Staff"
+          value={summary?.totalStaff}
+          icon={<UserCheck className="h-4 w-4 text-muted-foreground" />}
+          loading={summaryPending}
+          href="/staff"
+          hint="View staff list"
+        />
+        <StatCard
+          title="Fees Collected"
+          value={summary?.totalFeesCollected ? formatCurrency(summary.totalFeesCollected) : undefined}
+          icon={<DollarSign className="h-4 w-4 text-green-500" />}
+          loading={summaryPending}
+          href="/payments"
+          hint="View all payments"
+        />
+        <StatCard
+          title="Pending Balance"
+          value={summary?.totalPendingBalance ? formatCurrency(summary.totalPendingBalance) : undefined}
+          icon={<AlertCircle className="h-4 w-4 text-destructive" />}
+          loading={summaryPending}
+          href="/invoices?status=pending"
+          hint="View pending invoices"
+        />
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader><CardTitle className="text-sm">Paid</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold text-green-600">{summaryPending ? <Skeleton className="h-8 w-16" /> : summary?.invoicesPaid ?? 0}</div><p className="text-xs text-muted-foreground">Invoices fully paid</p></CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle className="text-sm">Partial</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold text-yellow-600">{summaryPending ? <Skeleton className="h-8 w-16" /> : summary?.invoicesPartial ?? 0}</div><p className="text-xs text-muted-foreground">Partially paid</p></CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle className="text-sm">Pending</CardTitle></CardHeader>
-          <CardContent><div className="text-2xl font-bold text-red-600">{summaryPending ? <Skeleton className="h-8 w-16" /> : summary?.invoicesPending ?? 0}</div><p className="text-xs text-muted-foreground">No payment yet</p></CardContent>
-        </Card>
+        <StatusCard
+          title="Paid"
+          value={summary?.invoicesPaid ?? 0}
+          subtitle="Invoices fully paid"
+          icon={<CheckCircle2 className="h-5 w-5 text-green-500" />}
+          valueClass="text-green-600"
+          loading={summaryPending}
+          href="/invoices?status=paid"
+        />
+        <StatusCard
+          title="Partial"
+          value={summary?.invoicesPartial ?? 0}
+          subtitle="Partially paid"
+          icon={<Clock className="h-5 w-5 text-yellow-500" />}
+          valueClass="text-yellow-600"
+          loading={summaryPending}
+          href="/invoices?status=partial"
+        />
+        <StatusCard
+          title="Pending"
+          value={summary?.invoicesPending ?? 0}
+          subtitle="No payment yet"
+          icon={<XCircle className="h-5 w-5 text-red-500" />}
+          valueClass="text-red-600"
+          loading={summaryPending}
+          href="/invoices?status=pending"
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -83,7 +127,14 @@ export default function DashboardPage() {
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Recent Payments</CardTitle></CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>Recent Payments</CardTitle>
+          <Link href="/payments">
+            <span className="text-sm text-primary flex items-center gap-1 hover:underline cursor-pointer">
+              View all <ChevronRight className="h-4 w-4" />
+            </span>
+          </Link>
+        </CardHeader>
         <CardContent>
           {paymentsPending ? (
             <div className="space-y-3">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-10 w-full" />)}</div>
@@ -100,16 +151,18 @@ export default function DashboardPage() {
               </TableHeader>
               <TableBody>
                 {recentPayments.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="font-medium">
-                      <div>{p.studentName}</div>
-                      <div className="text-xs text-muted-foreground">{p.admissionNumber} · {p.class}</div>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">{p.feeStructureName}</TableCell>
-                    <TableCell className="font-mono text-xs">{p.transactionId}</TableCell>
-                    <TableCell className="text-right font-bold text-green-600">{formatCurrency(p.amount)}</TableCell>
-                    <TableCell className="text-muted-foreground text-sm">{formatDate(p.createdAt)}</TableCell>
-                  </TableRow>
+                  <Link key={p.id} href={`/invoices/${p.invoiceId}`}>
+                    <TableRow className="cursor-pointer hover:bg-muted/60 transition-colors">
+                      <TableCell className="font-medium">
+                        <div>{p.studentName}</div>
+                        <div className="text-xs text-muted-foreground">{p.admissionNumber} · {p.class}</div>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground text-sm">{p.feeStructureName}</TableCell>
+                      <TableCell className="font-mono text-xs">{p.transactionId}</TableCell>
+                      <TableCell className="text-right font-bold text-green-600">{formatCurrency(p.amount)}</TableCell>
+                      <TableCell className="text-muted-foreground text-sm">{formatDate(p.createdAt)}</TableCell>
+                    </TableRow>
+                  </Link>
                 ))}
               </TableBody>
             </Table>
@@ -120,16 +173,71 @@ export default function DashboardPage() {
   );
 }
 
-function StatCard({ title, value, icon, loading }: { title: string; value?: string | number; icon: React.ReactNode; loading: boolean }) {
+function StatCard({
+  title, value, icon, loading, href, hint,
+}: {
+  title: string;
+  value?: string | number;
+  icon: React.ReactNode;
+  loading: boolean;
+  href: string;
+  hint: string;
+}) {
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        {icon}
-      </CardHeader>
-      <CardContent>
-        {loading ? <Skeleton className="h-8 w-[100px]" /> : <div className="text-2xl font-bold">{value ?? "—"}</div>}
-      </CardContent>
-    </Card>
+    <Link href={href}>
+      <Card className="cursor-pointer hover:shadow-md hover:border-primary/40 transition-all group">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">{title}</CardTitle>
+          {icon}
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <Skeleton className="h-8 w-[100px]" />
+          ) : (
+            <>
+              <div className="text-2xl font-bold">{value ?? "—"}</div>
+              <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1 group-hover:text-primary transition-colors">
+                {hint} <ChevronRight className="h-3 w-3" />
+              </p>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </Link>
+  );
+}
+
+function StatusCard({
+  title, value, subtitle, icon, valueClass, loading, href,
+}: {
+  title: string;
+  value: number;
+  subtitle: string;
+  icon: React.ReactNode;
+  valueClass: string;
+  loading: boolean;
+  href: string;
+}) {
+  return (
+    <Link href={href}>
+      <Card className="cursor-pointer hover:shadow-md hover:border-primary/40 transition-all group">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">{title}</CardTitle>
+          {icon}
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <Skeleton className="h-8 w-16" />
+          ) : (
+            <>
+              <div className={`text-2xl font-bold ${valueClass}`}>{value}</div>
+              <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1 group-hover:text-primary transition-colors">
+                {subtitle} <ChevronRight className="h-3 w-3" />
+              </p>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </Link>
   );
 }
