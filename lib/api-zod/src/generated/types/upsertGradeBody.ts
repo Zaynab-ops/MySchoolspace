@@ -5,6 +5,7 @@
  * School Management System API
  * OpenAPI spec version: 0.1.0
  */
+import type { UpsertGradeBodyGradingSystem } from "./upsertGradeBodyGradingSystem";
 
 export interface UpsertGradeBody {
   studentId: number;
@@ -14,4 +15,6 @@ export interface UpsertGradeBody {
   maxScore?: number;
   grade?: string;
   remarks?: string;
+  /** Grading system: cbc (CBC Competency Levels - EE/ME/AE/BE) or cbe (CBE Competency Grades - A/B/C/D/E) */
+  gradingSystem?: UpsertGradeBodyGradingSystem;
 }

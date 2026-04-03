@@ -151,7 +151,7 @@ export default function GradesPage() {
         maxScore: parseFloat(form.maxScore) || 100,
         remarks: form.remarks || undefined,
         gradingSystem: addSystem,
-      } as Parameters<typeof upsertGrade.mutateAsync>[0]["data"] & { gradingSystem: string }});
+      }});
       toast({ title: "Grade saved" });
       setAddOpen(false);
       setForm({ subjectId: "", academicYearId: "", score: "", maxScore: "100", remarks: "" });
@@ -171,7 +171,7 @@ export default function GradesPage() {
         maxScore: parseFloat(editForm.maxScore) || 100,
         remarks: editForm.remarks || undefined,
         gradingSystem: sys,
-      } as Parameters<typeof upsertGrade.mutateAsync>[0]["data"] & { gradingSystem: string }});
+      }});
       toast({ title: "Grade updated" });
       setEditGrade(null);
       invalidate();

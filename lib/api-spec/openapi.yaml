@@ -1572,6 +1572,10 @@ components:
           type: string
         remarks:
           type: string
+        gradingSystem:
+          type: string
+          enum: [cbc, cbe]
+          description: "Grading system: cbc (CBC Competency Levels - EE/ME/AE/BE) or cbe (CBE Competency Grades - A/B/C/D/E)"
       required: [studentId, subjectId, academicYearId, score]
 
     ReportCard:

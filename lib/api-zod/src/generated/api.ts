@@ -536,6 +536,12 @@ export const UpsertGradeBody = zod.object({
   maxScore: zod.number().optional(),
   grade: zod.string().optional(),
   remarks: zod.string().optional(),
+  gradingSystem: zod
+    .enum(["cbc", "cbe"])
+    .optional()
+    .describe(
+      "Grading system: cbc (CBC Competency Levels - EE\/ME\/AE\/BE) or cbe (CBE Competency Grades - A\/B\/C\/D\/E)",
+    ),
 });
 
 export const DeleteGradeParams = zod.object({

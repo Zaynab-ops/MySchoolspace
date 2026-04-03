@@ -69,3 +69,4 @@ export * from "./updateStudentBody";
 export * from "./uploadUrlRequest";
 export * from "./uploadUrlResponse";
 export * from "./upsertGradeBody";
+export * from "./upsertGradeBodyGradingSystem";

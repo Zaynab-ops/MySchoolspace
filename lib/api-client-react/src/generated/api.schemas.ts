@@ -289,6 +289,17 @@ export interface GradeWithDetails {
   createdAt: string;
 }
 
+/**
+ * Grading system: cbc (CBC Competency Levels - EE/ME/AE/BE) or cbe (CBE Competency Grades - A/B/C/D/E)
+ */
+export type UpsertGradeBodyGradingSystem =
+  (typeof UpsertGradeBodyGradingSystem)[keyof typeof UpsertGradeBodyGradingSystem];
+
+export const UpsertGradeBodyGradingSystem = {
+  cbc: "cbc",
+  cbe: "cbe",
+} as const;
+
 export interface UpsertGradeBody {
   studentId: number;
   subjectId: number;
@@ -297,6 +308,8 @@ export interface UpsertGradeBody {
   maxScore?: number;
   grade?: string;
   remarks?: string;
+  /** Grading system: cbc (CBC Competency Levels - EE/ME/AE/BE) or cbe (CBE Competency Grades - A/B/C/D/E) */
+  gradingSystem?: UpsertGradeBodyGradingSystem;
 }
 
 export interface ReportCard {
