@@ -7,41 +7,33 @@ import { logAction } from "../lib/audit.js";
 const router: IRouter = Router();
 router.use(requireAuth);
 
-type GradingSystem = "cbc" | "kcse";
+type GradingSystem = "cbc" | "cbe";
 
-function computeGrade(score: number, maxScore: number, system: GradingSystem = "kcse"): string {
+function computeGrade(score: number, maxScore: number, system: GradingSystem = "cbe"): string {
   const pct = (score / maxScore) * 100;
 
   if (system === "cbc") {
+    // CBC Primary (Grade 1–9) — Performance Levels
     if (pct >= 76) return "EE";  // Exceeding Expectation
     if (pct >= 51) return "ME";  // Meeting Expectation
     if (pct >= 26) return "AE";  // Approaching Expectation
     return "BE";                  // Below Expectation
   }
 
-  // KCSE 12-point scale
-  if (pct >= 80) return "A";
-  if (pct >= 75) return "A-";
-  if (pct >= 70) return "B+";
-  if (pct >= 65) return "B";
-  if (pct >= 60) return "B-";
-  if (pct >= 55) return "C+";
-  if (pct >= 50) return "C";
-  if (pct >= 45) return "C-";
-  if (pct >= 40) return "D+";
-  if (pct >= 35) return "D";
-  if (pct >= 30) return "D-";
-  return "E";
+  // CBE Senior Secondary (Grade 10–12) — Competency Grades
+  if (pct >= 75) return "A";   // Distinction
+  if (pct >= 60) return "B";   // Merit
+  if (pct >= 45) return "C";   // Credit
+  if (pct >= 30) return "D";   // Pass
+  return "E";                   // Fail
 }
 
 function gradeToPoints(grade: string, system: GradingSystem): number {
   if (system === "cbc") {
     return { "EE": 4, "ME": 3, "AE": 2, "BE": 1 }[grade] ?? 0;
   }
-  return {
-    "A": 12, "A-": 11, "B+": 10, "B": 9, "B-": 8,
-    "C+": 7, "C": 6, "C-": 5, "D+": 4, "D": 3, "D-": 2, "E": 1
-  }[grade] ?? 0;
+  // CBE: 5-point scale
+  return { "A": 5, "B": 4, "C": 3, "D": 2, "E": 1 }[grade] ?? 0;
 }
 
 function cbcOverallLevel(entries: { grade: string }[]): string {
@@ -150,16 +142,16 @@ router.get("/grades/report-card/:studentId", async (req, res): Promise<void> => 
 
   // Auto-detect grading system from stored grade strings
   const cbcGrades = new Set(["EE", "ME", "AE", "BE"]);
-  const detectedSystem: GradingSystem = detailed.some(g => cbcGrades.has(g.grade ?? "")) ? "cbc" : "kcse";
+  const detectedSystem: GradingSystem = detailed.some(g => cbcGrades.has(g.grade ?? "")) ? "cbc" : "cbe";
 
   const totalScore = detailed.reduce((acc, g) => acc + g.score, 0);
   const maxTotalScore = detailed.reduce((acc, g) => acc + g.maxScore, 0);
   const percentage = maxTotalScore > 0 ? (totalScore / maxTotalScore) * 100 : 0;
   const overallGrade = detectedSystem === "cbc"
     ? cbcOverallLevel(detailed.map(g => ({ grade: g.grade ?? "BE" })))
-    : computeGrade(totalScore, maxTotalScore || 1, "kcse");
-  const meanPoints = detectedSystem === "kcse" && detailed.length > 0
-    ? Math.round((detailed.reduce((acc, g) => acc + gradeToPoints(g.grade ?? "E", "kcse"), 0) / detailed.length) * 10) / 10
+    : computeGrade(totalScore, maxTotalScore || 1, "cbe");
+  const meanPoints = detectedSystem === "cbe" && detailed.length > 0
+    ? Math.round((detailed.reduce((acc, g) => acc + gradeToPoints(g.grade ?? "E", "cbe"), 0) / detailed.length) * 10) / 10
     : undefined;
 
   // Simple class position: count students with higher percentage

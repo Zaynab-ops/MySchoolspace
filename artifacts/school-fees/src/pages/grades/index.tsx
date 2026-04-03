@@ -18,28 +18,23 @@ import { useToast } from "@/hooks/use-toast";
 import { Plus, Trash2, FileText, Pencil, Search, ChevronRight, GraduationCap } from "lucide-react";
 import { Link } from "wouter";
 
-type GradingSystem = "cbc" | "kcse";
+type GradingSystem = "cbc" | "cbe";
 
-const CBC_META: Record<string, { label: string; desc: string; cls: string }> = {
-  EE: { label: "EE", desc: "Exceeding Expectation", cls: "bg-green-100 text-green-800 border-green-300" },
-  ME: { label: "ME", desc: "Meeting Expectation",   cls: "bg-blue-100 text-blue-800 border-blue-300" },
-  AE: { label: "AE", desc: "Approaching Expectation", cls: "bg-yellow-100 text-yellow-800 border-yellow-300" },
-  BE: { label: "BE", desc: "Below Expectation",      cls: "bg-red-100 text-red-800 border-red-300" },
+// CBC — Competency Based Curriculum (Grade 1–9)
+const CBC_META: Record<string, { desc: string; cls: string; level: number }> = {
+  EE: { desc: "Exceeding Expectation",    cls: "bg-green-100 text-green-800 border-green-300",  level: 4 },
+  ME: { desc: "Meeting Expectation",       cls: "bg-blue-100 text-blue-800 border-blue-300",    level: 3 },
+  AE: { desc: "Approaching Expectation",  cls: "bg-yellow-100 text-yellow-800 border-yellow-300", level: 2 },
+  BE: { desc: "Below Expectation",         cls: "bg-red-100 text-red-800 border-red-300",        level: 1 },
 };
 
-const KCSE_META: Record<string, { pts: number; cls: string }> = {
-  "A":  { pts: 12, cls: "bg-green-100 text-green-800 border-green-300" },
-  "A-": { pts: 11, cls: "bg-green-100 text-green-800 border-green-300" },
-  "B+": { pts: 10, cls: "bg-teal-100 text-teal-800 border-teal-300" },
-  "B":  { pts: 9,  cls: "bg-blue-100 text-blue-800 border-blue-300" },
-  "B-": { pts: 8,  cls: "bg-blue-100 text-blue-800 border-blue-300" },
-  "C+": { pts: 7,  cls: "bg-indigo-100 text-indigo-800 border-indigo-300" },
-  "C":  { pts: 6,  cls: "bg-yellow-100 text-yellow-800 border-yellow-300" },
-  "C-": { pts: 5,  cls: "bg-yellow-100 text-yellow-800 border-yellow-300" },
-  "D+": { pts: 4,  cls: "bg-orange-100 text-orange-800 border-orange-300" },
-  "D":  { pts: 3,  cls: "bg-orange-100 text-orange-800 border-orange-300" },
-  "D-": { pts: 2,  cls: "bg-red-100 text-red-800 border-red-300" },
-  "E":  { pts: 1,  cls: "bg-red-100 text-red-800 border-red-300" },
+// CBE — Competency Based Education (Senior Secondary, Grade 10–12)
+const CBE_META: Record<string, { label: string; pts: number; cls: string }> = {
+  A: { label: "Distinction", pts: 5, cls: "bg-green-100 text-green-800 border-green-300" },
+  B: { label: "Merit",       pts: 4, cls: "bg-blue-100 text-blue-800 border-blue-300" },
+  C: { label: "Credit",      pts: 3, cls: "bg-yellow-100 text-yellow-800 border-yellow-300" },
+  D: { label: "Pass",        pts: 2, cls: "bg-orange-100 text-orange-800 border-orange-300" },
+  E: { label: "Fail",        pts: 1, cls: "bg-red-100 text-red-800 border-red-300" },
 };
 
 function computeLocalGrade(score: number, maxScore: number, system: GradingSystem): string {
@@ -50,32 +45,22 @@ function computeLocalGrade(score: number, maxScore: number, system: GradingSyste
     if (pct >= 26) return "AE";
     return "BE";
   }
-  if (pct >= 80) return "A";
-  if (pct >= 75) return "A-";
-  if (pct >= 70) return "B+";
-  if (pct >= 65) return "B";
-  if (pct >= 60) return "B-";
-  if (pct >= 55) return "C+";
-  if (pct >= 50) return "C";
-  if (pct >= 45) return "C-";
-  if (pct >= 40) return "D+";
-  if (pct >= 35) return "D";
-  if (pct >= 30) return "D-";
+  // CBE
+  if (pct >= 75) return "A";
+  if (pct >= 60) return "B";
+  if (pct >= 45) return "C";
+  if (pct >= 30) return "D";
   return "E";
 }
 
 function GradeBadge({ grade, system }: { grade: string; system: GradingSystem }) {
   if (system === "cbc") {
-    const m = CBC_META[grade] ?? { label: grade, desc: "", cls: "bg-gray-100 text-gray-800 border-gray-300" };
-    return (
-      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-bold ${m.cls}`}>
-        {m.label}
-      </span>
-    );
+    const m = CBC_META[grade] ?? { desc: grade, cls: "bg-gray-100 text-gray-800 border-gray-300" };
+    return <span className={`inline-flex items-center px-2 py-0.5 rounded border text-xs font-bold ${m.cls}`}>{grade}</span>;
   }
-  const m = KCSE_META[grade] ?? { pts: 0, cls: "bg-gray-100 text-gray-800 border-gray-300" };
+  const m = CBE_META[grade] ?? { label: grade, pts: 0, cls: "bg-gray-100 text-gray-800 border-gray-300" };
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-bold ${m.cls}`} title={`${m.pts} pts`}>
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-xs font-bold ${m.cls}`} title={`${m.label} — ${m.pts} pts`}>
       {grade}
     </span>
   );
@@ -98,7 +83,7 @@ type GradeEntry = {
 
 function detectSystem(grades: GradeEntry[]): GradingSystem {
   const cbcSet = new Set(["EE", "ME", "AE", "BE"]);
-  return grades.some(g => cbcSet.has(g.grade ?? "")) ? "cbc" : "kcse";
+  return grades.some(g => cbcSet.has(g.grade ?? "")) ? "cbc" : "cbe";
 }
 
 export default function GradesPage() {
@@ -117,7 +102,7 @@ export default function GradesPage() {
   const [editGrade, setEditGrade] = useState<GradeEntry | null>(null);
   const [form, setForm] = useState({ subjectId: "", academicYearId: "", score: "", maxScore: "100", remarks: "" });
   const [editForm, setEditForm] = useState({ score: "", maxScore: "100", remarks: "" });
-  const [addSystem, setAddSystem] = useState<GradingSystem>("kcse");
+  const [addSystem, setAddSystem] = useState<GradingSystem>("cbe");
 
   const { data: grades, isPending: gradesPending } = useListGrades({
     studentId: selectedStudentId ?? undefined,
@@ -127,7 +112,6 @@ export default function GradesPage() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: getListGradesQueryKey() });
 
   const selectedStudent = students?.find(s => s.id === selectedStudentId);
-  const detectedSystem: GradingSystem = grades ? detectSystem(grades as GradeEntry[]) : "kcse";
 
   const filteredStudents = useMemo(() =>
     (students ?? []).filter(s =>
@@ -200,33 +184,41 @@ export default function GradesPage() {
   };
 
   const cbcOverall = (entries: GradeEntry[]) => {
-    const map: Record<string, number> = { "EE": 4, "ME": 3, "AE": 2, "BE": 1 };
-    const sum = entries.reduce((acc, g) => acc + (map[g.grade ?? "BE"] ?? 0), 0);
+    const sum = entries.reduce((acc, g) => acc + (CBC_META[g.grade ?? "BE"]?.level ?? 0), 0);
     const avg = entries.length > 0 ? sum / entries.length : 0;
     if (avg >= 3.5) return "EE"; if (avg >= 2.5) return "ME"; if (avg >= 1.5) return "AE"; return "BE";
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Grades</h1>
           <p className="text-muted-foreground">Select a student to view and manage their grades</p>
         </div>
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="font-semibold">Systems:</span>
-          <span className="flex gap-1">
-            {Object.entries(CBC_META).map(([k, v]) => (
-              <span key={k} className={`px-1.5 py-0.5 rounded border text-xs font-bold ${v.cls}`}>{k}</span>
-            ))}
-          </span>
-          <span>= CBC Primary</span>
-          <span className="mx-1">·</span>
-          <span>A / B+ / C = KCSE Secondary</span>
+        <div className="flex flex-col gap-1 text-xs text-muted-foreground border rounded-lg p-3 bg-muted/30 min-w-[260px]">
+          <div className="font-semibold text-foreground mb-1">Kenyan Grading Systems</div>
+          <div className="flex items-center gap-2">
+            <span className="font-medium w-28">CBC (Gr 1–9):</span>
+            <div className="flex gap-1">
+              {Object.entries(CBC_META).map(([k, v]) => (
+                <span key={k} className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${v.cls}`}>{k}</span>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="font-medium w-28">CBE (Gr 10–12):</span>
+            <div className="flex gap-1">
+              {Object.entries(CBE_META).map(([k, v]) => (
+                <span key={k} className={`px-1.5 py-0.5 rounded border text-[10px] font-bold ${v.cls}`} title={v.label}>{k}</span>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 min-h-[600px]">
+        {/* Student Roster */}
         <Card className="lg:col-span-1 flex flex-col">
           <CardHeader className="pb-3">
             <CardTitle className="text-sm">Students</CardTitle>
@@ -243,12 +235,16 @@ export default function GradesPage() {
             ) : (
               <div className="divide-y">
                 {filteredStudents.map(s => (
-                  <button key={s.id} className={`w-full text-left px-4 py-3 hover:bg-muted/60 transition-colors flex items-center justify-between group ${selectedStudentId === s.id ? "bg-primary/10 border-l-2 border-primary" : ""}`} onClick={() => setSelectedStudentId(s.id)}>
+                  <button
+                    key={s.id}
+                    className={`w-full text-left px-4 py-3 hover:bg-muted/60 transition-colors flex items-center justify-between group ${selectedStudentId === s.id ? "bg-primary/10 border-l-2 border-primary" : ""}`}
+                    onClick={() => setSelectedStudentId(s.id)}
+                  >
                     <div>
                       <div className={`text-sm font-medium ${selectedStudentId === s.id ? "text-primary" : ""}`}>{s.name}</div>
                       <div className="text-xs text-muted-foreground">{s.class} · {s.admissionNumber}</div>
                     </div>
-                    <ChevronRight className={`h-4 w-4 text-muted-foreground flex-shrink-0 ${selectedStudentId === s.id ? "text-primary" : "opacity-0 group-hover:opacity-100"} transition-opacity`} />
+                    <ChevronRight className={`h-4 w-4 flex-shrink-0 ${selectedStudentId === s.id ? "text-primary" : "text-muted-foreground opacity-0 group-hover:opacity-100"} transition-opacity`} />
                   </button>
                 ))}
               </div>
@@ -256,6 +252,7 @@ export default function GradesPage() {
           </CardContent>
         </Card>
 
+        {/* Grade Detail Panel */}
         <div className="lg:col-span-3">
           {!selectedStudentId ? (
             <Card className="h-full flex items-center justify-center min-h-[400px]">
@@ -273,11 +270,6 @@ export default function GradesPage() {
                   <p className="text-sm text-muted-foreground">{selectedStudent?.class} · {selectedStudent?.admissionNumber}</p>
                 </div>
                 <div className="flex gap-2 flex-wrap">
-                  {grades && (grades as GradeEntry[]).length > 0 && (
-                    <Badge variant="outline" className="text-xs">
-                      {detectedSystem === "cbc" ? "CBC Primary" : "KCSE Secondary"}
-                    </Badge>
-                  )}
                   <Select value={filterYear || "all"} onValueChange={(v) => setFilterYear(v === "all" ? "" : v)}>
                     <SelectTrigger className="w-44 h-9 text-sm"><SelectValue placeholder="All Terms" /></SelectTrigger>
                     <SelectContent>
@@ -312,9 +304,11 @@ export default function GradesPage() {
                   const totalScore = entries.reduce((s, g) => s + g.score, 0);
                   const totalMax = entries.reduce((s, g) => s + g.maxScore, 0);
                   const pct = totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 0;
-                  const overall = sys === "cbc" ? cbcOverall(entries) : computeLocalGrade(totalScore, totalMax || 1, "kcse");
-                  const kcsePoints = sys === "kcse" && entries.length > 0
-                    ? Math.round((entries.reduce((acc, g) => acc + (KCSE_META[g.grade ?? "E"]?.pts ?? 0), 0) / entries.length) * 10) / 10
+                  const overall = sys === "cbc"
+                    ? cbcOverall(entries)
+                    : computeLocalGrade(totalScore, totalMax || 1, "cbe");
+                  const meanPts = sys === "cbe" && entries.length > 0
+                    ? Math.round((entries.reduce((acc, g) => acc + (CBE_META[g.grade ?? "E"]?.pts ?? 0), 0) / entries.length) * 10) / 10
                     : null;
 
                   return (
@@ -322,18 +316,23 @@ export default function GradesPage() {
                       <CardHeader className="py-3 px-4 flex flex-row items-center justify-between">
                         <div>
                           <CardTitle className="text-sm font-semibold">{term}</CardTitle>
-                          <p className="text-xs text-muted-foreground mt-0.5">{sys === "cbc" ? "CBC Primary" : "KCSE Secondary"}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            {sys === "cbc" ? "CBC — Competency Based Curriculum (Grade 1–9)" : "CBE — Competency Based Education (Grade 10–12)"}
+                          </p>
                         </div>
-                        <div className="flex items-center gap-3 text-sm">
-                          {sys === "kcse" && (
-                            <span className="text-muted-foreground">{totalScore}/{totalMax} ({pct}%)</span>
+                        <div className="flex items-center gap-3">
+                          {sys === "cbe" && (
+                            <span className="text-sm text-muted-foreground">{totalScore}/{totalMax} ({pct}%)</span>
                           )}
-                          {kcsePoints !== null && (
-                            <span className="text-muted-foreground text-xs">Mean: {kcsePoints} pts</span>
+                          {meanPts !== null && (
+                            <span className="text-xs text-muted-foreground border rounded px-2 py-0.5">Mean: {meanPts} pts</span>
                           )}
                           <GradeBadge grade={overall} system={sys} />
                           {sys === "cbc" && (
                             <span className="text-xs text-muted-foreground">{CBC_META[overall]?.desc}</span>
+                          )}
+                          {sys === "cbe" && (
+                            <span className="text-xs text-muted-foreground">{CBE_META[overall]?.label}</span>
                           )}
                         </div>
                       </CardHeader>
@@ -344,10 +343,10 @@ export default function GradesPage() {
                               <TableHead>Subject</TableHead>
                               <TableHead className="text-center">Score</TableHead>
                               <TableHead className="text-center">Out of</TableHead>
-                              {sys === "kcse" && <TableHead className="text-center">%</TableHead>}
+                              <TableHead className="text-center">%</TableHead>
                               <TableHead className="text-center">Grade</TableHead>
-                              {sys === "cbc" && <TableHead>Performance Level</TableHead>}
-                              {sys === "kcse" && <TableHead className="text-center">Points</TableHead>}
+                              <TableHead>{sys === "cbc" ? "Performance Level" : "Competency"}</TableHead>
+                              {sys === "cbe" && <TableHead className="text-center">Pts</TableHead>}
                               <TableHead>Remarks</TableHead>
                               <TableHead className="text-right w-20">Actions</TableHead>
                             </TableRow>
@@ -360,19 +359,21 @@ export default function GradesPage() {
                                   <TableCell className="font-medium">{g.subjectName}</TableCell>
                                   <TableCell className="text-center font-semibold">{g.score}</TableCell>
                                   <TableCell className="text-center text-muted-foreground">{g.maxScore}</TableCell>
-                                  {sys === "kcse" && <TableCell className="text-center">{subPct}%</TableCell>}
+                                  <TableCell className="text-center">{subPct}%</TableCell>
                                   <TableCell className="text-center">
                                     <GradeBadge grade={g.grade ?? "E"} system={sys} />
                                   </TableCell>
-                                  {sys === "cbc" && (
-                                    <TableCell className="text-sm text-muted-foreground">
-                                      {CBC_META[g.grade ?? "BE"]?.desc ?? "—"}
+                                  <TableCell className="text-sm text-muted-foreground">
+                                    {sys === "cbc"
+                                      ? (CBC_META[g.grade ?? "BE"]?.desc ?? "—")
+                                      : (CBE_META[g.grade ?? "E"]?.label ?? "—")}
+                                  </TableCell>
+                                  {sys === "cbe" && (
+                                    <TableCell className="text-center text-sm font-medium">
+                                      {CBE_META[g.grade ?? "E"]?.pts ?? "—"}
                                     </TableCell>
                                   )}
-                                  {sys === "kcse" && (
-                                    <TableCell className="text-center text-sm font-medium">{KCSE_META[g.grade ?? "E"]?.pts ?? "—"}</TableCell>
-                                  )}
-                                  <TableCell className="text-muted-foreground text-sm max-w-[140px] truncate">{g.remarks ?? "—"}</TableCell>
+                                  <TableCell className="text-muted-foreground text-sm max-w-[130px] truncate">{g.remarks ?? "—"}</TableCell>
                                   <TableCell className="text-right">
                                     <div className="flex justify-end gap-1">
                                       <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(g)}><Pencil className="h-3.5 w-3.5" /></Button>
@@ -406,15 +407,23 @@ export default function GradesPage() {
               <Select value={addSystem} onValueChange={(v) => setAddSystem(v as GradingSystem)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="kcse">KCSE Secondary (A / B+ / C+ …)</SelectItem>
-                  <SelectItem value="cbc">CBC Primary (EE / ME / AE / BE)</SelectItem>
+                  <SelectItem value="cbe">CBE — Competency Based Education (Grade 10–12)</SelectItem>
+                  <SelectItem value="cbc">CBC — Competency Based Curriculum (Grade 1–9)</SelectItem>
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">
-                {addSystem === "cbc"
-                  ? "EE ≥76% · ME 51–75% · AE 26–50% · BE ≤25%"
-                  : "A ≥80% · A− ≥75% · B+ ≥70% · B ≥65% · B− ≥60% · C+ ≥55% · C ≥50% · C− ≥45% · D+ ≥40% · D ≥35% · D− ≥30% · E <30%"}
-              </p>
+              <div className="text-xs text-muted-foreground bg-muted/40 rounded p-2 leading-relaxed">
+                {addSystem === "cbc" ? (
+                  <>
+                    <span className="font-semibold">CBC Performance Levels:</span><br />
+                    EE ≥76% · ME 51–75% · AE 26–50% · BE ≤25%
+                  </>
+                ) : (
+                  <>
+                    <span className="font-semibold">CBE Competency Grades:</span><br />
+                    A ≥75% (Distinction) · B 60–74% (Merit) · C 45–59% (Credit) · D 30–44% (Pass) · E &lt;30% (Fail)
+                  </>
+                )}
+              </div>
             </div>
             <div className="space-y-1.5">
               <Label>Subject *</Label>
@@ -440,15 +449,17 @@ export default function GradesPage() {
                 <Input type="number" placeholder="100" value={form.maxScore} onChange={(e) => setForm(p => ({ ...p, maxScore: e.target.value }))} />
               </div>
             </div>
-            {form.score && (
+            {form.score && parseFloat(form.score) > 0 && (
               <div className="flex items-center gap-2 p-2 bg-muted/50 rounded text-sm">
                 <span className="text-muted-foreground">Preview:</span>
                 <span className="font-semibold">{Math.round((parseFloat(form.score) / parseFloat(form.maxScore || "100")) * 100)}%</span>
                 <span className="text-muted-foreground">→</span>
                 <GradeBadge grade={computeLocalGrade(parseFloat(form.score), parseFloat(form.maxScore || "100"), addSystem)} system={addSystem} />
-                {addSystem === "cbc" && (
-                  <span className="text-xs text-muted-foreground">{CBC_META[computeLocalGrade(parseFloat(form.score), parseFloat(form.maxScore || "100"), "cbc")]?.desc}</span>
-                )}
+                <span className="text-xs text-muted-foreground">
+                  {addSystem === "cbc"
+                    ? CBC_META[computeLocalGrade(parseFloat(form.score), parseFloat(form.maxScore || "100"), "cbc")]?.desc
+                    : CBE_META[computeLocalGrade(parseFloat(form.score), parseFloat(form.maxScore || "100"), "cbe")]?.label}
+                </span>
               </div>
             )}
             <div className="space-y-1.5">
@@ -466,18 +477,18 @@ export default function GradesPage() {
       {/* Edit Grade Dialog */}
       <Dialog open={!!editGrade} onOpenChange={(open) => !open && setEditGrade(null)}>
         <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Edit Grade</DialogTitle>
-          </DialogHeader>
+          <DialogHeader><DialogTitle>Edit Grade</DialogTitle></DialogHeader>
           {editGrade && (() => {
             const sys = detectSystem([editGrade]);
-            const previewGrade = editForm.score ? computeLocalGrade(parseFloat(editForm.score), parseFloat(editForm.maxScore || "100"), sys) : null;
+            const previewGrade = editForm.score && parseFloat(editForm.score) > 0
+              ? computeLocalGrade(parseFloat(editForm.score), parseFloat(editForm.maxScore || "100"), sys)
+              : null;
             return (
               <div className="space-y-3">
-                <div className="bg-muted/50 rounded-lg p-3 text-sm space-y-1">
+                <div className="bg-muted/50 rounded-lg p-3 text-sm space-y-1.5">
                   <div className="font-semibold">{editGrade.subjectName}</div>
                   <div className="text-muted-foreground">{editGrade.academicYear} — {editGrade.term}</div>
-                  <Badge variant="outline" className="text-xs">{sys === "cbc" ? "CBC Primary" : "KCSE Secondary"}</Badge>
+                  <Badge variant="outline" className="text-xs">{sys === "cbc" ? "CBC (Grade 1–9)" : "CBE (Grade 10–12)"}</Badge>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
@@ -497,8 +508,9 @@ export default function GradesPage() {
                   <div className="flex items-center gap-2 p-2 bg-muted/50 rounded text-sm">
                     <span className="text-muted-foreground">{Math.round((parseFloat(editForm.score) / parseFloat(editForm.maxScore || "100")) * 100)}% →</span>
                     <GradeBadge grade={previewGrade} system={sys} />
-                    {sys === "cbc" && <span className="text-xs text-muted-foreground">{CBC_META[previewGrade]?.desc}</span>}
-                    {sys === "kcse" && <span className="text-xs text-muted-foreground">{KCSE_META[previewGrade]?.pts} pts</span>}
+                    <span className="text-xs text-muted-foreground">
+                      {sys === "cbc" ? CBC_META[previewGrade]?.desc : `${CBE_META[previewGrade]?.label} (${CBE_META[previewGrade]?.pts} pts)`}
+                    </span>
                   </div>
                 )}
                 <div className="flex justify-end gap-3 pt-2 border-t">
