@@ -21,13 +21,32 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Loader2, Save } from "lucide-react";
 import { Link } from "wouter";
 
-const CLASSES = ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Class 7", "Class 8", "Form 1", "Form 2", "Form 3", "Form 4"];
+// Kenya CBC / CBE class structure
+const CLASS_GROUPS = [
+  {
+    label: "Pre-Primary (PP)",
+    classes: ["PP1", "PP2"],
+  },
+  {
+    label: "CBC Primary — Grade 1–6",
+    classes: ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6"],
+  },
+  {
+    label: "CBC Junior Secondary — Grade 7–9",
+    classes: ["Grade 7", "Grade 8", "Grade 9"],
+  },
+  {
+    label: "CBE Senior Secondary — Grade 10–12",
+    classes: ["Grade 10", "Grade 11", "Grade 12"],
+  },
+];
+
 const STREAMS = ["A", "B", "C", "D", "East", "West", "North", "South"];
 const GENDERS = ["Male", "Female", "Other"];
 
@@ -166,8 +185,19 @@ export default function StudentFormPage() {
                   <FormItem>
                     <FormLabel>Class / Grade *</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value || undefined}>
-                      <FormControl><SelectTrigger><SelectValue placeholder="Select class" /></SelectTrigger></FormControl>
-                      <SelectContent>{CLASSES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Select grade level" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        {CLASS_GROUPS.map((group) => (
+                          <SelectGroup key={group.label}>
+                            <SelectLabel className="text-xs font-semibold text-muted-foreground px-2 py-1.5">
+                              {group.label}
+                            </SelectLabel>
+                            {group.classes.map((c) => (
+                              <SelectItem key={c} value={c}>{c}</SelectItem>
+                            ))}
+                          </SelectGroup>
+                        ))}
+                      </SelectContent>
                     </Select>
                     <FormMessage />
                   </FormItem>

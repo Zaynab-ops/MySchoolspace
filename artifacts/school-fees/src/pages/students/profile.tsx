@@ -92,6 +92,9 @@ export default function StudentProfilePage() {
                 </div>
                 <h2 className="text-xl font-bold">{student.name}</h2>
                 <Badge variant="secondary" className="mt-1">{student.class}{student.stream ? ` · ${student.stream}` : ""}</Badge>
+                <span className={`mt-1 text-[10px] font-bold px-2 py-0.5 rounded border ${["Grade 10","Grade 11","Grade 12"].includes(student.class) ? "bg-purple-100 text-purple-800 border-purple-200" : "bg-blue-100 text-blue-800 border-blue-200"}`}>
+                  {["Grade 10","Grade 11","Grade 12"].includes(student.class) ? "CBE — Senior Secondary" : student.class === "PP1" || student.class === "PP2" ? "CBC — Pre-Primary" : Number(student.class.replace("Grade ","")) <= 6 ? "CBC — Primary" : "CBC — Junior Secondary"}
+                </span>
                 <p className="text-xs text-muted-foreground font-mono mt-2">{student.admissionNumber}</p>
               </div>
               <div className="pt-2 divide-y">

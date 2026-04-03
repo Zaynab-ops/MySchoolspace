@@ -22,14 +22,27 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MoreHorizontal, Plus, Search, Edit, Trash2, FolderOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { formatDate } from "@/lib/format";
 
-const CLASSES = ["Form 1", "Form 2", "Form 3", "Form 4", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", "Class 7", "Class 8"];
+const CLASS_GROUPS = [
+  { label: "Pre-Primary (PP)",                classes: ["PP1", "PP2"] },
+  { label: "CBC Primary — Grade 1–6",         classes: ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6"] },
+  { label: "CBC Junior Secondary — Grade 7–9", classes: ["Grade 7", "Grade 8", "Grade 9"] },
+  { label: "CBE Senior Secondary — Grade 10–12", classes: ["Grade 10", "Grade 11", "Grade 12"] },
+];
+
+const CBE_CLASSES = new Set(["Grade 10", "Grade 11", "Grade 12"]);
+function systemBadge(cls: string) {
+  if (CBE_CLASSES.has(cls)) return { label: "CBE", cls: "bg-purple-100 text-purple-800 border-purple-200" };
+  if (cls === "PP1" || cls === "PP2") return { label: "CBC", cls: "bg-green-100 text-green-800 border-green-200" };
+  return { label: "CBC", cls: "bg-blue-100 text-blue-800 border-blue-200" };
+}
 
 export default function StudentsPage() {
   const [search, setSearch] = useState("");
@@ -92,13 +105,16 @@ export default function StudentsPage() {
           />
         </div>
         <Select value={selectedClass} onValueChange={setSelectedClass}>
-          <SelectTrigger className="w-full sm:w-48">
+          <SelectTrigger className="w-full sm:w-52">
             <SelectValue placeholder="Filter by class" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All Classes</SelectItem>
-            {CLASSES.map(c => (
-              <SelectItem key={c} value={c}>{c}</SelectItem>
+            {CLASS_GROUPS.map(group => (
+              <SelectGroup key={group.label}>
+                <SelectLabel className="text-xs font-semibold text-muted-foreground">{group.label}</SelectLabel>
+                {group.classes.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+              </SelectGroup>
             ))}
           </SelectContent>
         </Select>
@@ -143,7 +159,12 @@ export default function StudentsPage() {
                 >
                   <TableCell className="font-medium text-sidebar-ring">{student.admissionNumber}</TableCell>
                   <TableCell className="font-semibold">{student.name}</TableCell>
-                  <TableCell>{student.class}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <span>{student.class}</span>
+                      {(() => { const b = systemBadge(student.class); return <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${b.cls}`}>{b.label}</span>; })()}
+                    </div>
+                  </TableCell>
                   <TableCell>{student.parentPhone}</TableCell>
                   <TableCell className="text-muted-foreground">{formatDate(student.createdAt)}</TableCell>
                   <TableCell onClick={(e) => e.stopPropagation()}>

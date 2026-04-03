@@ -20,6 +20,12 @@ import { Link } from "wouter";
 
 type GradingSystem = "cbc" | "cbe";
 
+const CBE_CLASSES = new Set(["Grade 10", "Grade 11", "Grade 12"]);
+function defaultSystemForClass(cls?: string | null): GradingSystem {
+  if (!cls) return "cbe";
+  return CBE_CLASSES.has(cls) ? "cbe" : "cbc";
+}
+
 // CBC — Competency Based Curriculum (Grade 1–9)
 const CBC_META: Record<string, { desc: string; cls: string; level: number }> = {
   EE: { desc: "Exceeding Expectation",    cls: "bg-green-100 text-green-800 border-green-300",  level: 4 },
@@ -238,7 +244,7 @@ export default function GradesPage() {
                   <button
                     key={s.id}
                     className={`w-full text-left px-4 py-3 hover:bg-muted/60 transition-colors flex items-center justify-between group ${selectedStudentId === s.id ? "bg-primary/10 border-l-2 border-primary" : ""}`}
-                    onClick={() => setSelectedStudentId(s.id)}
+                    onClick={() => { setSelectedStudentId(s.id); setAddSystem(defaultSystemForClass(s.class)); }}
                   >
                     <div>
                       <div className={`text-sm font-medium ${selectedStudentId === s.id ? "text-primary" : ""}`}>{s.name}</div>
