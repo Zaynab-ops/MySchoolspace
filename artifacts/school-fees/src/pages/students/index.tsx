@@ -34,12 +34,10 @@ const CLASS_GROUPS = [
   { label: "Pre-Primary (PP)",                classes: ["PP1", "PP2"] },
   { label: "CBC Primary — Grade 1–6",         classes: ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6"] },
   { label: "CBC Junior Secondary — Grade 7–9", classes: ["Grade 7", "Grade 8", "Grade 9"] },
-  { label: "CBE Senior Secondary — Grade 10–12", classes: ["Grade 10", "Grade 11", "Grade 12"] },
+  { label: "CBC Senior Secondary — Grade 10–12", classes: ["Grade 10", "Grade 11", "Grade 12"] },
 ];
 
-const CBE_CLASSES = new Set(["Grade 10", "Grade 11", "Grade 12"]);
 function systemBadge(cls: string) {
-  if (CBE_CLASSES.has(cls)) return { label: "CBE", cls: "bg-purple-100 text-purple-800 border-purple-200" };
   if (cls === "PP1" || cls === "PP2") return { label: "CBC", cls: "bg-green-100 text-green-800 border-green-200" };
   return { label: "CBC", cls: "bg-blue-100 text-blue-800 border-blue-200" };
 }
