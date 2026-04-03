@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, paymentsTable, invoicesTable, studentsTable } from "@workspace/db";
+import { db, paymentsTable, invoicesTable, studentsTable, feeStructuresTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import {
   RecordPaymentBody,
@@ -37,9 +37,15 @@ router.get("/payments", async (req, res): Promise<void> => {
       transactionId: paymentsTable.transactionId,
       notes: paymentsTable.notes,
       createdAt: paymentsTable.createdAt,
+      studentName: studentsTable.name,
+      admissionNumber: studentsTable.admissionNumber,
+      class: studentsTable.class,
+      feeStructureName: feeStructuresTable.name,
     })
     .from(paymentsTable)
     .innerJoin(studentsTable, eq(paymentsTable.studentId, studentsTable.id))
+    .innerJoin(invoicesTable, eq(paymentsTable.invoiceId, invoicesTable.id))
+    .innerJoin(feeStructuresTable, eq(invoicesTable.feeStructureId, feeStructuresTable.id))
     .where(and(...conditions))
     .orderBy(paymentsTable.createdAt);
 
