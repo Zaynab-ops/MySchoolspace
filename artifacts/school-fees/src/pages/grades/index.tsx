@@ -15,8 +15,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Trash2, FileText, Pencil, Search, ChevronRight, GraduationCap } from "lucide-react";
+import { Plus, Trash2, FileText, Pencil, Search, ChevronRight, GraduationCap, TrendingUp, ChevronDown, ChevronUp } from "lucide-react";
 import { Link } from "wouter";
+import {
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
+  Legend, ResponsiveContainer, ReferenceLine,
+} from "recharts";
 
 type GradingSystem = "cbc" | "cbe";
 
@@ -92,6 +96,166 @@ function detectSystem(grades: GradeEntry[]): GradingSystem {
   return grades.some(g => cbcSet.has(g.grade ?? "")) ? "cbc" : "cbe";
 }
 
+// Color palette for subject lines
+const SUBJECT_COLORS = [
+  "#6366f1","#10b981","#f59e0b","#ef4444","#3b82f6",
+  "#8b5cf6","#ec4899","#14b8a6","#f97316","#84cc16",
+];
+
+function termSortKey(academicYear: string, term: string): string {
+  const termNum = term.match(/\d+/)?.[0] ?? "0";
+  return `${academicYear}-${termNum.padStart(2, "0")}`;
+}
+
+function pctToLevel(pct: number, system: GradingSystem): string {
+  if (system === "cbc") {
+    if (pct >= 76) return "EE"; if (pct >= 51) return "ME";
+    if (pct >= 26) return "AE"; return "BE";
+  }
+  if (pct >= 75) return "A"; if (pct >= 60) return "B";
+  if (pct >= 45) return "C"; if (pct >= 30) return "D"; return "E";
+}
+
+interface ChartProps { grades: GradeEntry[]; system: GradingSystem; }
+
+function GradeProgressChart({ grades, system }: ChartProps) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [focusSubject, setFocusSubject] = useState<string>("__all__");
+
+  const { terms, subjects, chartData } = useMemo(() => {
+    // Collect all unique terms sorted chronologically
+    const termSet = new Map<string, { label: string; sort: string }>();
+    for (const g of grades) {
+      const key = termSortKey(g.academicYear, g.term);
+      if (!termSet.has(key)) {
+        termSet.set(key, { label: `${g.academicYear} ${g.term.replace("Term", "T")}`, sort: key });
+      }
+    }
+    const sortedTerms = Array.from(termSet.entries())
+      .sort(([, a], [, b]) => a.sort.localeCompare(b.sort))
+      .map(([key, { label }]) => ({ key, label }));
+
+    // Collect unique subjects
+    const subjectSet = new Map<string, string>(); // name → color
+    const subjectList = Array.from(new Set(grades.map(g => g.subjectName)));
+    subjectList.forEach((s, i) => subjectSet.set(s, SUBJECT_COLORS[i % SUBJECT_COLORS.length]));
+
+    // Build chart data: one row per term
+    const data = sortedTerms.map(({ key, label }) => {
+      const termGrades = grades.filter(g => termSortKey(g.academicYear, g.term) === key);
+      const row: Record<string, number | string> = { term: label };
+      let totalPct = 0; let count = 0;
+      for (const [subj] of subjectSet) {
+        const g = termGrades.find(x => x.subjectName === subj);
+        if (g) {
+          const pct = Math.round((g.score / g.maxScore) * 100);
+          row[subj] = pct;
+          totalPct += pct; count++;
+        }
+      }
+      if (count > 0) row["Overall Average"] = Math.round(totalPct / count);
+      return row;
+    });
+
+    return { terms: sortedTerms, subjects: subjectSet, chartData: data };
+  }, [grades]);
+
+  const hasEnoughData = terms.length >= 2;
+  const visibleSubjects = focusSubject === "__all__"
+    ? Array.from(subjects.entries())
+    : Array.from(subjects.entries()).filter(([s]) => s === focusSubject);
+
+  const cbcTicks = system === "cbc" ? [25, 50, 75, 100] : undefined;
+  const yDomain: [number, number] = [0, 100];
+
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (!active || !payload?.length) return null;
+    return (
+      <div className="bg-white border rounded-lg shadow-lg p-3 text-xs space-y-1.5 min-w-[140px]">
+        <div className="font-bold text-sm border-b pb-1 mb-1">{label}</div>
+        {payload.map((p: any) => (
+          <div key={p.dataKey} className="flex items-center justify-between gap-3">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: p.color }} />
+              <span className="text-muted-foreground truncate max-w-[100px]">{p.dataKey}</span>
+            </span>
+            <span className="font-semibold">{p.value}%
+              {" "}<span className="font-normal text-muted-foreground">({pctToLevel(p.value, system)})</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  return (
+    <Card>
+      <CardHeader className="py-3 px-4 flex flex-row items-center justify-between">
+        <div className="flex items-center gap-2">
+          <TrendingUp className="h-4 w-4 text-primary" />
+          <CardTitle className="text-sm font-semibold">Progress Tracker</CardTitle>
+          <Badge variant="outline" className="text-xs">{terms.length} term{terms.length !== 1 ? "s" : ""}</Badge>
+        </div>
+        <div className="flex items-center gap-2">
+          {subjects.size > 1 && !collapsed && (
+            <Select value={focusSubject} onValueChange={setFocusSubject}>
+              <SelectTrigger className="h-7 w-40 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__all__">All Subjects</SelectItem>
+                {Array.from(subjects.keys()).map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          )}
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setCollapsed(c => !c)}>
+            {collapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+          </Button>
+        </div>
+      </CardHeader>
+      {!collapsed && (
+        <CardContent className="pt-0 pb-4">
+          {!hasEnoughData ? (
+            <div className="h-24 flex items-center justify-center text-sm text-muted-foreground">
+              Add grades across multiple terms to see the progress trend
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <LineChart data={chartData} margin={{ top: 8, right: 16, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <XAxis dataKey="term" tick={{ fontSize: 11 }} />
+                <YAxis domain={yDomain} ticks={cbcTicks} tick={{ fontSize: 11 }} unit="%" />
+                {system === "cbc" && (
+                  <>
+                    <ReferenceLine y={76} stroke="#16a34a" strokeDasharray="4 2" label={{ value: "EE", position: "right", fontSize: 10, fill: "#16a34a" }} />
+                    <ReferenceLine y={51} stroke="#2563eb" strokeDasharray="4 2" label={{ value: "ME", position: "right", fontSize: 10, fill: "#2563eb" }} />
+                    <ReferenceLine y={26} stroke="#ca8a04" strokeDasharray="4 2" label={{ value: "AE", position: "right", fontSize: 10, fill: "#ca8a04" }} />
+                  </>
+                )}
+                {system === "cbe" && (
+                  <>
+                    <ReferenceLine y={75} stroke="#16a34a" strokeDasharray="4 2" label={{ value: "A", position: "right", fontSize: 10, fill: "#16a34a" }} />
+                    <ReferenceLine y={60} stroke="#2563eb" strokeDasharray="4 2" label={{ value: "B", position: "right", fontSize: 10, fill: "#2563eb" }} />
+                    <ReferenceLine y={45} stroke="#ca8a04" strokeDasharray="4 2" label={{ value: "C", position: "right", fontSize: 10, fill: "#ca8a04" }} />
+                  </>
+                )}
+                <Tooltip content={<CustomTooltip />} />
+                <Legend wrapperStyle={{ fontSize: 11, paddingTop: 8 }} />
+                {visibleSubjects.map(([subj, color]) => (
+                  <Line key={subj} type="monotone" dataKey={subj} stroke={color}
+                    strokeWidth={1.5} dot={{ r: 3 }} activeDot={{ r: 5 }} connectNulls />
+                ))}
+                {(focusSubject === "__all__" || focusSubject === "__avg__") && (
+                  <Line type="monotone" dataKey="Overall Average" stroke="#1e293b"
+                    strokeWidth={2.5} strokeDasharray="6 2" dot={{ r: 4 }} activeDot={{ r: 6 }} connectNulls />
+                )}
+              </LineChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      )}
+    </Card>
+  );
+}
+
 export default function GradesPage() {
   const { data: students, isPending: studentsPending } = useListStudents();
   const { data: subjects } = useListSubjects();
@@ -113,6 +277,11 @@ export default function GradesPage() {
   const { data: grades, isPending: gradesPending } = useListGrades({
     studentId: selectedStudentId ?? undefined,
     academicYearId: filterYear ? parseInt(filterYear) : undefined,
+  });
+
+  // Fetch all grades for the selected student (no year filter) — used for the progress chart
+  const { data: allGradesForChart } = useListGrades({
+    studentId: selectedStudentId ?? undefined,
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: getListGradesQueryKey() });
@@ -291,6 +460,14 @@ export default function GradesPage() {
                   </Button>
                 </div>
               </div>
+
+              {/* Progress chart — uses all-time grades for the selected student */}
+              {allGradesForChart && (allGradesForChart as GradeEntry[]).length > 0 && (
+                <GradeProgressChart
+                  grades={allGradesForChart as GradeEntry[]}
+                  system={detectSystem(allGradesForChart as GradeEntry[])}
+                />
+              )}
 
               {gradesPending ? (
                 <div className="space-y-3">{[1,2,3].map(i => <Skeleton key={i} className="h-32 w-full rounded-lg" />)}</div>
