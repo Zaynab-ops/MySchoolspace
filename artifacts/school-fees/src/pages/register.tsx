@@ -56,7 +56,7 @@ export default function RegisterPage() {
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
-          toast({ title: "School registered!", description: "Welcome to SchoolFee Admin." });
+          toast({ title: "School registered!", description: "Welcome to MySchoolspace." });
           setLocation("/");
         },
         onError: (error) => {

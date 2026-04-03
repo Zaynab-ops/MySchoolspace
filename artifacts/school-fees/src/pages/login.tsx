@@ -45,7 +45,7 @@ export default function LoginPage() {
           <div className="mx-auto bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mb-2">
             <GraduationCap className="h-8 w-8 text-primary" />
           </div>
-          <CardTitle className="text-2xl font-bold tracking-tight">SchoolFee Admin</CardTitle>
+          <CardTitle className="text-2xl font-bold tracking-tight">MySchoolspace</CardTitle>
           <CardDescription>
             Enter your credentials to access the portal
           </CardDescription>
@@ -97,7 +97,7 @@ export default function LoginPage() {
             </Link>
           </p>
           <p className="text-xs text-muted-foreground text-center">
-            &copy; {new Date().getFullYear()} School Fee Management System
+            &copy; {new Date().getFullYear()} MySchoolspace
           </p>
         </CardFooter>
       </Card>

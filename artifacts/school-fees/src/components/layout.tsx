@@ -104,7 +104,7 @@ export default function Layout({ children }: LayoutProps) {
         {!collapsed && (
           <div className="overflow-hidden flex-1">
             <span className="font-bold text-sm tracking-tight block truncate">{schoolName}</span>
-            <span className="text-[10px] text-sidebar-foreground/50 uppercase tracking-widest">School Admin</span>
+            <span className="text-[10px] text-sidebar-foreground/50 uppercase tracking-widest">MySchoolspace</span>
           </div>
         )}
         <Button variant="ghost" size="icon" className="hidden md:flex ml-auto h-7 w-7 text-sidebar-foreground/60 hover:text-sidebar-foreground" onClick={() => setCollapsed(!collapsed)}>
