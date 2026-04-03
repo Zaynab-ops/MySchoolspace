@@ -1,0 +1,157 @@
+Great question — and this is **very important for your system design** because subjects determine your database structure, report cards, and UI.
+
+Let’s break it down clearly 👇
+
+---
+
+# 🇰🇪 CBC SUBJECTS (KENYA)
+
+CBC subjects vary by level, so I’ll focus on the most relevant for schools you’ll visit (Primary + Junior Secondary).
+
+---
+
+## 🧒 LOWER PRIMARY (Grade 1–3)
+
+Core Learning Areas:
+
+* **Literacy (English activities)**
+* **Kiswahili Activities**
+* **Mathematical Activities**
+* **Environmental Activities**
+* **Hygiene & Nutrition**
+* **Religious Education** (CRE / IRE / HRE)
+* **Movement & Creative Activities**
+
+👉 These are more **activity-based**, not strict “subjects”
+
+---
+
+## 🧑 UPPER PRIMARY (Grade 4–6)
+
+Now they become clearer subjects:
+
+* **English**
+* **Kiswahili / Kenya Sign Language**
+* **Mathematics**
+* **Science & Technology**
+* **Social Studies**
+* **Agriculture**
+* **Religious Education (CRE / IRE / HRE)**
+* **Creative Arts**
+* **Physical & Health Education (PHE)**
+
+---
+
+## 🧑‍🎓 JUNIOR SECONDARY (Grade 7–9)
+
+More structured + closer to high school:
+
+### Core Subjects:
+
+* **English**
+* **Kiswahili / KSL**
+* **Mathematics**
+* **Integrated Science**
+* **Social Studies**
+* **Pre-Technical & Pre-Career Education**
+* **Religious Education**
+
+---
+
+### Optional Subjects (schools choose some):
+
+* **Business Studies**
+* **Agriculture**
+* **Computer Science**
+* **Home Science**
+* **Visual Arts**
+* **Performing Arts**
+* **Foreign Languages (e.g. French, German)**
+
+---
+
+# 🧠 ABOUT “ABE” (important correction)
+
+I think you meant **CBE (Competency-Based Education)**, not ABE.
+
+👉 Because in Kenya:
+
+* **CBE is not a separate curriculum**
+* It does **NOT have its own subjects**
+
+---
+
+## ✅ KEY POINT:
+
+**CBE uses the SAME subjects as CBC**
+
+It only changes:
+
+* How students are assessed (EE, ME, AE, BE)
+
+---
+
+# 🎯 WHAT THIS MEANS FOR YOUR SAAS
+
+You don’t need:
+❌ Separate “CBC subjects” vs “CBE subjects”
+
+You should build:
+✅ One subject system
+✅ Flexible per school
+
+---
+
+# 🔥 SMART SYSTEM DESIGN (this is advanced thinking)
+
+Instead of hardcoding subjects, allow:
+
+### ✅ Custom subjects per school
+
+Because schools may:
+
+* Add Computer early
+* Combine subjects
+* Offer French, etc.
+
+---
+
+### ✅ Subject categories
+
+* Core
+* Optional
+
+---
+
+### ✅ Grade-level mapping
+
+Subjects change depending on:
+
+* Grade 1 vs Grade 7
+
+---
+
+# 💡 HOW TO SOUND SMART WHEN TALKING TO SCHOOLS
+
+Say:
+
+> “I understand CBC subjects vary by level, and schools sometimes customize them — I’m designing the system to be flexible to fit your structure.”
+
+👉 That will impress them A LOT.
+
+---
+
+# 🧨 FINAL TAKE
+
+* CBC = defines subjects (varies by grade)
+* CBE = uses same subjects, just different grading
+* Flexibility = your competitive advantage
+
+---
+
+If you want next, I can:
+
+* Design your **database structure (subjects, students, grades)**
+* Or create a **sample report card you can show schools**
+
+Just tell me 👍

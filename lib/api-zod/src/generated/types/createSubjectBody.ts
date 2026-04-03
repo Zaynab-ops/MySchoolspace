@@ -10,4 +10,5 @@ export interface CreateSubjectBody {
   name: string;
   code?: string;
   class?: string;
+  category?: string;
 }

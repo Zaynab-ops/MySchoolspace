@@ -14,5 +14,7 @@ export interface Subject {
   code?: string | null;
   /** @nullable */
   class?: string | null;
+  /** @nullable */
+  category?: string | null;
   createdAt: Date;
 }

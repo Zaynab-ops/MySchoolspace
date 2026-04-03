@@ -472,6 +472,7 @@ export const ListSubjectsResponseItem = zod.object({
   name: zod.string(),
   code: zod.string().nullish(),
   class: zod.string().nullish(),
+  category: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 export const ListSubjectsResponse = zod.array(ListSubjectsResponseItem);
@@ -480,6 +481,7 @@ export const CreateSubjectBody = zod.object({
   name: zod.string(),
   code: zod.string().optional(),
   class: zod.string().optional(),
+  category: zod.string().optional(),
 });
 
 export const UpdateSubjectParams = zod.object({
@@ -490,6 +492,7 @@ export const UpdateSubjectBody = zod.object({
   name: zod.string(),
   code: zod.string().optional(),
   class: zod.string().optional(),
+  category: zod.string().optional(),
 });
 
 export const UpdateSubjectResponse = zod.object({
@@ -498,6 +501,7 @@ export const UpdateSubjectResponse = zod.object({
   name: zod.string(),
   code: zod.string().nullish(),
   class: zod.string().nullish(),
+  category: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 

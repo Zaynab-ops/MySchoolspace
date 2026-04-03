@@ -1507,6 +1507,8 @@ components:
           type: ["string", "null"]
         class:
           type: ["string", "null"]
+        category:
+          type: ["string", "null"]
         createdAt:
           type: string
           format: date-time
@@ -1520,6 +1522,8 @@ components:
         code:
           type: string
         class:
+          type: string
+        category:
           type: string
       required: [name]
 

@@ -262,6 +262,8 @@ export interface Subject {
   code?: string | null;
   /** @nullable */
   class?: string | null;
+  /** @nullable */
+  category?: string | null;
   createdAt: string;
 }
 
@@ -269,6 +271,7 @@ export interface CreateSubjectBody {
   name: string;
   code?: string;
   class?: string;
+  category?: string;
 }
 
 export interface GradeWithDetails {

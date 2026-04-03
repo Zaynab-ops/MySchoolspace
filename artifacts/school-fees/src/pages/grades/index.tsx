@@ -201,6 +201,17 @@ function GradeProgressChart({ grades }: { grades: GradeEntry[] }) {
   );
 }
 
+// Map a student's class to a CBC grade band
+function getGradeBand(cls: string | null | undefined): string | null {
+  if (!cls) return null;
+  const c = cls.trim().toLowerCase();
+  if (c === "pp1" || c === "pp2" || c.startsWith("grade 1") || c === "grade 2" || c === "grade 3") return "Lower Primary";
+  if (c === "grade 4" || c === "grade 5" || c === "grade 6") return "Upper Primary";
+  if (c === "grade 7" || c === "grade 8" || c === "grade 9") return "Junior Secondary";
+  if (c === "grade 10" || c === "grade 11" || c === "grade 12") return "Senior Secondary";
+  return null;
+}
+
 export default function GradesPage() {
   const { data: students, isPending: studentsPending } = useListStudents();
   const { data: subjects } = useListSubjects();
@@ -231,6 +242,14 @@ export default function GradesPage() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: getListGradesQueryKey() });
 
   const selectedStudent = students?.find(s => s.id === selectedStudentId);
+  const studentGradeBand = getGradeBand(selectedStudent?.class);
+
+  // Smart subject filter: show subjects for the student's grade band + general subjects (null class)
+  const filteredSubjects = useMemo(() => {
+    if (!subjects) return [];
+    if (!studentGradeBand) return subjects; // no band detected — show all
+    return subjects.filter(s => s.class === studentGradeBand || !s.class);
+  }, [subjects, studentGradeBand]);
 
   const filteredStudents = useMemo(() =>
     (students ?? []).filter(s =>
@@ -494,15 +513,47 @@ export default function GradesPage() {
             <DialogTitle>Add Grade — {selectedStudent?.name}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3">
-            <div className="text-xs text-muted-foreground bg-muted/40 rounded p-2 leading-relaxed">
-              <span className="font-semibold">CBC Performance Levels:</span>{" "}
-              EE ≥76% · ME 51–75% · AE 26–50% · BE ≤25%
+            <div className="text-xs text-muted-foreground bg-muted/40 rounded p-2 leading-relaxed flex flex-wrap items-center gap-2">
+              <span>
+                <span className="font-semibold">CBC Performance Levels:</span>{" "}
+                EE ≥76% · ME 51–75% · AE 26–50% · BE ≤25%
+              </span>
+              {studentGradeBand && (
+                <span className="ml-auto text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded font-medium">
+                  {studentGradeBand}
+                </span>
+              )}
             </div>
             <div className="space-y-1.5">
-              <Label>Subject *</Label>
+              <Label>Subject *
+                {studentGradeBand && (
+                  <span className="ml-1 text-[10px] text-muted-foreground font-normal">
+                    ({filteredSubjects.length} subjects for {studentGradeBand})
+                  </span>
+                )}
+              </Label>
               <Select value={form.subjectId || undefined} onValueChange={(v) => setForm(p => ({ ...p, subjectId: v }))}>
                 <SelectTrigger><SelectValue placeholder="Select subject" /></SelectTrigger>
-                <SelectContent>{subjects?.map(s => <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>)}</SelectContent>
+                <SelectContent>
+                  {filteredSubjects.length === 0 && (
+                    <SelectItem value="__none__" disabled>No subjects for this grade band</SelectItem>
+                  )}
+                  {/* Core first, then optional, then uncategorised */}
+                  {filteredSubjects.filter(s => s.category === "core").map(s => (
+                    <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
+                  ))}
+                  {filteredSubjects.filter(s => s.category === "optional").length > 0 && (
+                    <>
+                      <div className="px-2 py-1 text-[10px] text-muted-foreground font-semibold uppercase tracking-wide border-t mt-1 pt-1">Optional</div>
+                      {filteredSubjects.filter(s => s.category === "optional").map(s => (
+                        <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
+                      ))}
+                    </>
+                  )}
+                  {filteredSubjects.filter(s => !s.category).map(s => (
+                    <SelectItem key={s.id} value={String(s.id)}>{s.name}</SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">

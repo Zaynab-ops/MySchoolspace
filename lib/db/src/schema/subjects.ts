@@ -7,6 +7,7 @@ export const subjectsTable = pgTable("subjects", {
   name: text("name").notNull(),
   code: text("code"),
   class: text("class"),
+  category: text("category"), // "core" | "optional"
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
