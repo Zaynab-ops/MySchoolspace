@@ -1,0 +1,122 @@
+1. Advanced Fee Management
+Partial payments & instalments – parents can pay in parts; system tracks remaining balance.
+
+Discounts & scholarships – apply automatic discounts for siblings, early payment, or merit.
+
+Late fee calculation – automatically add penalties after due dates.
+
+Fee structure by class – different fee amounts for different classes or categories.
+
+Payment links – generate a unique M‑Pesa pay link for each parent (makes it easy for them to pay).
+
+2. Parent & Student Experience
+Parent mobile app (iOS/Android) – parents check balances, reports, announcements.
+(Build a responsive web app first, then native if demand grows.)
+
+Push notifications – for payments, due dates, events (via Firebase or OneSignal).
+
+Student performance tracking – parents see grades, attendance, teacher comments over time.
+
+School calendar & events – holidays, exams, parent meetings, automatically sync to parent’s calendar.
+
+3. Staff & Teacher Tools
+Teacher dashboard – manage class lists, enter grades, record attendance.
+
+Lesson planning – simple digital lesson planner (optional but adds value).
+
+Classroom management – seating charts, behavior notes.
+
+Teacher performance evaluation – admin can review teacher performance based on student outcomes.
+
+4. School Operations
+Inventory & asset management – track books, uniforms, lab equipment, sports gear.
+
+Transport management – bus routes, student boarding points, live tracking (if school has buses), SMS when bus arrives.
+
+Library management – book catalog, borrowing, returns, overdue fines.
+
+Cafeteria/meal plan management – track meal subscriptions and consumption.
+
+5. Advanced Academic Features
+Multi‑term & year rollover – archive data at end of term, promote students automatically.
+
+Exam management – schedule exams, generate seating arrangements, record marks, analyze results (class averages, subject performance).
+
+Report card generator – customisable templates, automatic computation of grades, comments.
+
+Transcripts & certificates – generate for leaving students.
+
+6. Security & Compliance
+Audit logs – track all user actions (essential for data protection compliance).
+
+Two‑factor authentication (2FA) for admin accounts – adds security for large schools.
+
+Data export – schools can export all their data anytime (CSV, PDF) – builds trust.
+
+Consent management – record parent consent for data processing (required by ODPC).
+
+7. Integration & Automation
+SMS/WhatsApp automation – reminders, receipts, announcements.
+(Africa’s Talking, Twilio, or WhatsApp Business API)
+
+Email marketing – send newsletters to parents.
+
+Bank statement reconciliation – import bank statement CSV to auto‑match payments (future).
+
+Accounting software integration – export fee data to QuickBooks, Xero, or local software (optional, high‑value).
+
+8. Multi‑School & Group Management
+If you target school chains or groups:
+
+Central dashboard for group management.
+
+Standardised fee structures across branches.
+
+Consolidated reporting for the group.
+
+9. Support & Onboarding
+Live chat support (Tawk.to or similar) – gives immediate help.
+
+Training videos & documentation – hosted on your site.
+
+Onboarding call – walk the school through setup (adds personal touch for high‑ticket clients).
+
+How to Prioritise
+You don’t need to build all these at once. Start with the minimum set that allows you to close your first large school, then expand.
+
+For KES 35,000 tier, the must‑haves are:
+
+Fee management with M‑Pesa automation
+
+Student records
+
+Academic management (grades, report cards)
+
+Parent portal (responsive web)
+
+Bulk SMS/WhatsApp
+
+Basic compliance tools (audit logs, consent)
+
+Reporting dashboard
+
+The next tier (KES 50,000) can add:
+
+Native mobile app
+
+Transport & inventory modules
+
+Advanced academic analytics
+
+Dedicated support manager
+
+Your Immediate Next Steps
+Finish deployment – get your current code live on Truehost.
+
+Get one pilot school – use them to validate the core features.
+
+Collect feedback – ask what they’d pay for and which features they need most.
+
+Add features incrementally – one module every 2–3 weeks.
+
+When you have a complete package, approach larger schools with the 35k price.
