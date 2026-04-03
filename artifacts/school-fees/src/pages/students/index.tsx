@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { 
   useListStudents, 
   useDeleteStudent,
@@ -35,6 +35,7 @@ export default function StudentsPage() {
   const [search, setSearch] = useState("");
   const [selectedClass, setSelectedClass] = useState<string>("");
   const [studentToDelete, setStudentToDelete] = useState<number | null>(null);
+  const [, setLocation] = useLocation();
   
   const { data: students, isPending } = useListStudents({ 
     search: search || undefined, 
@@ -135,13 +136,17 @@ export default function StudentsPage() {
               </TableRow>
             ) : (
               students?.map((student) => (
-                <TableRow key={student.id}>
+                <TableRow
+                  key={student.id}
+                  className="cursor-pointer hover:bg-muted/60 transition-colors"
+                  onClick={() => setLocation(`/students/${student.id}`)}
+                >
                   <TableCell className="font-medium text-sidebar-ring">{student.admissionNumber}</TableCell>
                   <TableCell className="font-semibold">{student.name}</TableCell>
                   <TableCell>{student.class}</TableCell>
                   <TableCell>{student.parentPhone}</TableCell>
                   <TableCell className="text-muted-foreground">{formatDate(student.createdAt)}</TableCell>
-                  <TableCell>
+                  <TableCell onClick={(e) => e.stopPropagation()}>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" className="h-8 w-8 p-0">

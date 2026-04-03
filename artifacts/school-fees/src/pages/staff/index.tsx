@@ -9,9 +9,10 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Users2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Users2, User, Mail, Phone, BookOpen, Hash, Briefcase } from "lucide-react";
 
 const ROLES = ["teacher", "admin", "accountant", "principal", "librarian", "nurse", "other"];
 
@@ -62,6 +63,7 @@ export default function StaffPage() {
   const deleteMutation = useDeleteStaff();
   const [addOpen, setAddOpen] = useState(false);
   const [editStaff, setEditStaff] = useState<{ id: number; [key: string]: unknown } | null>(null);
+  const [viewStaff, setViewStaff] = useState<{ id: number; [key: string]: unknown } | null>(null);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
 
@@ -132,7 +134,11 @@ export default function StaffPage() {
               </TableHeader>
               <TableBody>
                 {staff.map((s) => (
-                  <TableRow key={s.id}>
+                  <TableRow
+                    key={s.id}
+                    className="cursor-pointer hover:bg-muted/60 transition-colors"
+                    onClick={() => setViewStaff(s as unknown as { id: number; [key: string]: unknown })}
+                  >
                     <TableCell className="font-medium">
                       <div>{s.name}</div>
                       {s.employeeNumber && <div className="text-xs text-muted-foreground">{s.employeeNumber}</div>}
@@ -146,7 +152,7 @@ export default function StaffPage() {
                     <TableCell>
                       <Badge variant={s.status === "active" ? "default" : "secondary"}>{s.status}</Badge>
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex justify-end gap-2">
                         <Button variant="ghost" size="icon" onClick={() => setEditStaff(s as unknown as { id: number; [key: string]: unknown })}>
                           <Pencil className="h-4 w-4" />
@@ -174,6 +180,83 @@ export default function StaffPage() {
           <DialogContent className="max-w-lg">
             <DialogHeader><DialogTitle>Edit Staff Member</DialogTitle></DialogHeader>
             <StaffForm initial={editStaff as Record<string, string>} onSave={handleUpdate} onCancel={() => setEditStaff(null)} />
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {viewStaff && (
+        <Dialog open={!!viewStaff} onOpenChange={() => setViewStaff(null)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Staff Profile</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <User className="h-7 w-7 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold">{viewStaff.name as string}</h3>
+                  <div className="flex items-center gap-2 mt-1">
+                    <Badge variant="secondary" className="capitalize">{viewStaff.role as string}</Badge>
+                    <Badge variant={viewStaff.status === "active" ? "default" : "secondary"}>{viewStaff.status as string}</Badge>
+                  </div>
+                </div>
+              </div>
+              <Separator />
+              <div className="grid grid-cols-1 gap-3 text-sm">
+                {viewStaff.employeeNumber && (
+                  <div className="flex items-center gap-3">
+                    <Hash className="h-4 w-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-xs text-muted-foreground">Employee Number</p>
+                      <p className="font-medium">{viewStaff.employeeNumber as string}</p>
+                    </div>
+                  </div>
+                )}
+                {viewStaff.subject && (
+                  <div className="flex items-center gap-3">
+                    <BookOpen className="h-4 w-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-xs text-muted-foreground">Subject</p>
+                      <p className="font-medium">{viewStaff.subject as string}</p>
+                    </div>
+                  </div>
+                )}
+                {viewStaff.email && (
+                  <div className="flex items-center gap-3">
+                    <Mail className="h-4 w-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-xs text-muted-foreground">Email</p>
+                      <p className="font-medium">{viewStaff.email as string}</p>
+                    </div>
+                  </div>
+                )}
+                {viewStaff.phone && (
+                  <div className="flex items-center gap-3">
+                    <Phone className="h-4 w-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-xs text-muted-foreground">Phone</p>
+                      <p className="font-medium">{viewStaff.phone as string}</p>
+                    </div>
+                  </div>
+                )}
+                <div className="flex items-center gap-3">
+                  <Briefcase className="h-4 w-4 text-muted-foreground" />
+                  <div>
+                    <p className="text-xs text-muted-foreground">Role</p>
+                    <p className="font-medium capitalize">{viewStaff.role as string}</p>
+                  </div>
+                </div>
+              </div>
+              <Separator />
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" size="sm" onClick={() => { setViewStaff(null); setEditStaff(viewStaff); }}>
+                  <Pencil className="h-4 w-4 mr-2" /> Edit
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setViewStaff(null)}>Close</Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       )}

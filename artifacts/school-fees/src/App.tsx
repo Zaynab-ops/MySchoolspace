@@ -10,6 +10,7 @@ import RegisterPage from "@/pages/register";
 import DashboardPage from "@/pages/dashboard";
 import StudentsPage from "@/pages/students/index";
 import StudentFormPage from "@/pages/students/form";
+import StudentProfilePage from "@/pages/students/profile";
 import FeeStructuresPage from "@/pages/fee-structures/index";
 import InvoicesPage from "@/pages/invoices/index";
 import InvoiceDetailPage from "@/pages/invoices/detail";
@@ -62,6 +63,9 @@ function Router() {
       </Route>
       <Route path="/students/:studentId/documents">
         <Layout><StudentDocumentsPage /></Layout>
+      </Route>
+      <Route path="/students/:id">
+        <Layout><StudentProfilePage /></Layout>
       </Route>
       <Route path="/staff">
         <Layout><StaffPage /></Layout>
