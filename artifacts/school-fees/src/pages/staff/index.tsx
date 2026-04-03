@@ -69,7 +69,7 @@ export default function StaffPage() {
 
   const handleCreate = async (data: Record<string, string>) => {
     try {
-      await createMutation.mutateAsync({ data });
+      await createMutation.mutateAsync({ data: data as never });
       toast({ title: "Staff member added" });
       setAddOpen(false);
       invalidate();
@@ -190,54 +190,57 @@ export default function StaffPage() {
             <DialogHeader>
               <DialogTitle>Staff Profile</DialogTitle>
             </DialogHeader>
+            {(() => {
+              const vs = viewStaff as Record<string, string>;
+              return (
             <div className="space-y-4">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
                   <User className="h-7 w-7 text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold">{viewStaff.name as string}</h3>
+                  <h3 className="text-lg font-bold">{vs.name}</h3>
                   <div className="flex items-center gap-2 mt-1">
-                    <Badge variant="secondary" className="capitalize">{viewStaff.role as string}</Badge>
-                    <Badge variant={viewStaff.status === "active" ? "default" : "secondary"}>{viewStaff.status as string}</Badge>
+                    <Badge variant="secondary" className="capitalize">{vs.role}</Badge>
+                    <Badge variant={vs.status === "active" ? "default" : "secondary"}>{vs.status}</Badge>
                   </div>
                 </div>
               </div>
               <Separator />
               <div className="grid grid-cols-1 gap-3 text-sm">
-                {viewStaff.employeeNumber && (
+                {vs.employeeNumber && (
                   <div className="flex items-center gap-3">
                     <Hash className="h-4 w-4 text-muted-foreground" />
                     <div>
                       <p className="text-xs text-muted-foreground">Employee Number</p>
-                      <p className="font-medium">{viewStaff.employeeNumber as string}</p>
+                      <p className="font-medium">{vs.employeeNumber}</p>
                     </div>
                   </div>
                 )}
-                {viewStaff.subject && (
+                {vs.subject && (
                   <div className="flex items-center gap-3">
                     <BookOpen className="h-4 w-4 text-muted-foreground" />
                     <div>
                       <p className="text-xs text-muted-foreground">Subject</p>
-                      <p className="font-medium">{viewStaff.subject as string}</p>
+                      <p className="font-medium">{vs.subject}</p>
                     </div>
                   </div>
                 )}
-                {viewStaff.email && (
+                {vs.email && (
                   <div className="flex items-center gap-3">
                     <Mail className="h-4 w-4 text-muted-foreground" />
                     <div>
                       <p className="text-xs text-muted-foreground">Email</p>
-                      <p className="font-medium">{viewStaff.email as string}</p>
+                      <p className="font-medium">{vs.email}</p>
                     </div>
                   </div>
                 )}
-                {viewStaff.phone && (
+                {vs.phone && (
                   <div className="flex items-center gap-3">
                     <Phone className="h-4 w-4 text-muted-foreground" />
                     <div>
                       <p className="text-xs text-muted-foreground">Phone</p>
-                      <p className="font-medium">{viewStaff.phone as string}</p>
+                      <p className="font-medium">{vs.phone}</p>
                     </div>
                   </div>
                 )}
@@ -245,7 +248,7 @@ export default function StaffPage() {
                   <Briefcase className="h-4 w-4 text-muted-foreground" />
                   <div>
                     <p className="text-xs text-muted-foreground">Role</p>
-                    <p className="font-medium capitalize">{viewStaff.role as string}</p>
+                    <p className="font-medium capitalize">{vs.role}</p>
                   </div>
                 </div>
               </div>
@@ -257,6 +260,8 @@ export default function StaffPage() {
                 <Button variant="outline" size="sm" onClick={() => setViewStaff(null)}>Close</Button>
               </div>
             </div>
+              );
+            })()}
           </DialogContent>
         </Dialog>
       )}

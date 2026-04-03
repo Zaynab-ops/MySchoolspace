@@ -270,7 +270,7 @@ export default function MpesaReconcilePage() {
                                       const sName = students?.find(s => s.id === inv.studentId)?.name ?? `#${inv.studentId}`;
                                       return (
                                         <SelectItem key={inv.id} value={String(inv.id)} className="text-xs">
-                                          {sName} — Balance: {KES(parseFloat(inv.totalAmount) - parseFloat(inv.amountPaid ?? "0"))}
+                                          {sName} — Balance: {KES(inv.amount - (inv.amountPaid ?? 0))}
                                         </SelectItem>
                                       );
                                     })}

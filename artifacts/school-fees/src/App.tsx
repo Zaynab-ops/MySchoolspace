@@ -45,6 +45,7 @@ function Router() {
       <Route path="/register" component={RegisterPage} />
 
       {/* Parent portal — no admin Layout */}
+      <Route path="/parent-login" component={ParentLoginPage} />
       <Route path="/parent-portal/login" component={ParentLoginPage} />
       <Route path="/parent-portal" component={ParentDashboardPage} />
 

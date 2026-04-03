@@ -5,9 +5,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { Users, DollarSign, AlertCircle, UserCheck, ChevronRight, CheckCircle2, Clock, XCircle } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export default function DashboardPage() {
+  const [, setLocation] = useLocation();
   const { data: summary, isPending: summaryPending } = useGetDashboardSummary();
   const { data: recentPayments, isPending: paymentsPending } = useGetRecentPayments();
   const { data: classBreakdown, isPending: breakdownPending } = useGetClassBreakdown();
@@ -151,18 +152,20 @@ export default function DashboardPage() {
               </TableHeader>
               <TableBody>
                 {recentPayments.map((p) => (
-                  <Link key={p.id} href={`/invoices/${p.invoiceId}`}>
-                    <TableRow className="cursor-pointer hover:bg-muted/60 transition-colors">
-                      <TableCell className="font-medium">
-                        <div>{p.studentName}</div>
-                        <div className="text-xs text-muted-foreground">{p.admissionNumber} · {p.class}</div>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">{p.feeStructureName}</TableCell>
-                      <TableCell className="font-mono text-xs">{p.transactionId}</TableCell>
-                      <TableCell className="text-right font-bold text-green-600">{formatCurrency(p.amount)}</TableCell>
-                      <TableCell className="text-muted-foreground text-sm">{formatDate(p.createdAt)}</TableCell>
-                    </TableRow>
-                  </Link>
+                  <TableRow
+                    key={p.id}
+                    className="cursor-pointer hover:bg-muted/60 transition-colors"
+                    onClick={() => setLocation(`/invoices/${p.invoiceId}`)}
+                  >
+                    <TableCell className="font-medium">
+                      <div>{p.studentName}</div>
+                      <div className="text-xs text-muted-foreground">{p.admissionNumber} · {p.class}</div>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground text-sm">{p.feeStructureName}</TableCell>
+                    <TableCell className="font-mono text-xs">{p.transactionId}</TableCell>
+                    <TableCell className="text-right font-bold text-green-600">{formatCurrency(p.amount)}</TableCell>
+                    <TableCell className="text-muted-foreground text-sm">{formatDate(p.createdAt)}</TableCell>
+                  </TableRow>
                 ))}
               </TableBody>
             </Table>

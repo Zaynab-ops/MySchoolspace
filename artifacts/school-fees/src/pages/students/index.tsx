@@ -70,7 +70,7 @@ export default function StudentsPage() {
         toast({ 
           variant: "destructive", 
           title: "Failed to delete", 
-          description: err.error || "An error occurred" 
+          description: (err as { error?: string }).error || "An error occurred" 
         });
         setStudentToDelete(null);
       }

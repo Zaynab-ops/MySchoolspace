@@ -262,20 +262,28 @@ export default function PaymentsPage() {
                 </TableCell>
               </TableRow>
             ) : (
-              payments?.map((payment) => (
-                <TableRow key={payment.id}>
-                  <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
-                    {formatDateTime(payment.createdAt)}
-                  </TableCell>
-                  <TableCell>
-                    <div className="font-semibold">{payment.studentName}</div>
-                    <div className="text-xs text-muted-foreground">{payment.admissionNumber} • {payment.class}</div>
-                  </TableCell>
-                  <TableCell>{payment.feeStructureName}</TableCell>
-                  <TableCell className="font-mono text-sm">{payment.transactionId}</TableCell>
-                  <TableCell className="font-bold text-green-600">{formatCurrency(payment.amount)}</TableCell>
-                </TableRow>
-              ))
+              payments?.map((payment) => {
+                const p = payment as typeof payment & {
+                  studentName?: string;
+                  admissionNumber?: string;
+                  class?: string;
+                  feeStructureName?: string;
+                };
+                return (
+                  <TableRow key={p.id}>
+                    <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
+                      {formatDateTime(p.createdAt)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-semibold">{p.studentName ?? "—"}</div>
+                      <div className="text-xs text-muted-foreground">{p.admissionNumber} • {p.class}</div>
+                    </TableCell>
+                    <TableCell>{p.feeStructureName ?? "—"}</TableCell>
+                    <TableCell className="font-mono text-sm">{p.transactionId}</TableCell>
+                    <TableCell className="font-bold text-green-600">{formatCurrency(p.amount)}</TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>
