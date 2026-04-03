@@ -7,13 +7,50 @@ import { logAction } from "../lib/audit.js";
 const router: IRouter = Router();
 router.use(requireAuth);
 
-function computeGrade(score: number, maxScore: number): string {
+type GradingSystem = "cbc" | "kcse";
+
+function computeGrade(score: number, maxScore: number, system: GradingSystem = "kcse"): string {
   const pct = (score / maxScore) * 100;
+
+  if (system === "cbc") {
+    if (pct >= 76) return "EE";  // Exceeding Expectation
+    if (pct >= 51) return "ME";  // Meeting Expectation
+    if (pct >= 26) return "AE";  // Approaching Expectation
+    return "BE";                  // Below Expectation
+  }
+
+  // KCSE 12-point scale
   if (pct >= 80) return "A";
-  if (pct >= 70) return "B";
-  if (pct >= 60) return "C";
-  if (pct >= 50) return "D";
+  if (pct >= 75) return "A-";
+  if (pct >= 70) return "B+";
+  if (pct >= 65) return "B";
+  if (pct >= 60) return "B-";
+  if (pct >= 55) return "C+";
+  if (pct >= 50) return "C";
+  if (pct >= 45) return "C-";
+  if (pct >= 40) return "D+";
+  if (pct >= 35) return "D";
+  if (pct >= 30) return "D-";
   return "E";
+}
+
+function gradeToPoints(grade: string, system: GradingSystem): number {
+  if (system === "cbc") {
+    return { "EE": 4, "ME": 3, "AE": 2, "BE": 1 }[grade] ?? 0;
+  }
+  return {
+    "A": 12, "A-": 11, "B+": 10, "B": 9, "B-": 8,
+    "C+": 7, "C": 6, "C-": 5, "D+": 4, "D": 3, "D-": 2, "E": 1
+  }[grade] ?? 0;
+}
+
+function cbcOverallLevel(entries: { grade: string }[]): string {
+  const sum = entries.reduce((acc, g) => acc + ({ "EE": 4, "ME": 3, "AE": 2, "BE": 1 }[g.grade] ?? 0), 0);
+  const avg = entries.length > 0 ? sum / entries.length : 0;
+  if (avg >= 3.5) return "EE";
+  if (avg >= 2.5) return "ME";
+  if (avg >= 1.5) return "AE";
+  return "BE";
 }
 
 async function getGradeWithDetails(grade: typeof gradesTable.$inferSelect) {
@@ -45,13 +82,14 @@ router.get("/grades", async (req, res): Promise<void> => {
 
 router.post("/grades", async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
-  const { studentId, subjectId, academicYearId, score, maxScore, grade, remarks } = req.body;
+  const { studentId, subjectId, academicYearId, score, maxScore, grade, remarks, gradingSystem } = req.body;
   if (!studentId || !subjectId || !academicYearId || score === undefined) {
     res.status(400).json({ error: "studentId, subjectId, academicYearId, and score are required" });
     return;
   }
 
-  const computedGrade = grade || computeGrade(score, maxScore ?? 100);
+  const system: GradingSystem = gradingSystem === "cbc" ? "cbc" : "kcse";
+  const computedGrade = grade || computeGrade(score, maxScore ?? 100, system);
 
   // Upsert: delete existing then insert
   await db.delete(gradesTable).where(and(
@@ -110,10 +148,19 @@ router.get("/grades/report-card/:studentId", async (req, res): Promise<void> => 
   const grades = await db.select().from(gradesTable).where(and(...conditions));
   const detailed = await Promise.all(grades.map(getGradeWithDetails));
 
+  // Auto-detect grading system from stored grade strings
+  const cbcGrades = new Set(["EE", "ME", "AE", "BE"]);
+  const detectedSystem: GradingSystem = detailed.some(g => cbcGrades.has(g.grade ?? "")) ? "cbc" : "kcse";
+
   const totalScore = detailed.reduce((acc, g) => acc + g.score, 0);
   const maxTotalScore = detailed.reduce((acc, g) => acc + g.maxScore, 0);
   const percentage = maxTotalScore > 0 ? (totalScore / maxTotalScore) * 100 : 0;
-  const overallGrade = computeGrade(totalScore, maxTotalScore || 1);
+  const overallGrade = detectedSystem === "cbc"
+    ? cbcOverallLevel(detailed.map(g => ({ grade: g.grade ?? "BE" })))
+    : computeGrade(totalScore, maxTotalScore || 1, "kcse");
+  const meanPoints = detectedSystem === "kcse" && detailed.length > 0
+    ? Math.round((detailed.reduce((acc, g) => acc + gradeToPoints(g.grade ?? "E", "kcse"), 0) / detailed.length) * 10) / 10
+    : undefined;
 
   // Simple class position: count students with higher percentage
   const allStudentGrades = await db.select().from(gradesTable)
@@ -127,7 +174,7 @@ router.get("/grades/report-card/:studentId", async (req, res): Promise<void> => 
   const myScore = studentScores.get(studentId) ?? 0;
   const position = sorted.indexOf(myScore) + 1;
 
-  res.json({ student, academicYear: ayRecord, grades: detailed, totalScore, maxTotalScore, percentage: Math.round(percentage * 10) / 10, overallGrade, position });
+  res.json({ student, academicYear: ayRecord, grades: detailed, gradingSystem: detectedSystem, totalScore, maxTotalScore, percentage: Math.round(percentage * 10) / 10, overallGrade, meanPoints, position });
 });
 
 export default router;
