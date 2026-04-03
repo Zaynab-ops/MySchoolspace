@@ -15,6 +15,9 @@ import mpesaRouter from "./mpesa";
 import smsRouter from "./sms";
 import auditLogsRouter from "./audit-logs";
 import dashboardRouter from "./dashboard";
+import documentsRouter from "./documents";
+import reconciliationRouter from "./reconciliation";
+import storageRouter from "./storage";
 
 const router: IRouter = Router();
 
@@ -34,5 +37,8 @@ router.use(mpesaRouter);
 router.use(smsRouter);
 router.use(auditLogsRouter);
 router.use(dashboardRouter);
+router.use(documentsRouter);
+router.use(reconciliationRouter);
+router.use(storageRouter);
 
 export default router;

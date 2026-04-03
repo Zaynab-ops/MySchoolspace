@@ -22,6 +22,8 @@ import ReportCardPage from "@/pages/grades/report-card";
 import AuditLogsPage from "@/pages/audit-logs/index";
 import ParentLoginPage from "@/pages/parent-portal/login";
 import ParentDashboardPage from "@/pages/parent-portal/dashboard";
+import StudentDocumentsPage from "@/pages/students/documents";
+import MpesaReconcilePage from "@/pages/mpesa-reconcile/index";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -58,6 +60,9 @@ function Router() {
       <Route path="/students/:id/edit">
         <Layout><StudentFormPage /></Layout>
       </Route>
+      <Route path="/students/:studentId/documents">
+        <Layout><StudentDocumentsPage /></Layout>
+      </Route>
       <Route path="/staff">
         <Layout><StaffPage /></Layout>
       </Route>
@@ -87,6 +92,9 @@ function Router() {
       </Route>
       <Route path="/audit-logs">
         <Layout><AuditLogsPage /></Layout>
+      </Route>
+      <Route path="/mpesa-reconcile">
+        <Layout><MpesaReconcilePage /></Layout>
       </Route>
 
       <Route component={NotFound} />

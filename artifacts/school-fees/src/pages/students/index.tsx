@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MoreHorizontal, Plus, Search, Edit, Trash2 } from "lucide-react";
+import { MoreHorizontal, Plus, Search, Edit, Trash2, FolderOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { formatDate } from "@/lib/format";
@@ -154,6 +154,12 @@ export default function StudentsPage() {
                           <DropdownMenuItem className="cursor-pointer">
                             <Edit className="mr-2 h-4 w-4" />
                             Edit Details
+                          </DropdownMenuItem>
+                        </Link>
+                        <Link href={`/students/${student.id}/documents`}>
+                          <DropdownMenuItem className="cursor-pointer">
+                            <FolderOpen className="mr-2 h-4 w-4" />
+                            Documents
                           </DropdownMenuItem>
                         </Link>
                         <DropdownMenuItem 

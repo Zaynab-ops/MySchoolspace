@@ -66,4 +66,6 @@ export * from "./updateAcademicYearBody";
 export * from "./updateSchoolBody";
 export * from "./updateStaffBody";
 export * from "./updateStudentBody";
+export * from "./uploadUrlRequest";
+export * from "./uploadUrlResponse";
 export * from "./upsertGradeBody";

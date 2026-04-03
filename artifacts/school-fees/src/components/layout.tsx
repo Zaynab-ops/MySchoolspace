@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Users, CreditCard, FileText, Send, LogOut, Loader2,
   GraduationCap, DollarSign, Building2, UserCheck, BookOpen, ShieldCheck,
-  ChevronLeft, ChevronRight, Menu
+  ChevronLeft, ChevronRight, Menu, RefreshCw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -40,6 +40,7 @@ const NAV_GROUPS = [
       { href: "/fee-structures", label: "Fee Structures", icon: CreditCard },
       { href: "/invoices", label: "Invoices", icon: FileText },
       { href: "/payments", label: "Payments", icon: DollarSign },
+      { href: "/mpesa-reconcile", label: "M-Pesa Reconcile", icon: RefreshCw },
     ],
   },
   {
