@@ -7,6 +7,9 @@ import { logger } from "./lib/logger.js";
 
 const app: Express = express();
 
+// Trust Replit's reverse proxy so secure cookies work correctly over HTTPS
+app.set("trust proxy", 1);
+
 app.use(
   pinoHttp({
     logger,
@@ -47,6 +50,7 @@ app.use(
     cookie: {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
       maxAge: 1000 * 60 * 60 * 24 * 7,
     },
   })
