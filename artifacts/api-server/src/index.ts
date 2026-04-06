@@ -17,12 +17,14 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 seedDemoData().then(() => {
-  app.listen(port, (err) => {
+  // Explicitly bind to 0.0.0.0 so the server accepts connections on all interfaces,
+  // not just localhost — required for Replit deployments and custom domains.
+  app.listen(port, "0.0.0.0", (err) => {
     if (err) {
       logger.error({ err }, "Error listening on port");
       process.exit(1);
     }
 
-    logger.info({ port }, "Server listening");
+    logger.info({ port, host: "0.0.0.0" }, "Server listening");
   });
 });

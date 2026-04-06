@@ -1,4 +1,4 @@
-import express, { type Express } from "express";
+import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import cors from "cors";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
@@ -9,7 +9,7 @@ import { pool } from "@workspace/db";
 
 const app: Express = express();
 
-// Trust Replit's reverse proxy so secure cookies work correctly over HTTPS
+// Trust Replit's reverse proxy so secure cookies work over HTTPS
 app.set("trust proxy", 1);
 
 app.use(
@@ -32,15 +32,30 @@ app.use(
   }),
 );
 
+// Allow requests from any origin including custom domains
 app.use(
   cors({
     origin: true,
     credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
   })
 );
 
+// Ensure the site is accessible publicly — no X-Frame-Options blocking
+app.use((_req: Request, res: Response, next: NextFunction) => {
+  res.removeHeader("X-Frame-Options");
+  res.setHeader("Access-Control-Allow-Credentials", "true");
+  next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Public health check — accessible without authentication
+app.get("/healthz", (_req: Request, res: Response) => {
+  res.json({ status: "ok", timestamp: new Date().toISOString() });
+});
 
 const sessionSecret = process.env.SESSION_SECRET ?? "school-fees-default-secret";
 const PgSession = connectPgSimple(session);
