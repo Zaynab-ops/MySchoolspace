@@ -1,11 +1,33 @@
 import { formatCurrency, formatDate } from "@/lib/format";
-import { useGetDashboardSummary, useGetRecentPayments, useGetClassBreakdown, useGetFeeTrends, useGetGradePerformance } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  useGetDashboardSummary, useGetRecentPayments, useGetClassBreakdown,
+  useGetFeeTrends, useGetGradePerformance,
+} from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { Users, DollarSign, AlertCircle, UserCheck, ChevronRight, CheckCircle2, Clock, XCircle } from "lucide-react";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, LineChart, Line,
+} from "recharts";
+import {
+  Users, DollarSign, AlertCircle, UserCheck, ChevronRight,
+  CheckCircle2, Clock, XCircle, TrendingUp,
+} from "lucide-react";
 import { Link, useLocation } from "wouter";
+
+const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function todayLabel() {
+  const d = new Date();
+  return `${MONTH_NAMES[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+}
 
 export default function DashboardPage() {
   const [, setLocation] = useLocation();
@@ -16,313 +38,343 @@ export default function DashboardPage() {
   const { data: gradePerformance, isPending: gradePending } = useGetGradePerformance();
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+    <div className="space-y-6 pb-8">
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          title="Total Students"
-          value={summary?.totalStudents}
-          icon={<Users className="h-4 w-4 text-muted-foreground" />}
-          loading={summaryPending}
+      {/* Page header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm text-slate-400 font-medium">{greeting()} · {todayLabel()}</p>
+          <h1 className="text-2xl font-bold text-slate-800 tracking-tight mt-0.5">Dashboard</h1>
+        </div>
+        <div className="hidden sm:flex items-center gap-1.5 bg-emerald-50 border border-emerald-100 rounded-full px-3 py-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="text-xs text-emerald-700 font-medium">Live</span>
+        </div>
+      </div>
+
+      {/* ── 4 Main KPI cards ── */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          label="Total Students"
+          value={summaryPending ? undefined : (summary?.totalStudents ?? 0)}
+          subtext="Enrolled this term"
+          icon={<Users className="h-4 w-4 text-blue-600" />}
+          iconBg="bg-blue-50"
+          accent="text-blue-600"
           href="/students"
-          hint="View all students"
-        />
-        <StatCard
-          title="Active Staff"
-          value={summary?.totalStaff}
-          icon={<UserCheck className="h-4 w-4 text-muted-foreground" />}
           loading={summaryPending}
+        />
+        <KpiCard
+          label="Active Staff"
+          value={summaryPending ? undefined : (summary?.totalStaff ?? 0)}
+          subtext="View staff list"
+          icon={<UserCheck className="h-4 w-4 text-violet-600" />}
+          iconBg="bg-violet-50"
+          accent="text-violet-600"
           href="/staff"
-          hint="View staff list"
-        />
-        <StatCard
-          title="Fees Collected"
-          value={summary?.totalFeesCollected ? formatCurrency(summary.totalFeesCollected) : undefined}
-          icon={<DollarSign className="h-4 w-4 text-green-500" />}
           loading={summaryPending}
+        />
+        <KpiCard
+          label="Fees Collected"
+          value={summaryPending ? undefined : formatCurrency(summary?.totalFeesCollected ?? 0)}
+          subtext="Total payments received"
+          icon={<TrendingUp className="h-4 w-4 text-emerald-600" />}
+          iconBg="bg-emerald-50"
+          accent="text-emerald-600"
           href="/payments"
-          hint="View all payments"
-        />
-        <StatCard
-          title="Pending Balance"
-          value={summary?.totalPendingBalance ? formatCurrency(summary.totalPendingBalance) : undefined}
-          icon={<AlertCircle className="h-4 w-4 text-destructive" />}
           loading={summaryPending}
-          href="/invoices?status=pending"
-          hint="View pending invoices"
+        />
+        <KpiCard
+          label="Outstanding Balance"
+          value={summaryPending ? undefined : formatCurrency(summary?.totalPendingBalance ?? 0)}
+          subtext="Pending invoices"
+          icon={<AlertCircle className="h-4 w-4 text-orange-500" />}
+          iconBg="bg-orange-50"
+          accent="text-orange-500"
+          href="/invoices"
+          loading={summaryPending}
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <StatusCard
-          title="Paid"
+      {/* ── Invoice status row ── */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <InvoiceStatus
+          label="Paid"
           value={summary?.invoicesPaid ?? 0}
-          subtitle="Invoices fully paid"
-          icon={<CheckCircle2 className="h-5 w-5 text-green-500" />}
-          valueClass="text-green-600"
-          loading={summaryPending}
+          note="Fully settled"
+          color="text-emerald-600"
+          bg="bg-emerald-50"
+          border="border-emerald-100"
+          icon={<CheckCircle2 className="h-4 w-4 text-emerald-500" />}
           href="/invoices?status=paid"
+          loading={summaryPending}
         />
-        <StatusCard
-          title="Partial"
+        <InvoiceStatus
+          label="Partial"
           value={summary?.invoicesPartial ?? 0}
-          subtitle="Partially paid"
-          icon={<Clock className="h-5 w-5 text-yellow-500" />}
-          valueClass="text-yellow-600"
-          loading={summaryPending}
+          note="Partially paid"
+          color="text-amber-600"
+          bg="bg-amber-50"
+          border="border-amber-100"
+          icon={<Clock className="h-4 w-4 text-amber-500" />}
           href="/invoices?status=partial"
-        />
-        <StatusCard
-          title="Pending"
-          value={summary?.invoicesPending ?? 0}
-          subtitle="No payment yet"
-          icon={<XCircle className="h-5 w-5 text-red-500" />}
-          valueClass="text-red-600"
           loading={summaryPending}
+        />
+        <InvoiceStatus
+          label="Pending"
+          value={summary?.invoicesPending ?? 0}
+          note="No payment yet"
+          color="text-rose-600"
+          bg="bg-rose-50"
+          border="border-rose-100"
+          icon={<XCircle className="h-4 w-4 text-rose-500" />}
           href="/invoices?status=pending"
+          loading={summaryPending}
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader><CardTitle>Fee Collection Trend (6 Months)</CardTitle></CardHeader>
-          <CardContent className="pl-2">
-            {trendsPending ? <Skeleton className="h-[250px] w-full" /> : feeTrends && feeTrends.length > 0 ? (
-              <div className="h-[250px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={feeTrends} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                    <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
-                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v/1000}k`} />
-                    <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 'var(--radius)', fontSize: 12 }} formatter={(v: number) => formatCurrency(v)} />
-                    <Legend />
-                    <Line type="monotone" dataKey="collected" name="Collected" stroke="hsl(var(--chart-2))" strokeWidth={2} dot={false} />
-                    <Line type="monotone" dataKey="expected" name="Expected" stroke="hsl(var(--chart-4))" strokeWidth={2} dot={false} strokeDasharray="5 5" />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-            ) : <div className="h-[250px] flex items-center justify-center text-muted-foreground text-sm">No trend data yet</div>}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>Class Breakdown</CardTitle></CardHeader>
-          <CardContent className="pl-2">
-            {breakdownPending ? <Skeleton className="h-[250px] w-full" /> : classBreakdown && classBreakdown.length > 0 ? (
-              <div className="h-[250px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={classBreakdown} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                    <XAxis dataKey="class" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
-                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `${v/1000}k`} />
-                    <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: 'var(--radius)', fontSize: 12 }} formatter={(v: number) => formatCurrency(v)} />
-                    <Legend />
-                    <Bar dataKey="totalCollected" name="Collected" fill="hsl(var(--chart-2))" radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="pendingBalance" name="Pending" fill="hsl(var(--chart-4))" radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : <div className="h-[250px] flex items-center justify-center text-muted-foreground text-sm">No class data yet</div>}
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>CBC Academic Performance by Class</CardTitle>
-          <Link href="/grades">
-            <span className="text-sm text-primary flex items-center gap-1 hover:underline cursor-pointer">
-              View grades <ChevronRight className="h-4 w-4" />
-            </span>
-          </Link>
-        </CardHeader>
-        <CardContent>
-          {gradePending ? (
-            <div className="space-y-3">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-10 w-full" />)}</div>
-          ) : gradePerformance && gradePerformance.length > 0 ? (
-            <div className="space-y-4">
-              <div className="flex items-center gap-4 text-xs text-muted-foreground mb-2">
-                <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-green-500" />EE — Exceeds Expectation</span>
-                <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-blue-500" />ME — Meets Expectation</span>
-                <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-yellow-400" />AE — Approaches Expectation</span>
-                <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-red-400" />BE — Below Expectation</span>
-              </div>
-              {gradePerformance.map((cls) => (
-                <div key={cls.class}>
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-sm font-medium">{cls.class}</span>
-                    <span className="text-xs text-muted-foreground">{cls.total} grade entries</span>
-                  </div>
-                  <div className="flex h-5 rounded-md overflow-hidden gap-px bg-muted">
-                    {cls.eePercent > 0 && (
-                      <div
-                        className="bg-green-500 flex items-center justify-center text-[10px] text-white font-bold"
-                        style={{ width: `${cls.eePercent}%` }}
-                        title={`EE: ${cls.EE} (${cls.eePercent}%)`}
-                      >
-                        {cls.eePercent >= 8 ? `${cls.eePercent}%` : ""}
-                      </div>
-                    )}
-                    {cls.mePercent > 0 && (
-                      <div
-                        className="bg-blue-500 flex items-center justify-center text-[10px] text-white font-bold"
-                        style={{ width: `${cls.mePercent}%` }}
-                        title={`ME: ${cls.ME} (${cls.mePercent}%)`}
-                      >
-                        {cls.mePercent >= 8 ? `${cls.mePercent}%` : ""}
-                      </div>
-                    )}
-                    {cls.aePercent > 0 && (
-                      <div
-                        className="bg-yellow-400 flex items-center justify-center text-[10px] text-slate-800 font-bold"
-                        style={{ width: `${cls.aePercent}%` }}
-                        title={`AE: ${cls.AE} (${cls.aePercent}%)`}
-                      >
-                        {cls.aePercent >= 8 ? `${cls.aePercent}%` : ""}
-                      </div>
-                    )}
-                    {cls.bePercent > 0 && (
-                      <div
-                        className="bg-red-400 flex items-center justify-center text-[10px] text-white font-bold"
-                        style={{ width: `${cls.bePercent}%` }}
-                        title={`BE: ${cls.BE} (${cls.bePercent}%)`}
-                      >
-                        {cls.bePercent >= 8 ? `${cls.bePercent}%` : ""}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex gap-3 mt-1 text-xs text-muted-foreground">
-                    <span className="text-green-600 font-medium">EE {cls.EE}</span>
-                    <span className="text-blue-600 font-medium">ME {cls.ME}</span>
-                    <span className="text-yellow-600 font-medium">AE {cls.AE}</span>
-                    <span className="text-red-600 font-medium">BE {cls.BE}</span>
-                  </div>
-                </div>
-              ))}
+      {/* ── Charts row ── */}
+      <div className="grid gap-4 lg:grid-cols-5">
+        {/* Fee trend chart — takes 3/5 */}
+        <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-800">Fee Collection Trend</h2>
+              <p className="text-xs text-slate-400 mt-0.5">Last 6 months</p>
+            </div>
+            <Link href="/payments" className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-0.5">
+              All payments <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          {trendsPending ? (
+            <Skeleton className="h-52 w-full rounded-xl" />
+          ) : feeTrends && feeTrends.length > 0 ? (
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={feeTrends} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v/1000}k`} width={36} />
+                  <Tooltip
+                    contentStyle={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, fontSize: 12, boxShadow: "0 4px 16px rgba(0,0,0,0.06)" }}
+                    formatter={(v: number) => [formatCurrency(v)]}
+                    labelStyle={{ color: "#475569", fontWeight: 600 }}
+                  />
+                  <Line type="monotone" dataKey="collected" name="Collected" stroke="#3b82f6" strokeWidth={2.5} dot={false} />
+                  <Line type="monotone" dataKey="expected" name="Expected" stroke="#cbd5e1" strokeWidth={2} dot={false} strokeDasharray="5 5" />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
           ) : (
-            <div className="text-center py-8 text-muted-foreground text-sm">
-              No grade data yet. Add grades in the Grades section to see class performance here.
+            <div className="h-52 flex flex-col items-center justify-center text-slate-400 text-sm gap-2">
+              <DollarSign className="h-8 w-8 opacity-30" />
+              No trend data yet
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Recent Payments</CardTitle>
-          <Link href="/payments">
-            <span className="text-sm text-primary flex items-center gap-1 hover:underline cursor-pointer">
-              View all <ChevronRight className="h-4 w-4" />
-            </span>
+        {/* Class breakdown — takes 2/5 */}
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-800">Class Breakdown</h2>
+              <p className="text-xs text-slate-400 mt-0.5">Collected vs pending</p>
+            </div>
+          </div>
+          {breakdownPending ? (
+            <Skeleton className="h-52 w-full rounded-xl" />
+          ) : classBreakdown && classBreakdown.length > 0 ? (
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={classBreakdown} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="class" tick={{ fontSize: 10, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v/1000}k`} width={32} />
+                  <Tooltip
+                    contentStyle={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, fontSize: 12, boxShadow: "0 4px 16px rgba(0,0,0,0.06)" }}
+                    formatter={(v: number) => [formatCurrency(v)]}
+                    labelStyle={{ color: "#475569", fontWeight: 600 }}
+                  />
+                  <Bar dataKey="totalCollected" name="Collected" fill="#bfdbfe" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="pendingBalance" name="Pending" fill="#fed7aa" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <div className="h-52 flex flex-col items-center justify-center text-slate-400 text-sm gap-2">
+              <Users className="h-8 w-8 opacity-30" />
+              No class data yet
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── CBC Grade Performance ── */}
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-800">CBC Grade Performance</h2>
+            <p className="text-xs text-slate-400 mt-0.5">Distribution by class</p>
+          </div>
+          <Link href="/grades" className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-0.5">
+            View grades <ChevronRight className="h-3.5 w-3.5" />
           </Link>
-        </CardHeader>
-        <CardContent>
-          {paymentsPending ? (
-            <div className="space-y-3">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-10 w-full" />)}</div>
-          ) : recentPayments && recentPayments.length > 0 ? (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Fee Structure</TableHead>
-                  <TableHead>Transaction ID</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead>Date</TableHead>
+        </div>
+
+        {gradePending ? (
+          <div className="space-y-3">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full rounded-lg" />)}</div>
+        ) : gradePerformance && gradePerformance.length > 0 ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-4 text-xs text-slate-400 mb-1">
+              <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-400" />EE — Exceeds</span>
+              <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-blue-400" />ME — Meets</span>
+              <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-amber-300" />AE — Approaches</span>
+              <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-rose-400" />BE — Below</span>
+            </div>
+            {gradePerformance.map((cls) => (
+              <div key={cls.class}>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-sm font-medium text-slate-700">{cls.class}</span>
+                  <span className="text-xs text-slate-400">{cls.total} entries</span>
+                </div>
+                <div className="flex h-2.5 rounded-full overflow-hidden gap-px bg-slate-100">
+                  {cls.eePercent > 0 && <div className="bg-emerald-400" style={{ width: `${cls.eePercent}%` }} title={`EE: ${cls.eePercent}%`} />}
+                  {cls.mePercent > 0 && <div className="bg-blue-400" style={{ width: `${cls.mePercent}%` }} title={`ME: ${cls.mePercent}%`} />}
+                  {cls.aePercent > 0 && <div className="bg-amber-300" style={{ width: `${cls.aePercent}%` }} title={`AE: ${cls.aePercent}%`} />}
+                  {cls.bePercent > 0 && <div className="bg-rose-400" style={{ width: `${cls.bePercent}%` }} title={`BE: ${cls.bePercent}%`} />}
+                </div>
+                <div className="flex gap-4 mt-1.5 text-xs">
+                  <span className="text-emerald-600 font-medium">EE {cls.EE}</span>
+                  <span className="text-blue-600 font-medium">ME {cls.ME}</span>
+                  <span className="text-amber-600 font-medium">AE {cls.AE}</span>
+                  <span className="text-rose-600 font-medium">BE {cls.BE}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-8 text-slate-400 text-sm">
+            No grade data yet. Add grades in the Grades section to see performance here.
+          </div>
+        )}
+      </div>
+
+      {/* ── Recent Payments ── */}
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-800">Recent Payments</h2>
+            <p className="text-xs text-slate-400 mt-0.5">Latest fee transactions</p>
+          </div>
+          <Link href="/payments" className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-0.5">
+            View all <ChevronRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        {paymentsPending ? (
+          <div className="space-y-3">{[1,2,3,4].map(i => <Skeleton key={i} className="h-10 w-full rounded-lg" />)}</div>
+        ) : recentPayments && recentPayments.length > 0 ? (
+          <Table>
+            <TableHeader>
+              <TableRow className="border-slate-100">
+                <TableHead className="text-slate-400 font-medium text-xs">Student</TableHead>
+                <TableHead className="text-slate-400 font-medium text-xs">Fee</TableHead>
+                <TableHead className="text-slate-400 font-medium text-xs">Ref</TableHead>
+                <TableHead className="text-slate-400 font-medium text-xs text-right">Amount</TableHead>
+                <TableHead className="text-slate-400 font-medium text-xs">Date</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {recentPayments.map((p) => (
+                <TableRow
+                  key={p.id}
+                  className="cursor-pointer hover:bg-slate-50 transition-colors border-slate-50"
+                  onClick={() => setLocation(`/invoices/${p.invoiceId}`)}
+                >
+                  <TableCell className="font-medium text-slate-800 text-sm">
+                    <div>{p.studentName}</div>
+                    <div className="text-xs text-slate-400">{p.admissionNumber} · {p.class}</div>
+                  </TableCell>
+                  <TableCell className="text-slate-500 text-sm">{p.feeStructureName}</TableCell>
+                  <TableCell className="font-mono text-xs text-slate-400">{p.transactionId}</TableCell>
+                  <TableCell className="text-right font-semibold text-emerald-600 text-sm">{formatCurrency(p.amount)}</TableCell>
+                  <TableCell className="text-slate-400 text-xs">{formatDate(p.createdAt)}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {recentPayments.map((p) => (
-                  <TableRow
-                    key={p.id}
-                    className="cursor-pointer hover:bg-muted/60 transition-colors"
-                    onClick={() => setLocation(`/invoices/${p.invoiceId}`)}
-                  >
-                    <TableCell className="font-medium">
-                      <div>{p.studentName}</div>
-                      <div className="text-xs text-muted-foreground">{p.admissionNumber} · {p.class}</div>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">{p.feeStructureName}</TableCell>
-                    <TableCell className="font-mono text-xs">{p.transactionId}</TableCell>
-                    <TableCell className="text-right font-bold text-green-600">{formatCurrency(p.amount)}</TableCell>
-                    <TableCell className="text-muted-foreground text-sm">{formatDate(p.createdAt)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          ) : <div className="text-center py-8 text-muted-foreground">No recent payments found.</div>}
-        </CardContent>
-      </Card>
+              ))}
+            </TableBody>
+          </Table>
+        ) : (
+          <div className="text-center py-8 text-slate-400 text-sm">No recent payments found.</div>
+        )}
+      </div>
     </div>
   );
 }
 
-function StatCard({
-  title, value, icon, loading, href, hint,
+function KpiCard({
+  label, value, subtext, icon, iconBg, accent, href, loading,
 }: {
-  title: string;
+  label: string;
   value?: string | number;
+  subtext: string;
   icon: React.ReactNode;
-  loading: boolean;
+  iconBg: string;
+  accent: string;
   href: string;
-  hint: string;
+  loading: boolean;
 }) {
   return (
     <Link href={href}>
-      <Card className="cursor-pointer hover:shadow-md hover:border-primary/40 transition-all group">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">{title}</CardTitle>
-          {icon}
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <Skeleton className="h-8 w-[100px]" />
-          ) : (
-            <>
-              <div className="text-2xl font-bold">{value ?? "—"}</div>
-              <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1 group-hover:text-primary transition-colors">
-                {hint} <ChevronRight className="h-3 w-3" />
-              </p>
-            </>
-          )}
-        </CardContent>
-      </Card>
+      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 cursor-pointer hover:shadow-md hover:border-slate-200 transition-all group">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-medium text-slate-400">{label}</span>
+          <div className={`w-8 h-8 rounded-xl ${iconBg} flex items-center justify-center`}>
+            {icon}
+          </div>
+        </div>
+        {loading ? (
+          <Skeleton className="h-7 w-28 rounded-lg" />
+        ) : (
+          <>
+            <div className="text-2xl font-bold text-slate-800 tracking-tight">{value ?? "—"}</div>
+            <p className={`text-xs ${accent} mt-1.5 flex items-center gap-0.5 group-hover:underline`}>
+              {subtext} <ChevronRight className="h-3 w-3" />
+            </p>
+          </>
+        )}
+      </div>
     </Link>
   );
 }
 
-function StatusCard({
-  title, value, subtitle, icon, valueClass, loading, href,
+function InvoiceStatus({
+  label, value, note, color, bg, border, icon, href, loading,
 }: {
-  title: string;
+  label: string;
   value: number;
-  subtitle: string;
+  note: string;
+  color: string;
+  bg: string;
+  border: string;
   icon: React.ReactNode;
-  valueClass: string;
-  loading: boolean;
   href: string;
+  loading: boolean;
 }) {
   return (
     <Link href={href}>
-      <Card className="cursor-pointer hover:shadow-md hover:border-primary/40 transition-all group">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle className="text-sm font-medium">{title}</CardTitle>
+      <div className={`rounded-2xl border ${border} ${bg} p-4 cursor-pointer hover:shadow-sm transition-all`}>
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-xs font-medium text-slate-500">{label} Invoices</span>
           {icon}
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <Skeleton className="h-8 w-16" />
-          ) : (
-            <>
-              <div className={`text-2xl font-bold ${valueClass}`}>{value}</div>
-              <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1 group-hover:text-primary transition-colors">
-                {subtitle} <ChevronRight className="h-3 w-3" />
-              </p>
-            </>
-          )}
-        </CardContent>
-      </Card>
+        </div>
+        {loading ? (
+          <Skeleton className="h-7 w-12 rounded-lg" />
+        ) : (
+          <>
+            <div className={`text-2xl font-bold ${color}`}>{value}</div>
+            <p className="text-xs text-slate-400 mt-1">{note}</p>
+          </>
+        )}
+      </div>
     </Link>
   );
 }

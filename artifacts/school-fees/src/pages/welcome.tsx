@@ -41,7 +41,7 @@ const features = [
 
 const highlights = [
   "Multi-school architecture — every school's data is fully isolated",
-  "M-Pesa Daraja STK Push for instant, reconciled fee collection",
+  "M-Pesa STK Push for instant, reconciled fee collection",
   "Report cards generated in seconds for any student or class",
   "Parent portal for real-time fee and grade visibility",
   "Staff management with roles and attendance records",
@@ -262,7 +262,7 @@ export default function WelcomePage() {
             </Link>
             <Link href="/register">
               <Button className="bg-blue-900 hover:bg-blue-800 text-white font-semibold px-5 rounded-xl shadow-sm">
-                Get Started Free
+                Get Started
               </Button>
             </Link>
           </div>
@@ -294,7 +294,7 @@ export default function WelcomePage() {
             </div>
             <div className="inline-flex items-center gap-2 bg-green-500/20 border border-green-400/30 rounded-full px-4 py-1.5 text-sm text-green-200 font-medium backdrop-blur-sm">
               <Zap className="h-3.5 w-3.5 text-green-400" />
-              M-Pesa Daraja integrated
+              M-Pesa integrated
             </div>
           </div>
 
@@ -320,7 +320,7 @@ export default function WelcomePage() {
                 size="lg"
                 className="bg-white text-blue-900 hover:bg-blue-50 font-bold px-8 h-12 text-base rounded-xl shadow-2xl shadow-blue-900/40 group"
               >
-                Register Your School — It's Free
+                Register Your School
                 <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
               </Button>
             </Link>
@@ -611,7 +611,7 @@ export default function WelcomePage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link href="/register">
               <Button size="lg" className="bg-white text-blue-900 hover:bg-blue-50 font-bold px-8 h-12 rounded-xl shadow-2xl">
-                Register Your School — Free
+                Register Your School
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
