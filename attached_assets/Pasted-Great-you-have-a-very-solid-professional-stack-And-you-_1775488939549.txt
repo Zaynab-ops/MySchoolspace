@@ -1,0 +1,246 @@
+Great — you have a very solid, professional stack. And you actually **already have M-Pesa Daraja listed** as an integration, so the groundwork may already be there. Here's exactly how to wire it up properly:
+
+---
+
+## 1. Install the Daraja Dependencies
+
+In your Replit shell:
+```bash
+pnpm add axios dotenv --filter api
+```
+
+---
+
+## 2. Add Your Environment Variables
+
+In Replit, go to **Secrets** (the lock icon) and add:
+```
+MPESA_CONSUMER_KEY=your_consumer_key
+MPESA_CONSUMER_SECRET=your_consumer_secret
+MPESA_SHORTCODE=school_paybill_number
+MPESA_PASSKEY=your_lipa_na_mpesa_passkey
+MPESA_CALLBACK_URL=https://www.myschoolspace.com/api/mpesa/callback
+```
+
+> ⚠️ Never hardcode these — always use Replit Secrets
+
+---
+
+## 3. Create the M-Pesa Service
+
+Create this file in your API package:
+
+```typescript
+// packages/api/src/services/mpesa.service.ts
+
+import axios from "axios";
+
+const DARAJA_BASE_URL = "https://api.safaricom.co.ke"; // production
+// const DARAJA_BASE_URL = "https://sandbox.safaricom.co.ke"; // for testing
+
+// Step 1 — Get OAuth token
+export async function getAccessToken(): Promise<string> {
+  const credentials = Buffer.from(
+    `${process.env.MPESA_CONSUMER_KEY}:${process.env.MPESA_CONSUMER_SECRET}`
+  ).toString("base64");
+
+  const response = await axios.get(
+    `${DARAJA_BASE_URL}/oauth/v1/generate?grant_type=client_credentials`,
+    { headers: { Authorization: `Basic ${credentials}` } }
+  );
+
+  return response.data.access_token;
+}
+
+// Step 2 — Trigger STK Push to parent's phone
+export async function triggerSTKPush({
+  phoneNumber,
+  amount,
+  studentAdmissionNo,
+  studentName,
+  schoolPaybill,
+}: {
+  phoneNumber: string;
+  amount: number;
+  studentAdmissionNo: string;
+  studentName: string;
+  schoolPaybill: string;
+}) {
+  const accessToken = await getAccessToken();
+  const timestamp = new Date()
+    .toISOString()
+    .replace(/[^0-9]/g, "")
+    .slice(0, 14);
+
+  const password = Buffer.from(
+    `${schoolPaybill}${process.env.MPESA_PASSKEY}${timestamp}`
+  ).toString("base64");
+
+  const response = await axios.post(
+    `${DARAJA_BASE_URL}/mpesa/stkpush/v1/processrequest`,
+    {
+      BusinessShortCode: schoolPaybill,
+      Password: password,
+      Timestamp: timestamp,
+      TransactionType: "CustomerPayBillOnline",
+      Amount: amount,
+      PartyA: phoneNumber,        // Parent's number e.g. 2547XXXXXXXX
+      PartyB: schoolPaybill,
+      PhoneNumber: phoneNumber,
+      CallBackURL: process.env.MPESA_CALLBACK_URL,
+      AccountReference: studentAdmissionNo,
+      TransactionDesc: `Fees - ${studentName}`,
+    },
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+
+  return response.data;
+}
+```
+
+---
+
+## 4. Add the API Routes
+
+```typescript
+// packages/api/src/routes/mpesa.routes.ts
+
+import { Router } from "express";
+import { triggerSTKPush } from "../services/mpesa.service";
+import { db } from "../db";
+import { payments } from "@myschoolspace/db/schema";
+
+const router = Router();
+
+// Admin triggers payment request to parent
+router.post("/request", async (req, res) => {
+  const { phoneNumber, amount, studentAdmissionNo, studentName, schoolPaybill } = req.body;
+
+  try {
+    const result = await triggerSTKPush({
+      phoneNumber,
+      amount,
+      studentAdmissionNo,
+      studentName,
+      schoolPaybill,
+    });
+
+    res.json({ success: true, checkoutRequestId: result.CheckoutRequestID });
+  } catch (error) {
+    res.status(500).json({ success: false, error: "STK Push failed" });
+  }
+});
+
+// Safaricom calls this after parent pays
+router.post("/callback", async (req, res) => {
+  const { stkCallback } = req.body.Body;
+
+  if (stkCallback.ResultCode === 0) {
+    // Payment successful
+    const items = stkCallback.CallbackMetadata.Item;
+    const amount    = items.find((i: any) => i.Name === "Amount")?.Value;
+    const mpesaCode = items.find((i: any) => i.Name === "MpesaReceiptNumber")?.Value;
+    const phone     = items.find((i: any) => i.Name === "PhoneNumber")?.Value;
+
+    // Save to your payments table
+    await db.insert(payments).values({
+      mpesaCode,
+      amount,
+      phoneNumber: String(phone),
+      status: "completed",
+      paidAt: new Date(),
+    });
+  }
+
+  // Always respond 200 to Safaricom
+  res.json({ ResultCode: 0, ResultDesc: "Success" });
+});
+
+export default router;
+```
+
+---
+
+## 5. Register the Routes in Your Express App
+
+```typescript
+// packages/api/src/index.ts  (or wherever your app is set up)
+
+import mpesaRoutes from "./routes/mpesa.routes";
+
+app.use("/api/mpesa", mpesaRoutes);
+```
+
+---
+
+## 6. Add the Payments Table via Drizzle
+
+```typescript
+// packages/db/src/schema/payments.ts
+
+import { pgTable, serial, text, integer, timestamp } from "drizzle-orm/pg-core";
+
+export const payments = pgTable("payments", {
+  id:          serial("id").primaryKey(),
+  mpesaCode:   text("mpesa_code").unique(),
+  amount:      integer("amount").notNull(),
+  phoneNumber: text("phone_number").notNull(),
+  studentId:   integer("student_id").references(() => students.id),
+  status:      text("status").default("pending"),
+  paidAt:      timestamp("paid_at"),
+  createdAt:   timestamp("created_at").defaultNow(),
+});
+```
+
+Then run:
+```bash
+pnpm drizzle-kit push --filter db
+```
+
+---
+
+## 7. Trigger it From Your React Frontend
+
+Since you're using Orval for auto-generated hooks, once your OpenAPI spec is updated it'll generate the hook automatically. But manually it looks like:
+
+```typescript
+// In your fee management component
+const requestPayment = async (student: Student) => {
+  await fetch("/api/mpesa/request", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      phoneNumber: student.parentPhone,
+      amount: student.feeBalance,
+      studentAdmissionNo: student.admissionNo,
+      studentName: student.name,
+      schoolPaybill: currentSchool.paybillNumber,
+    }),
+  });
+
+  toast.success(`Payment request sent to ${student.parentPhone}`);
+};
+```
+
+---
+
+## Important: Test on Sandbox First
+
+Before going live, use:
+```
+const DARAJA_BASE_URL = "https://sandbox.safaricom.co.ke"
+```
+And use Safaricom's test credentials from **developer.safaricom.co.ke** — you can simulate full payment flows with fake money.
+
+---
+
+## Quick Checklist Before Going Live
+- [ ] Tested fully on sandbox
+- [ ] Replit Secrets all set
+- [ ] Callback URL is live HTTPS (yours already is ✅)
+- [ ] Each school has their own Paybill connected
+- [ ] Drizzle migration run on production DB
+
+---
+
+Want me to help you build the frontend UI component for triggering fee requests from the admin dashboard?
