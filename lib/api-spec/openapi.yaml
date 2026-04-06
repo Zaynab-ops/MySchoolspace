@@ -1131,13 +1131,33 @@ paths:
       tags: [dashboard]
       responses:
         "200":
-          description: CBC grade distribution per class
+          description: Grade distribution per class
           content:
             application/json:
               schema:
                 type: array
                 items:
                   $ref: "#/components/schemas/ClassGradePerformance"
+
+  /dashboard/class-performance:
+    get:
+      operationId: getClassPerformance
+      tags: [dashboard]
+      parameters:
+        - in: query
+          name: class
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Per-student performance breakdown for a class
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentClassPerformance"
 
   /storage/uploads/request-url:
     post:
@@ -2089,6 +2109,39 @@ components:
         expected:
           type: number
       required: [month, collected, expected]
+
+    StudentClassPerformance:
+      type: object
+      required: [studentId, studentName, admissionNumber, overall, gradePoints, subjectCount, hasGrades, subjects]
+      properties:
+        studentId:
+          type: number
+        studentName:
+          type: string
+        admissionNumber:
+          type: string
+        overall:
+          type: string
+        gradePoints:
+          type: number
+        subjectCount:
+          type: number
+        hasGrades:
+          type: boolean
+        subjects:
+          type: array
+          items:
+            type: object
+            required: [subjectName, grade, score, maxScore]
+            properties:
+              subjectName:
+                type: string
+              grade:
+                type: string
+              score:
+                type: number
+              maxScore:
+                type: number
 
     ClassGradePerformance:
       type: object

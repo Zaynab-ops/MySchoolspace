@@ -33,6 +33,7 @@ import type {
   ErrorResponse,
   FeeStructure,
   FeeTrend,
+  GetClassPerformanceParams,
   GetReportCardParams,
   GradeWithDetails,
   HealthStatus,
@@ -68,6 +69,7 @@ import type {
   StkPushBody,
   StkPushResponse,
   Student,
+  StudentClassPerformance,
   Subject,
   TeacherPortalData,
   UpdateAcademicYearBody,
@@ -4918,6 +4920,105 @@ export function useGetGradePerformance<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetGradePerformanceQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetClassPerformanceUrl = (
+  params: GetClassPerformanceParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/dashboard/class-performance?${stringifiedParams}`
+    : `/api/dashboard/class-performance`;
+};
+
+export const getClassPerformance = async (
+  params: GetClassPerformanceParams,
+  options?: RequestInit,
+): Promise<StudentClassPerformance[]> => {
+  return customFetch<StudentClassPerformance[]>(
+    getGetClassPerformanceUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetClassPerformanceQueryKey = (
+  params?: GetClassPerformanceParams,
+) => {
+  return [
+    `/api/dashboard/class-performance`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetClassPerformanceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getClassPerformance>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetClassPerformanceParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getClassPerformance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetClassPerformanceQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getClassPerformance>>
+  > = ({ signal }) =>
+    getClassPerformance(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getClassPerformance>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetClassPerformanceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getClassPerformance>>
+>;
+export type GetClassPerformanceQueryError = ErrorType<unknown>;
+
+export function useGetClassPerformance<
+  TData = Awaited<ReturnType<typeof getClassPerformance>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetClassPerformanceParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getClassPerformance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetClassPerformanceQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

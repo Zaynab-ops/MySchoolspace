@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, invoicesTable, paymentsTable, studentsTable, feeStructuresTable, staffTable, gradesTable, academicYearsTable } from "@workspace/db";
+import { db, invoicesTable, paymentsTable, studentsTable, feeStructuresTable, staffTable, gradesTable, academicYearsTable, subjectsTable } from "@workspace/db";
 import { eq, sum, count, and, gte, lte, desc } from "drizzle-orm";
 import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
@@ -167,6 +167,79 @@ router.get("/dashboard/grade-performance", requireAuth, async (req, res): Promis
       };
     })
     .sort((a, b) => a.class.localeCompare(b.class));
+
+  res.json(result);
+});
+
+router.get("/dashboard/class-performance", requireAuth, async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
+  const targetClass = req.query.class as string | undefined;
+  if (!targetClass) { res.status(400).json({ error: "class query param is required" }); return; }
+
+  const [latestYear] = await db
+    .select()
+    .from(academicYearsTable)
+    .where(eq(academicYearsTable.schoolId, schoolId))
+    .orderBy(desc(academicYearsTable.createdAt))
+    .limit(1);
+
+  // All students in that class
+  const students = await db
+    .select()
+    .from(studentsTable)
+    .where(and(eq(studentsTable.schoolId, schoolId), eq(studentsTable.class, targetClass)));
+
+  if (students.length === 0) { res.json([]); return; }
+
+  // All grades for those students in the latest academic year
+  const gradeRows = latestYear
+    ? await db
+        .select({
+          studentId: gradesTable.studentId,
+          grade: gradesTable.grade,
+          score: gradesTable.score,
+          maxScore: gradesTable.maxScore,
+          subjectId: gradesTable.subjectId,
+          subjectName: subjectsTable.name,
+        })
+        .from(gradesTable)
+        .leftJoin(subjectsTable, eq(gradesTable.subjectId, subjectsTable.id))
+        .where(
+          and(
+            eq(gradesTable.schoolId, schoolId),
+            eq(gradesTable.academicYearId, latestYear.id)
+          )
+        )
+    : [];
+
+  const GRADE_POINTS: Record<string, number> = { EE: 4, ME: 3, AE: 2, BE: 1, A: 5, B: 4, C: 3, D: 2, E: 1 };
+
+  const result = students.map((s) => {
+    const sGrades = gradeRows.filter((g) => g.studentId === s.id);
+    const points = sGrades.map((g) => GRADE_POINTS[g.grade ?? "BE"] ?? 0);
+    const avg = points.length > 0 ? points.reduce((a, b) => a + b, 0) / points.length : 0;
+    let overall = "BE";
+    if (avg >= 4.5) overall = "EE";
+    else if (avg >= 3.5) overall = "EE";
+    else if (avg >= 2.5) overall = "ME";
+    else if (avg >= 1.5) overall = "AE";
+
+    return {
+      studentId: s.id,
+      studentName: s.name,
+      admissionNumber: s.admissionNumber,
+      overall,
+      gradePoints: Math.round(avg * 100) / 100,
+      subjectCount: sGrades.length,
+      hasGrades: sGrades.length > 0,
+      subjects: sGrades.map((g) => ({
+        subjectName: g.subjectName ?? "Unknown",
+        grade: g.grade ?? "BE",
+        score: Number(g.score),
+        maxScore: Number(g.maxScore),
+      })),
+    };
+  }).sort((a, b) => b.gradePoints - a.gradePoints || a.studentName.localeCompare(b.studentName));
 
   res.json(result);
 });

@@ -92,9 +92,14 @@ export default function StudentProfilePage() {
                 </div>
                 <h2 className="text-xl font-bold">{student.name}</h2>
                 <Badge variant="secondary" className="mt-1">{student.class}{student.stream ? ` · ${student.stream}` : ""}</Badge>
-                <span className="mt-1 text-[10px] font-bold px-2 py-0.5 rounded border bg-blue-100 text-blue-800 border-blue-200">
-                  {student.class === "PP1" || student.class === "PP2" ? "CBC — Pre-Primary" : Number(student.class.replace("Grade ","")) <= 6 ? "CBC — Primary" : Number(student.class.replace("Grade ","")) <= 9 ? "CBC — Junior Secondary" : "CBC — Senior Secondary"}
-                </span>
+                {(() => {
+                  const cls = student.class;
+                  const isPP = cls === "PP1" || cls === "PP2";
+                  const gradeNum = Number(cls.replace(/\D/g, ""));
+                  const label = isPP ? "Pre-Primary" : gradeNum <= 6 ? "Primary" : gradeNum <= 9 ? "Junior Secondary" : "Senior Secondary";
+                  const style = isPP ? "bg-green-100 text-green-800 border-green-200" : gradeNum >= 10 ? "bg-violet-100 text-violet-800 border-violet-200" : gradeNum >= 7 ? "bg-blue-100 text-blue-800 border-blue-200" : "bg-sky-100 text-sky-800 border-sky-200";
+                  return <span className={`mt-1 text-[10px] font-bold px-2 py-0.5 rounded border ${style}`}>{label}</span>;
+                })()}
                 <p className="text-xs text-muted-foreground font-mono mt-2">{student.admissionNumber}</p>
               </div>
               <div className="pt-2 divide-y">

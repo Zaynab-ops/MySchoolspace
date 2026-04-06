@@ -1037,6 +1037,31 @@ export const GetGradePerformanceResponse = zod.array(
   GetGradePerformanceResponseItem,
 );
 
+export const GetClassPerformanceQueryParams = zod.object({
+  class: zod.coerce.string(),
+});
+
+export const GetClassPerformanceResponseItem = zod.object({
+  studentId: zod.number(),
+  studentName: zod.string(),
+  admissionNumber: zod.string(),
+  overall: zod.string(),
+  gradePoints: zod.number(),
+  subjectCount: zod.number(),
+  hasGrades: zod.boolean(),
+  subjects: zod.array(
+    zod.object({
+      subjectName: zod.string(),
+      grade: zod.string(),
+      score: zod.number(),
+      maxScore: zod.number(),
+    }),
+  ),
+});
+export const GetClassPerformanceResponse = zod.array(
+  GetClassPerformanceResponseItem,
+);
+
 /**
  * @summary Request a presigned URL for file upload
  */

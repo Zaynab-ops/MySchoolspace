@@ -161,15 +161,15 @@ export default function AcademicsPage() {
             <Button onClick={() => setAddSubjectOpen(true)}><Plus className="mr-2 h-4 w-4" />Add Subject</Button>
           </div>
 
-          {/* CBC info banner */}
+          {/* Subject structure info banner */}
           <div className="text-xs text-muted-foreground bg-muted/40 border rounded-lg p-3 space-y-1">
-            <div className="font-semibold text-foreground">Kenya CBC Subject Structure</div>
+            <div className="font-semibold text-foreground">Kenya Subject Structure</div>
             <div className="flex flex-wrap gap-x-4 gap-y-0.5">
               <span><strong>Lower Primary (Gr 1–3):</strong> activity-based learning areas</span>
               <span><strong>Upper Primary (Gr 4–6):</strong> core subjects + creative/PHE</span>
               <span><strong>Junior Secondary (Gr 7–9):</strong> core subjects + optional specialisations</span>
             </div>
-            <div className="text-[10px] mt-0.5">All grades use the same CBC performance levels: EE · ME · AE · BE</div>
+            <div className="text-[10px] mt-0.5">Performance levels: EE — Exceeds · ME — Meets · AE — Approaches · BE — Below</div>
           </div>
 
           {/* Grade band sections */}

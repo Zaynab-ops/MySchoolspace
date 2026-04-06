@@ -208,7 +208,7 @@ function DashboardMockup() {
 
             {/* Grade bar */}
             <div className="bg-white rounded-xl p-2 border border-slate-100">
-              <div className="text-[8px] font-semibold text-slate-700 mb-1.5">CBC Grade Distribution — Grade 4</div>
+              <div className="text-[8px] font-semibold text-slate-700 mb-1.5">Grade Distribution — Grade 4</div>
               <div className="flex gap-2">
                 {[
                   { short: "EE", pct: 32, color: "bg-emerald-500", label: "Exceeds Expectation" },

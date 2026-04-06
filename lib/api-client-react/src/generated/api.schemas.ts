@@ -548,6 +548,24 @@ export interface FeeTrend {
   expected: number;
 }
 
+export type StudentClassPerformanceSubjectsItem = {
+  subjectName: string;
+  grade: string;
+  score: number;
+  maxScore: number;
+};
+
+export interface StudentClassPerformance {
+  studentId: number;
+  studentName: string;
+  admissionNumber: string;
+  overall: string;
+  gradePoints: number;
+  subjectCount: number;
+  hasGrades: boolean;
+  subjects: StudentClassPerformanceSubjectsItem[];
+}
+
 export interface ClassGradePerformance {
   class: string;
   EE: number;
@@ -630,4 +648,8 @@ export type ListAuditLogsParams = {
   entity?: string;
   action?: string;
   limit?: number;
+};
+
+export type GetClassPerformanceParams = {
+  class: string;
 };

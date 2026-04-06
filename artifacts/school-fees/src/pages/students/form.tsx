@@ -27,22 +27,22 @@ import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Loader2, Save } from "lucide-react";
 import { Link } from "wouter";
 
-// Kenya CBC / CBE class structure
+// Kenya class structure
 const CLASS_GROUPS = [
   {
     label: "Pre-Primary (PP)",
     classes: ["PP1", "PP2"],
   },
   {
-    label: "CBC Primary — Grade 1–6",
+    label: "Primary — Grade 1–6",
     classes: ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6"],
   },
   {
-    label: "CBC Junior Secondary — Grade 7–9",
+    label: "Junior Secondary — Grade 7–9",
     classes: ["Grade 7", "Grade 8", "Grade 9"],
   },
   {
-    label: "CBE Senior Secondary — Grade 10–12",
+    label: "Senior Secondary — Grade 10–12",
     classes: ["Grade 10", "Grade 11", "Grade 12"],
   },
 ];

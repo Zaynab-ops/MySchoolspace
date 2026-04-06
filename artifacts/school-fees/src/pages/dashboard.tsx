@@ -1,19 +1,21 @@
 import { formatCurrency, formatDate } from "@/lib/format";
 import {
   useGetDashboardSummary, useGetRecentPayments, useGetClassBreakdown,
-  useGetFeeTrends, useGetGradePerformance,
+  useGetFeeTrends, useGetGradePerformance, useGetClassPerformance,
 } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, LineChart, Line,
 } from "recharts";
 import {
   Users, DollarSign, AlertCircle, UserCheck, ChevronRight,
-  CheckCircle2, Clock, XCircle, TrendingUp,
+  CheckCircle2, Clock, XCircle, TrendingUp, BookOpen,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { useState } from "react";
 
 const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -31,6 +33,7 @@ function todayLabel() {
 
 export default function DashboardPage() {
   const [, setLocation] = useLocation();
+  const [drillClass, setDrillClass] = useState<string | null>(null);
   const { data: summary, isPending: summaryPending } = useGetDashboardSummary();
   const { data: recentPayments, isPending: paymentsPending } = useGetRecentPayments();
   const { data: classBreakdown, isPending: breakdownPending } = useGetClassBreakdown();
@@ -209,12 +212,12 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ── CBC Grade Performance ── */}
+      {/* ── Grade Performance ── */}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
         <div className="flex items-center justify-between mb-5">
           <div>
-            <h2 className="text-sm font-semibold text-slate-800">CBC Grade Performance</h2>
-            <p className="text-xs text-slate-400 mt-0.5">Distribution by class</p>
+            <h2 className="text-sm font-semibold text-slate-800">Grade Performance</h2>
+            <p className="text-xs text-slate-400 mt-0.5">Click a class to see student breakdown</p>
           </div>
           <Link href="/grades" className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-0.5">
             View grades <ChevronRight className="h-3.5 w-3.5" />
@@ -224,20 +227,26 @@ export default function DashboardPage() {
         {gradePending ? (
           <div className="space-y-3">{[1,2,3].map(i => <Skeleton key={i} className="h-8 w-full rounded-lg" />)}</div>
         ) : gradePerformance && gradePerformance.length > 0 ? (
-          <div className="space-y-4">
-            <div className="flex flex-wrap gap-4 text-xs text-slate-400 mb-1">
+          <div className="space-y-2">
+            <div className="flex flex-wrap gap-4 text-xs text-slate-400 mb-3">
               <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-400" />EE — Exceeds</span>
               <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-blue-400" />ME — Meets</span>
               <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-amber-300" />AE — Approaches</span>
               <span className="flex items-center gap-1.5"><span className="inline-block w-2.5 h-2.5 rounded-sm bg-rose-400" />BE — Below</span>
             </div>
             {gradePerformance.map((cls) => (
-              <div key={cls.class}>
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-sm font-medium text-slate-700">{cls.class}</span>
-                  <span className="text-xs text-slate-400">{cls.total} entries</span>
+              <div
+                key={cls.class}
+                className="rounded-xl border border-slate-100 p-3 cursor-pointer hover:border-blue-200 hover:bg-blue-50/40 transition-all group"
+                onClick={() => setDrillClass(cls.class)}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-slate-700 group-hover:text-blue-700 transition-colors">{cls.class}</span>
+                  <span className="text-xs text-slate-400 group-hover:text-blue-500 flex items-center gap-1">
+                    {cls.total} entries <ChevronRight className="h-3 w-3" />
+                  </span>
                 </div>
-                <div className="flex h-2.5 rounded-full overflow-hidden gap-px bg-slate-100">
+                <div className="flex h-2 rounded-full overflow-hidden gap-px bg-slate-100">
                   {cls.eePercent > 0 && <div className="bg-emerald-400" style={{ width: `${cls.eePercent}%` }} title={`EE: ${cls.eePercent}%`} />}
                   {cls.mePercent > 0 && <div className="bg-blue-400" style={{ width: `${cls.mePercent}%` }} title={`ME: ${cls.mePercent}%`} />}
                   {cls.aePercent > 0 && <div className="bg-amber-300" style={{ width: `${cls.aePercent}%` }} title={`AE: ${cls.aePercent}%`} />}
@@ -258,6 +267,12 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
+
+      {/* ── Class Performance Drill-down Modal ── */}
+      <ClassPerformanceModal
+        className={drillClass}
+        onClose={() => setDrillClass(null)}
+      />
 
       {/* ── Recent Payments ── */}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
@@ -376,5 +391,115 @@ function InvoiceStatus({
         )}
       </div>
     </Link>
+  );
+}
+
+const GRADE_BADGE: Record<string, { label: string; cls: string }> = {
+  EE: { label: "EE", cls: "bg-emerald-100 text-emerald-700 border-emerald-200" },
+  ME: { label: "ME", cls: "bg-blue-100 text-blue-700 border-blue-200" },
+  AE: { label: "AE", cls: "bg-amber-100 text-amber-700 border-amber-200" },
+  BE: { label: "BE", cls: "bg-rose-100 text-rose-700 border-rose-200" },
+};
+
+function ClassPerformanceModal({
+  className,
+  onClose,
+}: {
+  className: string | null;
+  onClose: () => void;
+}) {
+  const { data: students, isPending } = useGetClassPerformance(
+    { class: className ?? "" },
+    { query: { enabled: !!className } }
+  );
+
+  const eeStudents = students?.filter((s) => s.overall === "EE") ?? [];
+  const meStudents = students?.filter((s) => s.overall === "ME") ?? [];
+  const aeStudents = students?.filter((s) => s.overall === "AE") ?? [];
+  const beStudents = students?.filter((s) => s.overall === "BE") ?? [];
+
+  return (
+    <Dialog open={!!className} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <BookOpen className="h-4 w-4 text-blue-600" />
+            {className} — Student Performance
+          </DialogTitle>
+        </DialogHeader>
+
+        {isPending ? (
+          <div className="space-y-3 py-4">
+            {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-12 w-full rounded-lg" />)}
+          </div>
+        ) : !students || students.length === 0 ? (
+          <div className="text-center py-10 text-slate-400 text-sm">
+            No students found in this class.
+          </div>
+        ) : (
+          <div className="space-y-5 py-2">
+            {/* Summary badges */}
+            <div className="grid grid-cols-4 gap-3">
+              {[
+                { grade: "EE", count: eeStudents.length, label: "Excelling", bg: "bg-emerald-50", border: "border-emerald-100", text: "text-emerald-700" },
+                { grade: "ME", count: meStudents.length, label: "On Track",  bg: "bg-blue-50",   border: "border-blue-100",   text: "text-blue-700" },
+                { grade: "AE", count: aeStudents.length, label: "Needs Support", bg: "bg-amber-50", border: "border-amber-100", text: "text-amber-700" },
+                { grade: "BE", count: beStudents.length, label: "At Risk",   bg: "bg-rose-50",   border: "border-rose-100",   text: "text-rose-700" },
+              ].map(({ grade, count, label, bg, border, text }) => (
+                <div key={grade} className={`rounded-xl border ${border} ${bg} p-3 text-center`}>
+                  <div className={`text-2xl font-bold ${text}`}>{count}</div>
+                  <div className={`text-xs font-semibold ${text}`}>{grade}</div>
+                  <div className="text-xs text-slate-400 mt-0.5">{label}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Student table */}
+            <div className="rounded-xl border border-slate-100 overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-slate-100 bg-slate-50">
+                    <TableHead className="text-xs text-slate-400 font-medium py-2.5">Rank</TableHead>
+                    <TableHead className="text-xs text-slate-400 font-medium py-2.5">Student</TableHead>
+                    <TableHead className="text-xs text-slate-400 font-medium py-2.5">Overall</TableHead>
+                    <TableHead className="text-xs text-slate-400 font-medium py-2.5 text-right">Points</TableHead>
+                    <TableHead className="text-xs text-slate-400 font-medium py-2.5 text-right">Subjects</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {students.map((s, idx) => {
+                    const badge = GRADE_BADGE[s.overall] ?? GRADE_BADGE["BE"];
+                    return (
+                      <TableRow key={s.studentId} className="border-slate-50 hover:bg-slate-50 transition-colors">
+                        <TableCell className="text-xs text-slate-400 font-medium w-10">{idx + 1}</TableCell>
+                        <TableCell>
+                          <div className="font-medium text-sm text-slate-800">{s.studentName}</div>
+                          <div className="text-xs text-slate-400">{s.admissionNumber}</div>
+                        </TableCell>
+                        <TableCell>
+                          {s.hasGrades ? (
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${badge.cls}`}>
+                              {badge.label}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-slate-300 italic">No grades</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right text-sm font-semibold text-slate-700">
+                          {s.hasGrades ? s.gradePoints.toFixed(1) : "—"}
+                        </TableCell>
+                        <TableCell className="text-right text-xs text-slate-400">
+                          {s.subjectCount} {s.subjectCount === 1 ? "subject" : "subjects"}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

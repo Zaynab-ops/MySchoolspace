@@ -31,15 +31,18 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { formatDate } from "@/lib/format";
 
 const CLASS_GROUPS = [
-  { label: "Pre-Primary (PP)",                classes: ["PP1", "PP2"] },
-  { label: "CBC Primary — Grade 1–6",         classes: ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6"] },
-  { label: "CBC Junior Secondary — Grade 7–9", classes: ["Grade 7", "Grade 8", "Grade 9"] },
-  { label: "CBC Senior Secondary — Grade 10–12", classes: ["Grade 10", "Grade 11", "Grade 12"] },
+  { label: "Pre-Primary (PP)",             classes: ["PP1", "PP2"] },
+  { label: "Primary — Grade 1–6",          classes: ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6"] },
+  { label: "Junior Secondary — Grade 7–9", classes: ["Grade 7", "Grade 8", "Grade 9"] },
+  { label: "Senior Secondary — Grade 10–12", classes: ["Grade 10", "Grade 11", "Grade 12"] },
 ];
 
 function systemBadge(cls: string) {
-  if (cls === "PP1" || cls === "PP2") return { label: "CBC", cls: "bg-green-100 text-green-800 border-green-200" };
-  return { label: "CBC", cls: "bg-blue-100 text-blue-800 border-blue-200" };
+  if (cls === "PP1" || cls === "PP2") return { label: "Pre-Primary", cls: "bg-green-100 text-green-800 border-green-200" };
+  const grade = parseInt(cls.replace(/\D/g, ""), 10);
+  if (grade >= 10) return { label: "Senior Secondary", cls: "bg-violet-100 text-violet-800 border-violet-200" };
+  if (grade >= 7)  return { label: "Junior Secondary", cls: "bg-blue-100 text-blue-800 border-blue-200" };
+  return { label: "Primary", cls: "bg-sky-100 text-sky-800 border-sky-200" };
 }
 
 export default function StudentsPage() {
