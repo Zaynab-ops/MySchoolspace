@@ -65,6 +65,7 @@ export * from "./studentWithInvoices";
 export * from "./subject";
 export * from "./updateAcademicYearBody";
 export * from "./updateSchoolBody";
+export * from "./updateSchoolMpesaBody";
 export * from "./updateStaffBody";
 export * from "./updateStudentBody";
 export * from "./uploadUrlRequest";

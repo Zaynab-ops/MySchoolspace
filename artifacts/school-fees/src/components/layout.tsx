@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Users, CreditCard, FileText, Send, LogOut, Loader2,
   GraduationCap, DollarSign, Building2, UserCheck, BookOpen, ShieldCheck,
-  ChevronLeft, ChevronRight, Menu, RefreshCw
+  ChevronLeft, ChevronRight, Menu, RefreshCw, Settings
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -53,6 +53,7 @@ const NAV_GROUPS = [
     label: "Admin",
     items: [
       { href: "/audit-logs", label: "Audit Logs", icon: ShieldCheck },
+      { href: "/settings", label: "School Settings", icon: Settings },
     ],
   },
 ];

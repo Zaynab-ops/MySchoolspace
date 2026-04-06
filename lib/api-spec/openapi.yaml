@@ -144,6 +144,24 @@ paths:
               schema:
                 $ref: "#/components/schemas/School"
 
+  /schools/me/mpesa:
+    patch:
+      operationId: updateSchoolMpesa
+      tags: [schools]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSchoolMpesaBody"
+      responses:
+        "200":
+          description: M-Pesa settings updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+
   /students:
     get:
       operationId: listStudents
@@ -1141,6 +1159,18 @@ components:
           type: ["string", "null"]
         email:
           type: ["string", "null"]
+        mpesaShortcode:
+          type: ["string", "null"]
+        mpesaConsumerKey:
+          type: ["string", "null"]
+        mpesaConsumerSecret:
+          type: ["string", "null"]
+        mpesaPasskey:
+          type: ["string", "null"]
+        mpesaEnv:
+          type: ["string", "null"]
+        mpesaCallbackUrl:
+          type: ["string", "null"]
         createdAt:
           type: string
           format: date-time
@@ -1156,6 +1186,22 @@ components:
         phone:
           type: string
         email:
+          type: string
+
+    UpdateSchoolMpesaBody:
+      type: object
+      properties:
+        mpesaShortcode:
+          type: string
+        mpesaConsumerKey:
+          type: string
+        mpesaConsumerSecret:
+          type: string
+        mpesaPasskey:
+          type: string
+        mpesaEnv:
+          type: string
+        mpesaCallbackUrl:
           type: string
 
     RegisterSchoolBody:

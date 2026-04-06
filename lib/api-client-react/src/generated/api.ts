@@ -70,6 +70,7 @@ import type {
   Subject,
   UpdateAcademicYearBody,
   UpdateSchoolBody,
+  UpdateSchoolMpesaBody,
   UpdateStaffBody,
   UpdateStudentBody,
   UploadUrlRequest,
@@ -591,6 +592,86 @@ export const useUpdateMySchool = <
   TContext
 > => {
   return useMutation(getUpdateMySchoolMutationOptions(options));
+};
+
+export const getUpdateSchoolMpesaUrl = () => {
+  return `/api/schools/me/mpesa`;
+};
+
+export const updateSchoolMpesa = async (
+  updateSchoolMpesaBody: UpdateSchoolMpesaBody,
+  options?: RequestInit,
+): Promise<School> => {
+  return customFetch<School>(getUpdateSchoolMpesaUrl(), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateSchoolMpesaBody),
+  });
+};
+
+export const getUpdateSchoolMpesaMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateSchoolMpesa>>,
+    TError,
+    { data: BodyType<UpdateSchoolMpesaBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateSchoolMpesa>>,
+  TError,
+  { data: BodyType<UpdateSchoolMpesaBody> },
+  TContext
+> => {
+  const mutationKey = ["updateSchoolMpesa"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateSchoolMpesa>>,
+    { data: BodyType<UpdateSchoolMpesaBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateSchoolMpesa(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateSchoolMpesaMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateSchoolMpesa>>
+>;
+export type UpdateSchoolMpesaMutationBody = BodyType<UpdateSchoolMpesaBody>;
+export type UpdateSchoolMpesaMutationError = ErrorType<unknown>;
+
+export const useUpdateSchoolMpesa = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateSchoolMpesa>>,
+    TError,
+    { data: BodyType<UpdateSchoolMpesaBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateSchoolMpesa>>,
+  TError,
+  { data: BodyType<UpdateSchoolMpesaBody> },
+  TContext
+> => {
+  return useMutation(getUpdateSchoolMpesaMutationOptions(options));
 };
 
 export const getListStudentsUrl = (params?: ListStudentsParams) => {

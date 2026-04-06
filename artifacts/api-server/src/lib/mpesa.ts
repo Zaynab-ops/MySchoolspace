@@ -1,15 +1,24 @@
-const CONSUMER_KEY = process.env.MPESA_CONSUMER_KEY ?? "";
-const CONSUMER_SECRET = process.env.MPESA_CONSUMER_SECRET ?? "";
-const SHORTCODE = process.env.MPESA_SHORTCODE ?? "174379";
-const PASSKEY = process.env.MPESA_PASSKEY ?? "";
 const CALLBACK_URL = process.env.MPESA_CALLBACK_URL ?? "";
-const BASE_URL = process.env.MPESA_ENV === "production"
-  ? "https://api.safaricom.co.ke"
-  : "https://sandbox.safaricom.co.ke";
+const BASE_URL_SANDBOX = "https://sandbox.safaricom.co.ke";
+const BASE_URL_PRODUCTION = "https://api.safaricom.co.ke";
 
-async function getAccessToken(): Promise<string> {
-  const credentials = Buffer.from(`${CONSUMER_KEY}:${CONSUMER_SECRET}`).toString("base64");
-  const response = await fetch(`${BASE_URL}/oauth/v1/generate?grant_type=client_credentials`, {
+export interface SchoolMpesaConfig {
+  shortcode: string;
+  consumerKey: string;
+  consumerSecret: string;
+  passkey: string;
+  env: "sandbox" | "production";
+  callbackUrl?: string;
+}
+
+function getBaseUrl(env: string) {
+  return env === "production" ? BASE_URL_PRODUCTION : BASE_URL_SANDBOX;
+}
+
+async function getAccessToken(config: SchoolMpesaConfig): Promise<string> {
+  const baseUrl = getBaseUrl(config.env);
+  const credentials = Buffer.from(`${config.consumerKey}:${config.consumerSecret}`).toString("base64");
+  const response = await fetch(`${baseUrl}/oauth/v1/generate?grant_type=client_credentials`, {
     headers: { Authorization: `Basic ${credentials}` },
   });
   if (!response.ok) throw new Error(`Token fetch failed: ${response.statusText}`);
@@ -30,33 +39,43 @@ export interface StkPushResult {
   error?: string;
 }
 
-export async function initiateStkPush(phone: string, amount: number, accountRef: string, description: string): Promise<StkPushResult> {
-  if (!CONSUMER_KEY || !CONSUMER_SECRET || !PASSKEY) {
-    return { success: false, error: "M-Pesa credentials not configured. Set MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_PASSKEY environment variables." };
+export async function initiateStkPush(
+  phone: string,
+  amount: number,
+  accountRef: string,
+  description: string,
+  config: SchoolMpesaConfig,
+): Promise<StkPushResult> {
+  if (!config.consumerKey || !config.consumerSecret || !config.passkey || !config.shortcode) {
+    return {
+      success: false,
+      error: "M-Pesa not configured for this school. Please add your Paybill, Consumer Key, Consumer Secret and Passkey in School Settings.",
+    };
   }
 
   try {
-    const token = await getAccessToken();
+    const baseUrl = getBaseUrl(config.env);
+    const token = await getAccessToken(config);
     const timestamp = getTimestamp();
-    const password = Buffer.from(`${SHORTCODE}${PASSKEY}${timestamp}`).toString("base64");
-
+    const password = Buffer.from(`${config.shortcode}${config.passkey}${timestamp}`).toString("base64");
     const normalizedPhone = phone.replace(/^0/, "254").replace(/^\+/, "");
+    const callbackUrl = config.callbackUrl || CALLBACK_URL || "https://example.com/api/mpesa/callback";
 
     const body = {
-      BusinessShortCode: SHORTCODE,
+      BusinessShortCode: config.shortcode,
       Password: password,
       Timestamp: timestamp,
       TransactionType: "CustomerPayBillOnline",
       Amount: Math.ceil(amount),
       PartyA: normalizedPhone,
-      PartyB: SHORTCODE,
+      PartyB: config.shortcode,
       PhoneNumber: normalizedPhone,
-      CallBackURL: CALLBACK_URL || "https://example.com/api/mpesa/callback",
+      CallBackURL: callbackUrl,
       AccountReference: accountRef,
       TransactionDesc: description,
     };
 
-    const response = await fetch(`${BASE_URL}/mpesa/stkpush/v1/processrequest`, {
+    const response = await fetch(`${baseUrl}/mpesa/stkpush/v1/processrequest`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,

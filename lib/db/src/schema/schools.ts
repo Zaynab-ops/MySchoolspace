@@ -8,6 +8,13 @@ export const schoolsTable = pgTable("schools", {
   address: text("address"),
   phone: text("phone"),
   email: text("email"),
+  // M-Pesa per-school credentials
+  mpesaShortcode: text("mpesa_shortcode"),
+  mpesaConsumerKey: text("mpesa_consumer_key"),
+  mpesaConsumerSecret: text("mpesa_consumer_secret"),
+  mpesaPasskey: text("mpesa_passkey"),
+  mpesaEnv: text("mpesa_env").default("sandbox"),
+  mpesaCallbackUrl: text("mpesa_callback_url"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

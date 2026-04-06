@@ -26,6 +26,7 @@ import ParentLoginPage from "@/pages/parent-portal/login";
 import ParentDashboardPage from "@/pages/parent-portal/dashboard";
 import StudentDocumentsPage from "@/pages/students/documents";
 import MpesaReconcilePage from "@/pages/mpesa-reconcile/index";
+import SettingsPage from "@/pages/settings";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -104,6 +105,9 @@ function Router() {
       </Route>
       <Route path="/mpesa-reconcile">
         <Layout><MpesaReconcilePage /></Layout>
+      </Route>
+      <Route path="/settings">
+        <Layout><SettingsPage /></Layout>
       </Route>
 
       <Route component={NotFound} />

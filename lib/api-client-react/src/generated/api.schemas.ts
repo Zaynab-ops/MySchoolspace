@@ -26,6 +26,18 @@ export interface School {
   phone?: string | null;
   /** @nullable */
   email?: string | null;
+  /** @nullable */
+  mpesaShortcode?: string | null;
+  /** @nullable */
+  mpesaConsumerKey?: string | null;
+  /** @nullable */
+  mpesaConsumerSecret?: string | null;
+  /** @nullable */
+  mpesaPasskey?: string | null;
+  /** @nullable */
+  mpesaEnv?: string | null;
+  /** @nullable */
+  mpesaCallbackUrl?: string | null;
   createdAt: string;
 }
 
@@ -34,6 +46,15 @@ export interface UpdateSchoolBody {
   address?: string;
   phone?: string;
   email?: string;
+}
+
+export interface UpdateSchoolMpesaBody {
+  mpesaShortcode?: string;
+  mpesaConsumerKey?: string;
+  mpesaConsumerSecret?: string;
+  mpesaPasskey?: string;
+  mpesaEnv?: string;
+  mpesaCallbackUrl?: string;
 }
 
 export interface RegisterSchoolBody {

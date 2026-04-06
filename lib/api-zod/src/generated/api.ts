@@ -55,6 +55,12 @@ export const GetMySchoolResponse = zod.object({
   address: zod.string().nullish(),
   phone: zod.string().nullish(),
   email: zod.string().nullish(),
+  mpesaShortcode: zod.string().nullish(),
+  mpesaConsumerKey: zod.string().nullish(),
+  mpesaConsumerSecret: zod.string().nullish(),
+  mpesaPasskey: zod.string().nullish(),
+  mpesaEnv: zod.string().nullish(),
+  mpesaCallbackUrl: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 
@@ -71,6 +77,36 @@ export const UpdateMySchoolResponse = zod.object({
   address: zod.string().nullish(),
   phone: zod.string().nullish(),
   email: zod.string().nullish(),
+  mpesaShortcode: zod.string().nullish(),
+  mpesaConsumerKey: zod.string().nullish(),
+  mpesaConsumerSecret: zod.string().nullish(),
+  mpesaPasskey: zod.string().nullish(),
+  mpesaEnv: zod.string().nullish(),
+  mpesaCallbackUrl: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+export const UpdateSchoolMpesaBody = zod.object({
+  mpesaShortcode: zod.string().optional(),
+  mpesaConsumerKey: zod.string().optional(),
+  mpesaConsumerSecret: zod.string().optional(),
+  mpesaPasskey: zod.string().optional(),
+  mpesaEnv: zod.string().optional(),
+  mpesaCallbackUrl: zod.string().optional(),
+});
+
+export const UpdateSchoolMpesaResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  address: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  email: zod.string().nullish(),
+  mpesaShortcode: zod.string().nullish(),
+  mpesaConsumerKey: zod.string().nullish(),
+  mpesaConsumerSecret: zod.string().nullish(),
+  mpesaPasskey: zod.string().nullish(),
+  mpesaEnv: zod.string().nullish(),
+  mpesaCallbackUrl: zod.string().nullish(),
   createdAt: zod.coerce.date(),
 });
 

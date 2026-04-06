@@ -1,13 +1,13 @@
 import { Router, type IRouter } from "express";
-import { db, mpesaTransactionsTable, invoicesTable, studentsTable, paymentsTable } from "@workspace/db";
+import { db, mpesaTransactionsTable, invoicesTable, studentsTable, paymentsTable, schoolsTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
-import { initiateStkPush } from "../lib/mpesa.js";
+import { initiateStkPush, type SchoolMpesaConfig } from "../lib/mpesa.js";
 import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 import { logAction } from "../lib/audit.js";
 
 const router: IRouter = Router();
 
-// Initiate STK Push (admin only)
+// Initiate STK Push (admin only) — uses this school's own M-Pesa credentials
 router.post("/mpesa/stk-push", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const { invoiceId, phone, amount } = req.body;
@@ -16,12 +16,26 @@ router.post("/mpesa/stk-push", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
+  // Load school's M-Pesa credentials from DB
+  const [school] = await db.select().from(schoolsTable).where(eq(schoolsTable.id, schoolId));
+  if (!school) {
+    res.status(404).json({ error: "School not found" });
+    return;
+  }
+
+  const config: SchoolMpesaConfig = {
+    shortcode: school.mpesaShortcode ?? "",
+    consumerKey: school.mpesaConsumerKey ?? "",
+    consumerSecret: school.mpesaConsumerSecret ?? "",
+    passkey: school.mpesaPasskey ?? "",
+    env: (school.mpesaEnv === "production" ? "production" : "sandbox") as "sandbox" | "production",
+    callbackUrl: school.mpesaCallbackUrl ?? undefined,
+  };
+
   const [invoice] = await db.select().from(invoicesTable)
     .innerJoin(studentsTable, eq(invoicesTable.studentId, studentsTable.id))
     .where(and(eq(invoicesTable.id, invoiceId), eq(studentsTable.schoolId, schoolId)));
   if (!invoice) { res.status(404).json({ error: "Invoice not found" }); return; }
-
-  const inv = invoice.invoices;
 
   const [txn] = await db.insert(mpesaTransactionsTable).values({
     schoolId, invoiceId, phone,
@@ -31,7 +45,8 @@ router.post("/mpesa/stk-push", requireAuth, async (req, res): Promise<void> => {
   const result = await initiateStkPush(
     phone, amount,
     `INV-${invoiceId}`,
-    `School fees payment`
+    `School fees payment`,
+    config,
   );
 
   if (!result.success) {
@@ -70,7 +85,6 @@ router.post("/mpesa/callback", async (req, res): Promise<void> => {
     if (!txn) { res.json({ message: "ok" }); return; }
 
     if (resultCode === "0") {
-      // Payment successful
       const items = (stk?.CallbackMetadata as Record<string, unknown>)?.Item as Array<Record<string, unknown>> ?? [];
       const getItem = (name: string) => items.find((i) => i.Name === name)?.Value;
       const mpesaReceipt = getItem("MpesaReceiptNumber") as string;

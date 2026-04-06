@@ -86,4 +86,30 @@ router.patch("/schools/me", requireAuth, async (req, res): Promise<void> => {
   res.json(school);
 });
 
+// Update M-Pesa settings for this school
+router.patch("/schools/me/mpesa", requireAuth, async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
+  const { mpesaShortcode, mpesaConsumerKey, mpesaConsumerSecret, mpesaPasskey, mpesaEnv, mpesaCallbackUrl } = req.body;
+
+  const [school] = await db
+    .update(schoolsTable)
+    .set({
+      mpesaShortcode: mpesaShortcode ?? null,
+      mpesaConsumerKey: mpesaConsumerKey ?? null,
+      mpesaConsumerSecret: mpesaConsumerSecret ?? null,
+      mpesaPasskey: mpesaPasskey ?? null,
+      mpesaEnv: mpesaEnv ?? "sandbox",
+      mpesaCallbackUrl: mpesaCallbackUrl ?? null,
+    })
+    .where(eq(schoolsTable.id, schoolId))
+    .returning();
+
+  if (!school) {
+    res.status(404).json({ error: "School not found" });
+    return;
+  }
+
+  res.json(school);
+});
+
 export default router;

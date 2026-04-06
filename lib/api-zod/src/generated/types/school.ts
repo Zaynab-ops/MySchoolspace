@@ -15,5 +15,17 @@ export interface School {
   phone?: string | null;
   /** @nullable */
   email?: string | null;
+  /** @nullable */
+  mpesaShortcode?: string | null;
+  /** @nullable */
+  mpesaConsumerKey?: string | null;
+  /** @nullable */
+  mpesaConsumerSecret?: string | null;
+  /** @nullable */
+  mpesaPasskey?: string | null;
+  /** @nullable */
+  mpesaEnv?: string | null;
+  /** @nullable */
+  mpesaCallbackUrl?: string | null;
   createdAt: Date;
 }
