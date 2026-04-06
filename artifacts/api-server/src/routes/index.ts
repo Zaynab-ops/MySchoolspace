@@ -18,6 +18,7 @@ import dashboardRouter from "./dashboard";
 import documentsRouter from "./documents";
 import reconciliationRouter from "./reconciliation";
 import storageRouter from "./storage";
+import attendanceRouter from "./attendance";
 
 const router: IRouter = Router();
 
@@ -40,5 +41,6 @@ router.use(dashboardRouter);
 router.use(documentsRouter);
 router.use(reconciliationRouter);
 router.use(storageRouter);
+router.use(attendanceRouter);
 
 export default router;

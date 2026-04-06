@@ -1,4 +1,7 @@
-import { useGetStaffMe, useStaffLogout } from "@workspace/api-client-react";
+import {
+  useGetStaffMe, useStaffLogout,
+  useGetStudentsForClass, useMarkAttendance,
+} from "@workspace/api-client-react";
 import { useLocation, Link } from "wouter";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,9 +12,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
 import {
   GraduationCap, LogOut, Users, BookOpen, DollarSign,
   Loader2, Search, TrendingUp, AlertCircle, CheckCircle2,
+  ClipboardList, Save, Calendar,
 } from "lucide-react";
 import { formatCurrency, formatDate } from "@/lib/format";
 
@@ -28,17 +33,89 @@ const STATUS_COLORS: Record<string, string> = {
   pending: "bg-red-100 text-red-700",
 };
 
+const ATTENDANCE_STATUS_CONFIG = {
+  present: { label: "Present", color: "bg-emerald-100 text-emerald-800 border-emerald-200", active: "bg-emerald-500 text-white border-emerald-500" },
+  absent:  { label: "Absent",  color: "bg-red-100 text-red-800 border-red-200",     active: "bg-red-500 text-white border-red-500" },
+  late:    { label: "Late",    color: "bg-amber-100 text-amber-800 border-amber-200", active: "bg-amber-500 text-white border-amber-500" },
+  excused: { label: "Excused", color: "bg-slate-100 text-slate-600 border-slate-200", active: "bg-slate-500 text-white border-slate-500" },
+} as const;
+
+type AttStatus = keyof typeof ATTENDANCE_STATUS_CONFIG;
+
+function formatDisplayDate(d: string) {
+  return new Date(d).toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+
 export default function TeacherDashboardPage() {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const { data, isPending, isError } = useGetStaffMe();
   const logoutMutation = useStaffLogout();
   const [studentSearch, setStudentSearch] = useState("");
   const [classFilter, setClassFilter] = useState("all");
 
+  // Attendance state
+  const [attClass, setAttClass] = useState<string>("");
+  const [attDate, setAttDate] = useState(new Date().toISOString().split("T")[0]);
+  const [localStatuses, setLocalStatuses] = useState<Record<number, AttStatus>>({});
+  const [submitted, setSubmitted] = useState(false);
+
   useEffect(() => {
     if (!isPending && isError) setLocation("/teacher-login");
   }, [isPending, isError, setLocation]);
+
+  const { data: staffData, isPending: meLoading } = useGetStaffMe();
+
+  // Set default class when data loads
+  useEffect(() => {
+    if (data?.classes && data.classes.length > 0 && !attClass) {
+      setAttClass(data.classes[0]);
+    }
+  }, [data?.classes, attClass]);
+
+  // Attendance students query
+  const { data: attStudents, isPending: attLoading, refetch: refetchAtt } = useGetStudentsForClass(
+    { class: attClass, date: attDate },
+    { query: { enabled: !!attClass } }
+  );
+
+  // Initialise local statuses when attStudents loads
+  useEffect(() => {
+    if (attStudents) {
+      const map: Record<number, AttStatus> = {};
+      for (const s of attStudents) {
+        map[s.id] = (s.status as AttStatus) ?? "present";
+      }
+      setLocalStatuses(map);
+      setSubmitted(attStudents.every((s) => s.marked));
+    }
+  }, [attStudents]);
+
+  const markAttendance = useMarkAttendance();
+
+  const handleSubmitAttendance = () => {
+    if (!attClass || !attStudents) return;
+    const records = attStudents.map((s) => ({
+      studentId: s.id,
+      status: localStatuses[s.id] ?? "present",
+      notes: "",
+    }));
+    markAttendance.mutate(
+      { data: { class: attClass, date: attDate, records } },
+      {
+        onSuccess: (res) => {
+          toast({ title: `Attendance saved for ${attClass}`, description: `${res.count} students marked for ${res.date}` });
+          setSubmitted(true);
+          refetchAtt();
+          queryClient.invalidateQueries();
+        },
+        onError: (err) => {
+          toast({ title: "Failed to save attendance", description: (err as Error).message, variant: "destructive" });
+        },
+      }
+    );
+  };
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {
@@ -68,7 +145,11 @@ export default function TeacherDashboardPage() {
   const partial = invoices.filter((i) => i.status === "partial").length;
   const paid = invoices.filter((i) => i.status === "paid").length;
   const totalCollected = invoices.reduce((a, i) => a + i.amountPaid, 0);
-  const totalOutstanding = invoices.reduce((a, i) => a + (i.amount - i.amountPaid), 0);
+
+  // Attendance quick counts (from local state)
+  const presentCount = Object.values(localStatuses).filter((s) => s === "present").length;
+  const absentCount = Object.values(localStatuses).filter((s) => s === "absent").length;
+  const lateCount = Object.values(localStatuses).filter((s) => s === "late").length;
 
   return (
     <div className="min-h-[100dvh] bg-slate-50">
@@ -94,9 +175,7 @@ export default function TeacherDashboardPage() {
               </Badge>
             )}
             <Button
-              variant="outline"
-              size="sm"
-              onClick={handleLogout}
+              variant="outline" size="sm" onClick={handleLogout}
               disabled={logoutMutation.isPending}
               className="border-white/20 text-white hover:bg-white/10 hover:text-white"
             >
@@ -167,8 +246,11 @@ export default function TeacherDashboardPage() {
         </div>
 
         {/* Main tabs */}
-        <Tabs defaultValue="students">
+        <Tabs defaultValue="attendance">
           <TabsList className="bg-white border border-slate-200">
+            <TabsTrigger value="attendance" className="gap-2">
+              <ClipboardList className="h-4 w-4" /> Attendance
+            </TabsTrigger>
             <TabsTrigger value="students" className="gap-2">
               <Users className="h-4 w-4" /> My Students
             </TabsTrigger>
@@ -181,6 +263,133 @@ export default function TeacherDashboardPage() {
               </TabsTrigger>
             )}
           </TabsList>
+
+          {/* ── Attendance tab ── */}
+          <TabsContent value="attendance" className="mt-4">
+            <Card>
+              <CardHeader className="pb-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <ClipboardList className="h-4 w-4 text-indigo-600" /> Mark Attendance
+                    </CardTitle>
+                    {attDate && (
+                      <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        {formatDisplayDate(attDate)}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2 items-center">
+                    {/* Class selector */}
+                    <select
+                      value={attClass}
+                      onChange={(e) => { setAttClass(e.target.value); setSubmitted(false); }}
+                      className="border border-input rounded-lg px-3 h-9 text-sm bg-background"
+                    >
+                      {classes.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                    {/* Date picker */}
+                    <input
+                      type="date"
+                      value={attDate}
+                      onChange={(e) => { setAttDate(e.target.value); setSubmitted(false); }}
+                      className="border border-input rounded-lg px-3 h-9 text-sm bg-background"
+                      max={new Date().toISOString().split("T")[0]}
+                    />
+                  </div>
+                </div>
+
+                {/* Quick summary if students loaded */}
+                {attStudents && attStudents.length > 0 && (
+                  <div className="flex gap-3 mt-3 flex-wrap">
+                    <span className="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full font-medium">
+                      ✓ Present: {presentCount}
+                    </span>
+                    <span className="text-xs bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-full font-medium">
+                      ✗ Absent: {absentCount}
+                    </span>
+                    {lateCount > 0 && (
+                      <span className="text-xs bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-full font-medium">
+                        ⏰ Late: {lateCount}
+                      </span>
+                    )}
+                    {submitted && (
+                      <span className="text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-full font-medium">
+                        ✓ Saved
+                      </span>
+                    )}
+                  </div>
+                )}
+              </CardHeader>
+
+              <CardContent>
+                {!attClass ? (
+                  <div className="text-center py-10 text-muted-foreground">Select a class to mark attendance.</div>
+                ) : attLoading ? (
+                  <div className="space-y-3">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-12 w-full rounded-lg" />)}</div>
+                ) : !attStudents || attStudents.length === 0 ? (
+                  <div className="text-center py-10 text-muted-foreground">No students in {attClass}.</div>
+                ) : (
+                  <>
+                    <div className="space-y-2 mb-5">
+                      {attStudents.map((student) => {
+                        const currentStatus = localStatuses[student.id] ?? "present";
+                        return (
+                          <div
+                            key={student.id}
+                            className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl border border-slate-100 hover:bg-slate-50 transition-colors"
+                          >
+                            <div className="min-w-0">
+                              <div className="font-medium text-sm text-slate-800">{student.name}</div>
+                              <div className="text-xs text-slate-400">{student.admissionNumber}{student.stream ? ` · ${student.stream}` : ""}</div>
+                            </div>
+                            <div className="flex gap-1.5 flex-shrink-0">
+                              {(Object.keys(ATTENDANCE_STATUS_CONFIG) as AttStatus[]).map((s) => {
+                                const cfg = ATTENDANCE_STATUS_CONFIG[s];
+                                const isActive = currentStatus === s;
+                                return (
+                                  <button
+                                    key={s}
+                                    onClick={() => setLocalStatuses((prev) => ({ ...prev, [student.id]: s }))}
+                                    className={`text-xs font-medium px-2.5 py-1 rounded-lg border transition-all ${
+                                      isActive ? cfg.active : cfg.color + " hover:opacity-80"
+                                    }`}
+                                  >
+                                    {cfg.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <Button
+                      className="w-full bg-indigo-600 hover:bg-indigo-700 text-white gap-2"
+                      onClick={handleSubmitAttendance}
+                      disabled={markAttendance.isPending}
+                    >
+                      {markAttendance.isPending ? (
+                        <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</>
+                      ) : submitted ? (
+                        <><CheckCircle2 className="h-4 w-4" /> Update Attendance</>
+                      ) : (
+                        <><Save className="h-4 w-4" /> Submit Attendance for {attClass}</>
+                      )}
+                    </Button>
+
+                    {submitted && (
+                      <p className="text-center text-xs text-emerald-600 mt-2 font-medium">
+                        ✓ Attendance saved — you can still make corrections above
+                      </p>
+                    )}
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
 
           {/* ── Students tab ── */}
           <TabsContent value="students" className="mt-4">
@@ -227,7 +436,6 @@ export default function TeacherDashboardPage() {
                     <TableBody>
                       {filteredStudents.map((student) => {
                         const studentInvoices = invoices.filter((i) => i.studentName === student.name);
-                        const hasOutstanding = studentInvoices.some((i) => i.status !== "paid");
                         const feeStatus = studentInvoices.length === 0 ? "none"
                           : studentInvoices.every((i) => i.status === "paid") ? "paid"
                           : studentInvoices.some((i) => i.status === "partial") ? "partial"
@@ -306,7 +514,7 @@ export default function TeacherDashboardPage() {
                   </Table>
                 )}
                 {invoices.length > 100 && (
-                  <p className="text-xs text-muted-foreground mt-3 text-center">Showing first 100 invoices. Log in as admin to see all.</p>
+                  <p className="text-xs text-muted-foreground mt-3 text-center">Showing first 100 invoices.</p>
                 )}
               </CardContent>
             </Card>
@@ -361,7 +569,6 @@ export default function TeacherDashboardPage() {
           )}
         </Tabs>
 
-        {/* Footer note */}
         <p className="text-center text-xs text-muted-foreground pb-4">
           Teacher view — read only. Contact your school admin to make changes.
           <Link href="/" className="ml-2 text-indigo-600 hover:underline">Back to home</Link>

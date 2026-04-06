@@ -1134,6 +1134,91 @@ export const DownloadTermReportQueryParams = zod.object({
   academicYearId: zod.coerce.number().optional(),
 });
 
+export const GetAttendanceQueryParams = zod.object({
+  date: zod.coerce.string().optional(),
+  class: zod.coerce.string().optional(),
+});
+
+export const GetAttendanceResponseItem = zod.object({
+  id: zod.number(),
+  studentId: zod.number(),
+  studentName: zod.string(),
+  class: zod.string(),
+  stream: zod.string().nullish(),
+  admissionNumber: zod.string().optional(),
+  date: zod.string(),
+  status: zod.enum(["present", "absent", "late", "excused"]),
+  notes: zod.string().nullish(),
+  markedBy: zod.number().nullish(),
+});
+export const GetAttendanceResponse = zod.array(GetAttendanceResponseItem);
+
+export const GetAttendanceClassesResponseItem = zod.object({
+  class: zod.string(),
+  totalStudents: zod.number(),
+  markedToday: zod.number(),
+});
+export const GetAttendanceClassesResponse = zod.array(
+  GetAttendanceClassesResponseItem,
+);
+
+export const GetStudentsForClassQueryParams = zod.object({
+  class: zod.coerce.string(),
+  date: zod.coerce.string().optional(),
+});
+
+export const GetStudentsForClassResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  admissionNumber: zod.string(),
+  class: zod.string(),
+  stream: zod.string().nullish(),
+  status: zod.enum(["present", "absent", "late", "excused"]),
+  notes: zod.string().optional(),
+  marked: zod.boolean(),
+});
+export const GetStudentsForClassResponse = zod.array(
+  GetStudentsForClassResponseItem,
+);
+
+export const MarkAttendanceBody = zod.object({
+  class: zod.string(),
+  date: zod.string().optional(),
+  records: zod.array(
+    zod.object({
+      studentId: zod.number(),
+      status: zod.enum(["present", "absent", "late", "excused"]),
+      notes: zod.string().optional(),
+    }),
+  ),
+});
+
+export const MarkAttendanceResponse = zod.object({
+  success: zod.boolean().optional(),
+  count: zod.number().optional(),
+  date: zod.string().optional(),
+});
+
+export const GetAttendanceTodayResponse = zod.object({
+  date: zod.string(),
+  total: zod.number(),
+  present: zod.number(),
+  absent: zod.number(),
+  late: zod.number(),
+  excused: zod.number(),
+  totalStudents: zod.number(),
+  marked: zod.boolean(),
+});
+
+export const GetAttendanceSummaryQueryParams = zod.object({
+  days: zod.coerce.number().optional(),
+});
+
+export const GetAttendanceSummaryResponseItem = zod.object({}).passthrough();
+export const GetAttendanceSummaryResponse = zod.array(
+  GetAttendanceSummaryResponseItem,
+);
+
 /**
  * @summary Request a presigned URL for file upload
  */

@@ -9,6 +9,7 @@ import {
   useListStudents,
   useListInvoices,
   useRecordPayment,
+  useGetAttendanceToday,
 } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -88,6 +89,7 @@ export default function DashboardPage() {
     selectedTermId ? { academicYearId: selectedTermId } : {}
   );
   const { data: activityFeed, isPending: activityPending } = useGetActivityFeed();
+  const { data: attendanceToday, isPending: attendancePending } = useGetAttendanceToday();
 
   // Send all reminders
   const sendAllMutation = useSendAllReminders();
@@ -359,16 +361,59 @@ export default function DashboardPage() {
 
         {/* Attendance Today */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-          <div className="flex items-center gap-2 mb-3">
-            <ClipboardList className="h-4 w-4 text-slate-500" />
-            <h2 className="text-sm font-semibold text-slate-700">Attendance Today</h2>
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <ClipboardList className="h-4 w-4 text-slate-500" />
+              <h2 className="text-sm font-semibold text-slate-700">Attendance Today</h2>
+            </div>
+            {attendanceToday?.marked && (
+              <span className="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-medium">Marked</span>
+            )}
           </div>
-          <div className="flex flex-col items-center justify-center py-4 gap-2 text-slate-400 text-center">
-            <p className="text-sm">Not marked yet</p>
-            <Link href="/academics" className="text-xs text-blue-600 hover:underline font-medium flex items-center gap-0.5">
-              Mark attendance <ChevronRight className="h-3 w-3" />
-            </Link>
-          </div>
+
+          {attendancePending ? (
+            <div className="space-y-2">{[1,2].map(i => <Skeleton key={i} className="h-8 w-full rounded-lg" />)}</div>
+          ) : !attendanceToday || !attendanceToday.marked ? (
+            <div className="flex flex-col items-center justify-center py-4 gap-2 text-slate-400 text-center">
+              <p className="text-sm">Not marked yet today</p>
+              <p className="text-xs">Teachers can mark via the Teacher Portal</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {/* Present bar */}
+              <div>
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-emerald-700 font-medium">Present</span>
+                  <span className="font-semibold text-slate-700">{attendanceToday.present} / {attendanceToday.totalStudents}</span>
+                </div>
+                <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-emerald-400 rounded-full"
+                    style={{ width: `${Math.round((attendanceToday.present / Math.max(attendanceToday.totalStudents, 1)) * 100)}%` }}
+                  />
+                </div>
+              </div>
+              {/* Absent / Late counts */}
+              <div className="flex gap-3 pt-1">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2 h-2 rounded-full bg-rose-400" />
+                  <span className="text-xs text-slate-600">{attendanceToday.absent} absent</span>
+                </div>
+                {attendanceToday.late > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 rounded-full bg-amber-400" />
+                    <span className="text-xs text-slate-600">{attendanceToday.late} late</span>
+                  </div>
+                )}
+                {attendanceToday.excused > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-2 h-2 rounded-full bg-slate-400" />
+                    <span className="text-xs text-slate-600">{attendanceToday.excused} excused</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* CBC Deadline */}

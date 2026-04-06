@@ -555,6 +555,61 @@ export interface UnpaidStudent {
   invoiceId: number;
 }
 
+export type AttendanceRecordStatus =
+  (typeof AttendanceRecordStatus)[keyof typeof AttendanceRecordStatus];
+
+export const AttendanceRecordStatus = {
+  present: "present",
+  absent: "absent",
+  late: "late",
+  excused: "excused",
+} as const;
+
+export interface AttendanceRecord {
+  id: number;
+  studentId: number;
+  studentName: string;
+  class: string;
+  stream?: string | null;
+  admissionNumber?: string;
+  date: string;
+  status: AttendanceRecordStatus;
+  notes?: string | null;
+  markedBy?: number | null;
+}
+
+export type StudentAttendanceRowStatus =
+  (typeof StudentAttendanceRowStatus)[keyof typeof StudentAttendanceRowStatus];
+
+export const StudentAttendanceRowStatus = {
+  present: "present",
+  absent: "absent",
+  late: "late",
+  excused: "excused",
+} as const;
+
+export interface StudentAttendanceRow {
+  id: number;
+  name: string;
+  admissionNumber: string;
+  class: string;
+  stream?: string | null;
+  status: StudentAttendanceRowStatus;
+  notes?: string;
+  marked: boolean;
+}
+
+export interface AttendanceTodaySummary {
+  date: string;
+  total: number;
+  present: number;
+  absent: number;
+  late: number;
+  excused: number;
+  totalStudents: number;
+  marked: boolean;
+}
+
 export interface ClassBreakdown {
   class: string;
   studentCount: number;
@@ -707,3 +762,53 @@ export type SendStudentReminder200 = {
 export type DownloadTermReportParams = {
   academicYearId?: number;
 };
+
+export type GetAttendanceParams = {
+  date?: string;
+  class?: string;
+};
+
+export type GetAttendanceClasses200Item = {
+  class: string;
+  totalStudents: number;
+  markedToday: number;
+};
+
+export type GetStudentsForClassParams = {
+  class: string;
+  date?: string;
+};
+
+export type MarkAttendanceBodyRecordsItemStatus =
+  (typeof MarkAttendanceBodyRecordsItemStatus)[keyof typeof MarkAttendanceBodyRecordsItemStatus];
+
+export const MarkAttendanceBodyRecordsItemStatus = {
+  present: "present",
+  absent: "absent",
+  late: "late",
+  excused: "excused",
+} as const;
+
+export type MarkAttendanceBodyRecordsItem = {
+  studentId: number;
+  status: MarkAttendanceBodyRecordsItemStatus;
+  notes?: string;
+};
+
+export type MarkAttendanceBody = {
+  class: string;
+  date?: string;
+  records: MarkAttendanceBodyRecordsItem[];
+};
+
+export type MarkAttendance200 = {
+  success?: boolean;
+  count?: number;
+  date?: string;
+};
+
+export type GetAttendanceSummaryParams = {
+  days?: number;
+};
+
+export type GetAttendanceSummary200Item = { [key: string]: unknown };

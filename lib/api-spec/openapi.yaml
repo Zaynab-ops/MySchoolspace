@@ -1291,6 +1291,154 @@ paths:
               schema:
                 type: string
 
+  /attendance:
+    get:
+      operationId: getAttendance
+      tags: [attendance]
+      parameters:
+        - in: query
+          name: date
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: class
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Attendance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+
+  /attendance/classes:
+    get:
+      operationId: getAttendanceClasses
+      tags: [attendance]
+      responses:
+        "200":
+          description: Classes with today's attendance status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [class, totalStudents, markedToday]
+                  properties:
+                    class:
+                      type: string
+                    totalStudents:
+                      type: integer
+                    markedToday:
+                      type: integer
+
+  /attendance/students-for-class:
+    get:
+      operationId: getStudentsForClass
+      tags: [attendance]
+      parameters:
+        - in: query
+          name: class
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: date
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Students with attendance status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentAttendanceRow"
+
+  /attendance/mark:
+    post:
+      operationId: markAttendance
+      tags: [attendance]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [class, records]
+              properties:
+                class:
+                  type: string
+                date:
+                  type: string
+                records:
+                  type: array
+                  items:
+                    type: object
+                    required: [studentId, status]
+                    properties:
+                      studentId:
+                        type: integer
+                      status:
+                        type: string
+                        enum: [present, absent, late, excused]
+                      notes:
+                        type: string
+      responses:
+        "200":
+          description: Attendance marked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  date:
+                    type: string
+
+  /attendance/today:
+    get:
+      operationId: getAttendanceToday
+      tags: [attendance]
+      responses:
+        "200":
+          description: Today's attendance summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceTodaySummary"
+
+  /attendance/summary:
+    get:
+      operationId: getAttendanceSummary
+      tags: [attendance]
+      parameters:
+        - in: query
+          name: days
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Attendance summary by day
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
   /storage/uploads/request-url:
     post:
       tags: [Storage]
@@ -2257,6 +2405,79 @@ components:
           type: number
         invoiceId:
           type: integer
+
+    AttendanceRecord:
+      type: object
+      required: [id, studentId, studentName, class, date, status]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        class:
+          type: string
+        stream:
+          type: string
+          nullable: true
+        admissionNumber:
+          type: string
+        date:
+          type: string
+        status:
+          type: string
+          enum: [present, absent, late, excused]
+        notes:
+          type: string
+          nullable: true
+        markedBy:
+          type: integer
+          nullable: true
+
+    StudentAttendanceRow:
+      type: object
+      required: [id, name, admissionNumber, class, status, marked]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        admissionNumber:
+          type: string
+        class:
+          type: string
+        stream:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [present, absent, late, excused]
+        notes:
+          type: string
+        marked:
+          type: boolean
+
+    AttendanceTodaySummary:
+      type: object
+      required: [date, total, present, absent, late, excused, totalStudents, marked]
+      properties:
+        date:
+          type: string
+        total:
+          type: integer
+        present:
+          type: integer
+        absent:
+          type: integer
+        late:
+          type: integer
+        excused:
+          type: integer
+        totalStudents:
+          type: integer
+        marked:
+          type: boolean
 
     ClassBreakdown:
       type: object

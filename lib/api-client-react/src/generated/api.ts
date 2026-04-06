@@ -20,6 +20,8 @@ import type {
   AcademicYear,
   ActivityFeedItem,
   AdminWithSchool,
+  AttendanceRecord,
+  AttendanceTodaySummary,
   AuditLog,
   BulkSmsBody,
   ClassBreakdown,
@@ -35,9 +37,14 @@ import type {
   ErrorResponse,
   FeeStructure,
   FeeTrend,
+  GetAttendanceClasses200Item,
+  GetAttendanceParams,
+  GetAttendanceSummary200Item,
+  GetAttendanceSummaryParams,
   GetClassPerformanceParams,
   GetDashboardSummaryParams,
   GetReportCardParams,
+  GetStudentsForClassParams,
   GetUnpaidStudentsParams,
   GradeWithDetails,
   HealthStatus,
@@ -53,6 +60,8 @@ import type {
   ListSubjectsParams,
   LoginBody,
   LoginResponse,
+  MarkAttendance200,
+  MarkAttendanceBody,
   MessageResponse,
   MpesaCallbackBody,
   MpesaTransaction,
@@ -77,6 +86,7 @@ import type {
   StkPushBody,
   StkPushResponse,
   Student,
+  StudentAttendanceRow,
   StudentClassPerformance,
   Subject,
   TeacherPortalData,
@@ -5533,6 +5543,507 @@ export function useDownloadTermReport<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getDownloadTermReportQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetAttendanceUrl = (params?: GetAttendanceParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/attendance?${stringifiedParams}`
+    : `/api/attendance`;
+};
+
+export const getAttendance = async (
+  params?: GetAttendanceParams,
+  options?: RequestInit,
+): Promise<AttendanceRecord[]> => {
+  return customFetch<AttendanceRecord[]>(getGetAttendanceUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetAttendanceQueryKey = (params?: GetAttendanceParams) => {
+  return [`/api/attendance`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetAttendanceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAttendance>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetAttendanceParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAttendance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAttendanceQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAttendance>>> = ({
+    signal,
+  }) => getAttendance(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAttendance>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetAttendanceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAttendance>>
+>;
+export type GetAttendanceQueryError = ErrorType<unknown>;
+
+export function useGetAttendance<
+  TData = Awaited<ReturnType<typeof getAttendance>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetAttendanceParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAttendance>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetAttendanceQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetAttendanceClassesUrl = () => {
+  return `/api/attendance/classes`;
+};
+
+export const getAttendanceClasses = async (
+  options?: RequestInit,
+): Promise<GetAttendanceClasses200Item[]> => {
+  return customFetch<GetAttendanceClasses200Item[]>(
+    getGetAttendanceClassesUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetAttendanceClassesQueryKey = () => {
+  return [`/api/attendance/classes`] as const;
+};
+
+export const getGetAttendanceClassesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAttendanceClasses>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getAttendanceClasses>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAttendanceClassesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getAttendanceClasses>>
+  > = ({ signal }) => getAttendanceClasses({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAttendanceClasses>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetAttendanceClassesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAttendanceClasses>>
+>;
+export type GetAttendanceClassesQueryError = ErrorType<unknown>;
+
+export function useGetAttendanceClasses<
+  TData = Awaited<ReturnType<typeof getAttendanceClasses>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getAttendanceClasses>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetAttendanceClassesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetStudentsForClassUrl = (
+  params: GetStudentsForClassParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/attendance/students-for-class?${stringifiedParams}`
+    : `/api/attendance/students-for-class`;
+};
+
+export const getStudentsForClass = async (
+  params: GetStudentsForClassParams,
+  options?: RequestInit,
+): Promise<StudentAttendanceRow[]> => {
+  return customFetch<StudentAttendanceRow[]>(
+    getGetStudentsForClassUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetStudentsForClassQueryKey = (
+  params?: GetStudentsForClassParams,
+) => {
+  return [
+    `/api/attendance/students-for-class`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetStudentsForClassQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStudentsForClass>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetStudentsForClassParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStudentsForClass>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetStudentsForClassQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getStudentsForClass>>
+  > = ({ signal }) =>
+    getStudentsForClass(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStudentsForClass>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStudentsForClassQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStudentsForClass>>
+>;
+export type GetStudentsForClassQueryError = ErrorType<unknown>;
+
+export function useGetStudentsForClass<
+  TData = Awaited<ReturnType<typeof getStudentsForClass>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetStudentsForClassParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getStudentsForClass>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStudentsForClassQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getMarkAttendanceUrl = () => {
+  return `/api/attendance/mark`;
+};
+
+export const markAttendance = async (
+  markAttendanceBody: MarkAttendanceBody,
+  options?: RequestInit,
+): Promise<MarkAttendance200> => {
+  return customFetch<MarkAttendance200>(getMarkAttendanceUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(markAttendanceBody),
+  });
+};
+
+export const getMarkAttendanceMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markAttendance>>,
+    TError,
+    { data: BodyType<MarkAttendanceBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markAttendance>>,
+  TError,
+  { data: BodyType<MarkAttendanceBody> },
+  TContext
+> => {
+  const mutationKey = ["markAttendance"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markAttendance>>,
+    { data: BodyType<MarkAttendanceBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return markAttendance(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkAttendanceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markAttendance>>
+>;
+export type MarkAttendanceMutationBody = BodyType<MarkAttendanceBody>;
+export type MarkAttendanceMutationError = ErrorType<unknown>;
+
+export const useMarkAttendance = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markAttendance>>,
+    TError,
+    { data: BodyType<MarkAttendanceBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof markAttendance>>,
+  TError,
+  { data: BodyType<MarkAttendanceBody> },
+  TContext
+> => {
+  return useMutation(getMarkAttendanceMutationOptions(options));
+};
+
+export const getGetAttendanceTodayUrl = () => {
+  return `/api/attendance/today`;
+};
+
+export const getAttendanceToday = async (
+  options?: RequestInit,
+): Promise<AttendanceTodaySummary> => {
+  return customFetch<AttendanceTodaySummary>(getGetAttendanceTodayUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetAttendanceTodayQueryKey = () => {
+  return [`/api/attendance/today`] as const;
+};
+
+export const getGetAttendanceTodayQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAttendanceToday>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getAttendanceToday>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAttendanceTodayQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getAttendanceToday>>
+  > = ({ signal }) => getAttendanceToday({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAttendanceToday>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetAttendanceTodayQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAttendanceToday>>
+>;
+export type GetAttendanceTodayQueryError = ErrorType<unknown>;
+
+export function useGetAttendanceToday<
+  TData = Awaited<ReturnType<typeof getAttendanceToday>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getAttendanceToday>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetAttendanceTodayQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetAttendanceSummaryUrl = (
+  params?: GetAttendanceSummaryParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/attendance/summary?${stringifiedParams}`
+    : `/api/attendance/summary`;
+};
+
+export const getAttendanceSummary = async (
+  params?: GetAttendanceSummaryParams,
+  options?: RequestInit,
+): Promise<GetAttendanceSummary200Item[]> => {
+  return customFetch<GetAttendanceSummary200Item[]>(
+    getGetAttendanceSummaryUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetAttendanceSummaryQueryKey = (
+  params?: GetAttendanceSummaryParams,
+) => {
+  return [`/api/attendance/summary`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetAttendanceSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAttendanceSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetAttendanceSummaryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAttendanceSummary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetAttendanceSummaryQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getAttendanceSummary>>
+  > = ({ signal }) =>
+    getAttendanceSummary(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAttendanceSummary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetAttendanceSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAttendanceSummary>>
+>;
+export type GetAttendanceSummaryQueryError = ErrorType<unknown>;
+
+export function useGetAttendanceSummary<
+  TData = Awaited<ReturnType<typeof getAttendanceSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetAttendanceSummaryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getAttendanceSummary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetAttendanceSummaryQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
