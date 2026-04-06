@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { db, invoicesTable, paymentsTable, studentsTable, feeStructuresTable, staffTable } from "@workspace/db";
-import { eq, sum, count, and, gte, lte, sql } from "drizzle-orm";
+import { db, invoicesTable, paymentsTable, studentsTable, feeStructuresTable, staffTable, gradesTable, academicYearsTable } from "@workspace/db";
+import { eq, sum, count, and, gte, lte, desc } from "drizzle-orm";
 import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
@@ -107,6 +107,69 @@ router.get("/dashboard/fee-trends", async (req, res): Promise<void> => {
     months.push({ month: monthLabel, collected: Number(collected?.total ?? 0), expected: Number(expected?.total ?? 0) });
   }
   res.json(months);
+});
+
+router.get("/dashboard/grade-performance", async (req, res): Promise<void> => {
+  const schoolId = getSessionSchoolId(req);
+
+  // Find the most recent academic year for this school
+  const [latestYear] = await db
+    .select()
+    .from(academicYearsTable)
+    .where(eq(academicYearsTable.schoolId, schoolId))
+    .orderBy(desc(academicYearsTable.createdAt))
+    .limit(1);
+
+  if (!latestYear) {
+    res.json([]);
+    return;
+  }
+
+  // Get all grades for the latest academic year, joined with student class
+  const gradeRows = await db
+    .select({
+      grade: gradesTable.grade,
+      studentClass: studentsTable.class,
+    })
+    .from(gradesTable)
+    .innerJoin(studentsTable, and(
+      eq(gradesTable.studentId, studentsTable.id),
+      eq(studentsTable.schoolId, schoolId)
+    ))
+    .where(eq(gradesTable.academicYearId, latestYear.id));
+
+  // Aggregate EE/ME/AE/BE counts per class
+  const classMap = new Map<string, { EE: number; ME: number; AE: number; BE: number }>();
+  for (const row of gradeRows) {
+    const cls = row.studentClass;
+    const g = row.grade ?? "";
+    if (!classMap.has(cls)) classMap.set(cls, { EE: 0, ME: 0, AE: 0, BE: 0 });
+    const entry = classMap.get(cls)!;
+    if (g === "EE") entry.EE++;
+    else if (g === "ME") entry.ME++;
+    else if (g === "AE") entry.AE++;
+    else if (g === "BE") entry.BE++;
+  }
+
+  const result = Array.from(classMap.entries())
+    .map(([cls, counts]) => {
+      const total = counts.EE + counts.ME + counts.AE + counts.BE;
+      return {
+        class: cls,
+        EE: counts.EE,
+        ME: counts.ME,
+        AE: counts.AE,
+        BE: counts.BE,
+        total,
+        eePercent: total > 0 ? Math.round((counts.EE / total) * 100) : 0,
+        mePercent: total > 0 ? Math.round((counts.ME / total) * 100) : 0,
+        aePercent: total > 0 ? Math.round((counts.AE / total) * 100) : 0,
+        bePercent: total > 0 ? Math.round((counts.BE / total) * 100) : 0,
+      };
+    })
+    .sort((a, b) => a.class.localeCompare(b.class));
+
+  res.json(result);
 });
 
 export default router;

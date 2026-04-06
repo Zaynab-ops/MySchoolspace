@@ -1053,6 +1053,20 @@ paths:
                 items:
                   $ref: "#/components/schemas/FeeTrend"
 
+  /dashboard/grade-performance:
+    get:
+      operationId: getGradePerformance
+      tags: [dashboard]
+      responses:
+        "200":
+          description: CBC grade distribution per class
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassGradePerformance"
+
   /storage/uploads/request-url:
     post:
       tags: [Storage]
@@ -1919,6 +1933,31 @@ components:
         expected:
           type: number
       required: [month, collected, expected]
+
+    ClassGradePerformance:
+      type: object
+      properties:
+        class:
+          type: string
+        EE:
+          type: number
+        ME:
+          type: number
+        AE:
+          type: number
+        BE:
+          type: number
+        total:
+          type: number
+        eePercent:
+          type: number
+        mePercent:
+          type: number
+        aePercent:
+          type: number
+        bePercent:
+          type: number
+      required: [class, EE, ME, AE, BE, total, eePercent, mePercent, aePercent, bePercent]
 
     UploadUrlRequest:
       type: object

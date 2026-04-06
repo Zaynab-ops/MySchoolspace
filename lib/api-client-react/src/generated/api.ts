@@ -22,6 +22,7 @@ import type {
   AuditLog,
   BulkSmsBody,
   ClassBreakdown,
+  ClassGradePerformance,
   CreateAcademicYearBody,
   CreateFeeStructureBody,
   CreateParentBody,
@@ -4543,6 +4544,74 @@ export function useGetFeeTrends<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetFeeTrendsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetGradePerformanceUrl = () => {
+  return `/api/dashboard/grade-performance`;
+};
+
+export const getGradePerformance = async (
+  options?: RequestInit,
+): Promise<ClassGradePerformance[]> => {
+  return customFetch<ClassGradePerformance[]>(getGetGradePerformanceUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetGradePerformanceQueryKey = () => {
+  return [`/api/dashboard/grade-performance`] as const;
+};
+
+export const getGetGradePerformanceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGradePerformance>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getGradePerformance>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetGradePerformanceQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getGradePerformance>>
+  > = ({ signal }) => getGradePerformance({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getGradePerformance>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetGradePerformanceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGradePerformance>>
+>;
+export type GetGradePerformanceQueryError = ErrorType<unknown>;
+
+export function useGetGradePerformance<
+  TData = Awaited<ReturnType<typeof getGradePerformance>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getGradePerformance>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetGradePerformanceQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

@@ -497,6 +497,19 @@ export interface FeeTrend {
   expected: number;
 }
 
+export interface ClassGradePerformance {
+  class: string;
+  EE: number;
+  ME: number;
+  AE: number;
+  BE: number;
+  total: number;
+  eePercent: number;
+  mePercent: number;
+  aePercent: number;
+  bePercent: number;
+}
+
 export interface UploadUrlRequest {
   /** @minLength 1 */
   name: string;

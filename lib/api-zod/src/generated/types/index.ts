@@ -12,6 +12,7 @@ export * from "./auditLog";
 export * from "./bulkSmsBody";
 export * from "./bulkSmsBodyChannel";
 export * from "./classBreakdown";
+export * from "./classGradePerformance";
 export * from "./createAcademicYearBody";
 export * from "./createFeeStructureBody";
 export * from "./createParentBody";

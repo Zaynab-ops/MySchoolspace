@@ -1,5 +1,5 @@
 import { formatCurrency, formatDate } from "@/lib/format";
-import { useGetDashboardSummary, useGetRecentPayments, useGetClassBreakdown, useGetFeeTrends } from "@workspace/api-client-react";
+import { useGetDashboardSummary, useGetRecentPayments, useGetClassBreakdown, useGetFeeTrends, useGetGradePerformance } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -13,6 +13,7 @@ export default function DashboardPage() {
   const { data: recentPayments, isPending: paymentsPending } = useGetRecentPayments();
   const { data: classBreakdown, isPending: breakdownPending } = useGetClassBreakdown();
   const { data: feeTrends, isPending: trendsPending } = useGetFeeTrends();
+  const { data: gradePerformance, isPending: gradePending } = useGetGradePerformance();
 
   return (
     <div className="space-y-6">
@@ -126,6 +127,87 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>CBC Academic Performance by Class</CardTitle>
+          <Link href="/grades">
+            <span className="text-sm text-primary flex items-center gap-1 hover:underline cursor-pointer">
+              View grades <ChevronRight className="h-4 w-4" />
+            </span>
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {gradePending ? (
+            <div className="space-y-3">{[1,2,3,4,5].map(i => <Skeleton key={i} className="h-10 w-full" />)}</div>
+          ) : gradePerformance && gradePerformance.length > 0 ? (
+            <div className="space-y-4">
+              <div className="flex items-center gap-4 text-xs text-muted-foreground mb-2">
+                <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-green-500" />EE — Exceeds Expectation</span>
+                <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-blue-500" />ME — Meets Expectation</span>
+                <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-yellow-400" />AE — Approaches Expectation</span>
+                <span className="flex items-center gap-1.5"><span className="inline-block w-3 h-3 rounded-sm bg-red-400" />BE — Below Expectation</span>
+              </div>
+              {gradePerformance.map((cls) => (
+                <div key={cls.class}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-sm font-medium">{cls.class}</span>
+                    <span className="text-xs text-muted-foreground">{cls.total} grade entries</span>
+                  </div>
+                  <div className="flex h-5 rounded-md overflow-hidden gap-px bg-muted">
+                    {cls.eePercent > 0 && (
+                      <div
+                        className="bg-green-500 flex items-center justify-center text-[10px] text-white font-bold"
+                        style={{ width: `${cls.eePercent}%` }}
+                        title={`EE: ${cls.EE} (${cls.eePercent}%)`}
+                      >
+                        {cls.eePercent >= 8 ? `${cls.eePercent}%` : ""}
+                      </div>
+                    )}
+                    {cls.mePercent > 0 && (
+                      <div
+                        className="bg-blue-500 flex items-center justify-center text-[10px] text-white font-bold"
+                        style={{ width: `${cls.mePercent}%` }}
+                        title={`ME: ${cls.ME} (${cls.mePercent}%)`}
+                      >
+                        {cls.mePercent >= 8 ? `${cls.mePercent}%` : ""}
+                      </div>
+                    )}
+                    {cls.aePercent > 0 && (
+                      <div
+                        className="bg-yellow-400 flex items-center justify-center text-[10px] text-slate-800 font-bold"
+                        style={{ width: `${cls.aePercent}%` }}
+                        title={`AE: ${cls.AE} (${cls.aePercent}%)`}
+                      >
+                        {cls.aePercent >= 8 ? `${cls.aePercent}%` : ""}
+                      </div>
+                    )}
+                    {cls.bePercent > 0 && (
+                      <div
+                        className="bg-red-400 flex items-center justify-center text-[10px] text-white font-bold"
+                        style={{ width: `${cls.bePercent}%` }}
+                        title={`BE: ${cls.BE} (${cls.bePercent}%)`}
+                      >
+                        {cls.bePercent >= 8 ? `${cls.bePercent}%` : ""}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex gap-3 mt-1 text-xs text-muted-foreground">
+                    <span className="text-green-600 font-medium">EE {cls.EE}</span>
+                    <span className="text-blue-600 font-medium">ME {cls.ME}</span>
+                    <span className="text-yellow-600 font-medium">AE {cls.AE}</span>
+                    <span className="text-red-600 font-medium">BE {cls.BE}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8 text-muted-foreground text-sm">
+              No grade data yet. Add grades in the Grades section to see class performance here.
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">

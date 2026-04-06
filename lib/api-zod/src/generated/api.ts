@@ -866,6 +866,22 @@ export const GetFeeTrendsResponseItem = zod.object({
 });
 export const GetFeeTrendsResponse = zod.array(GetFeeTrendsResponseItem);
 
+export const GetGradePerformanceResponseItem = zod.object({
+  class: zod.string(),
+  EE: zod.number(),
+  ME: zod.number(),
+  AE: zod.number(),
+  BE: zod.number(),
+  total: zod.number(),
+  eePercent: zod.number(),
+  mePercent: zod.number(),
+  aePercent: zod.number(),
+  bePercent: zod.number(),
+});
+export const GetGradePerformanceResponse = zod.array(
+  GetGradePerformanceResponseItem,
+);
+
 /**
  * @summary Request a presigned URL for file upload
  */
