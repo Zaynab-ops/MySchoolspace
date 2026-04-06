@@ -25,7 +25,7 @@ export default function LoginPage() {
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
-          setLocation("/");
+          setLocation("/dashboard");
         },
         onError: (error) => {
           toast({

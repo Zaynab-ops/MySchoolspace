@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 
 import Layout from "@/components/layout";
+import WelcomePage from "@/pages/welcome";
 import LoginPage from "@/pages/login";
 import RegisterPage from "@/pages/register";
 import DashboardPage from "@/pages/dashboard";
@@ -49,8 +50,11 @@ function Router() {
       <Route path="/parent-portal/login" component={ParentLoginPage} />
       <Route path="/parent-portal" component={ParentDashboardPage} />
 
+      {/* Public welcome / landing page */}
+      <Route path="/" component={WelcomePage} />
+
       {/* Admin protected routes */}
-      <Route path="/">
+      <Route path="/dashboard">
         <Layout><DashboardPage /></Layout>
       </Route>
       <Route path="/students">
