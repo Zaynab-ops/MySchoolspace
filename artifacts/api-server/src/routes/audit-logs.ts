@@ -4,9 +4,8 @@ import { eq, and, desc } from "drizzle-orm";
 import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
-router.use(requireAuth);
 
-router.get("/audit-logs", async (req, res): Promise<void> => {
+router.get("/audit-logs", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const limit = Math.min(parseInt(req.query.limit as string) || 100, 500);
   const conditions = [eq(auditLogsTable.schoolId, schoolId)];

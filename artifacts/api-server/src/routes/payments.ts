@@ -10,9 +10,8 @@ import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
 
-router.use(requireAuth);
 
-router.get("/payments", async (req, res): Promise<void> => {
+router.get("/payments", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const params = ListPaymentsQueryParams.safeParse(req.query);
   if (!params.success) {
@@ -52,7 +51,7 @@ router.get("/payments", async (req, res): Promise<void> => {
   res.json(payments.map((p) => ({ ...p, amount: Number(p.amount) })));
 });
 
-router.post("/payments", async (req, res): Promise<void> => {
+router.post("/payments", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const parsed = RecordPaymentBody.safeParse(req.body);
   if (!parsed.success) {
@@ -101,7 +100,7 @@ router.post("/payments", async (req, res): Promise<void> => {
   res.status(201).json({ ...payment, amount: Number(payment.amount) });
 });
 
-router.delete("/payments/:id", async (req, res): Promise<void> => {
+router.delete("/payments/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const params = DeletePaymentParams.safeParse(req.params);
   if (!params.success) {

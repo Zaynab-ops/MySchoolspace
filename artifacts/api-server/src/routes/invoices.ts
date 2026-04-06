@@ -9,7 +9,6 @@ import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
 
-router.use(requireAuth);
 
 function buildInvoiceSelect() {
   return db
@@ -41,7 +40,7 @@ function formatInvoice(row: Record<string, unknown>) {
   };
 }
 
-router.get("/invoices", async (req, res): Promise<void> => {
+router.get("/invoices", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const params = ListInvoicesQueryParams.safeParse(req.query);
   if (!params.success) {
@@ -64,7 +63,7 @@ router.get("/invoices", async (req, res): Promise<void> => {
   res.json(invoices.map(formatInvoice));
 });
 
-router.get("/invoices/:id", async (req, res): Promise<void> => {
+router.get("/invoices/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const params = GetInvoiceParams.safeParse(req.params);
   if (!params.success) {

@@ -397,6 +397,60 @@ paths:
               schema:
                 $ref: "#/components/schemas/MessageResponse"
 
+  /staff/login:
+    post:
+      operationId: staffLogin
+      tags: [staff]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffLoginBody"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /staff/logout:
+    post:
+      operationId: staffLogout
+      tags: [staff]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /staff/me:
+    get:
+      operationId: getStaffMe
+      tags: [staff]
+      responses:
+        "200":
+          description: Teacher portal data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeacherPortalData"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /staff:
     get:
       operationId: listStaff
@@ -1466,6 +1520,55 @@ components:
           format: date-time
       required: [id, schoolId, name, role, status, createdAt, updatedAt]
 
+    StaffLoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    TeacherPortalData:
+      type: object
+      properties:
+        staff:
+          $ref: "#/components/schemas/StaffMember"
+        students:
+          type: array
+          items:
+            $ref: "#/components/schemas/Student"
+        classes:
+          type: array
+          items:
+            type: string
+        subjects:
+          type: array
+          items:
+            $ref: "#/components/schemas/Subject"
+        grades:
+          type: array
+          items:
+            $ref: "#/components/schemas/GradeWithDetails"
+        invoices:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              studentName: { type: string }
+              class: { type: string }
+              amount: { type: number }
+              amountPaid: { type: number }
+              status: { type: string }
+              feeName: { type: string }
+              dueDate: { type: string }
+            required: [id, studentName, class, amount, amountPaid, status, feeName]
+        academicYear:
+          nullable: true
+          $ref: "#/components/schemas/AcademicYear"
+      required: [staff, students, classes, subjects, grades, invoices]
+
     CreateStaffBody:
       type: object
       properties:
@@ -1482,6 +1585,8 @@ components:
         employeeNumber:
           type: string
         status:
+          type: string
+        password:
           type: string
       required: [name, role]
 
@@ -1501,6 +1606,8 @@ components:
         employeeNumber:
           type: string
         status:
+          type: string
+        password:
           type: string
 
     AcademicYear:

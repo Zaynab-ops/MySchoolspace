@@ -14,4 +14,5 @@ export interface UpdateStaffBody {
   subject?: string;
   employeeNumber?: string;
   status?: string;
+  password?: string;
 }

@@ -559,8 +559,8 @@ export default function WelcomePage() {
                 role: "Teacher / Staff",
                 color: "bg-indigo-700",
                 description: "Enter grades, view class lists, submit reports, and track student progress.",
-                cta: "Staff Login",
-                href: "/login",
+                cta: "Teacher Login",
+                href: "/teacher-login",
               },
               {
                 icon: Users,

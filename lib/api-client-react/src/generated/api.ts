@@ -63,11 +63,13 @@ import type {
   SendRemindersBody,
   SmsLog,
   SmsRemindersResponse,
+  StaffLoginBody,
   StaffMember,
   StkPushBody,
   StkPushResponse,
   Student,
   Subject,
+  TeacherPortalData,
   UpdateAcademicYearBody,
   UpdateSchoolBody,
   UpdateSchoolMpesaBody,
@@ -1687,6 +1689,229 @@ export const useLinkParentStudent = <
 > => {
   return useMutation(getLinkParentStudentMutationOptions(options));
 };
+
+export const getStaffLoginUrl = () => {
+  return `/api/staff/login`;
+};
+
+export const staffLogin = async (
+  staffLoginBody: StaffLoginBody,
+  options?: RequestInit,
+): Promise<StaffMember> => {
+  return customFetch<StaffMember>(getStaffLoginUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(staffLoginBody),
+  });
+};
+
+export const getStaffLoginMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof staffLogin>>,
+    TError,
+    { data: BodyType<StaffLoginBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof staffLogin>>,
+  TError,
+  { data: BodyType<StaffLoginBody> },
+  TContext
+> => {
+  const mutationKey = ["staffLogin"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof staffLogin>>,
+    { data: BodyType<StaffLoginBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return staffLogin(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type StaffLoginMutationResult = NonNullable<
+  Awaited<ReturnType<typeof staffLogin>>
+>;
+export type StaffLoginMutationBody = BodyType<StaffLoginBody>;
+export type StaffLoginMutationError = ErrorType<ErrorResponse>;
+
+export const useStaffLogin = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof staffLogin>>,
+    TError,
+    { data: BodyType<StaffLoginBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof staffLogin>>,
+  TError,
+  { data: BodyType<StaffLoginBody> },
+  TContext
+> => {
+  return useMutation(getStaffLoginMutationOptions(options));
+};
+
+export const getStaffLogoutUrl = () => {
+  return `/api/staff/logout`;
+};
+
+export const staffLogout = async (
+  options?: RequestInit,
+): Promise<MessageResponse> => {
+  return customFetch<MessageResponse>(getStaffLogoutUrl(), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getStaffLogoutMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof staffLogout>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof staffLogout>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["staffLogout"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof staffLogout>>,
+    void
+  > = () => {
+    return staffLogout(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type StaffLogoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof staffLogout>>
+>;
+
+export type StaffLogoutMutationError = ErrorType<unknown>;
+
+export const useStaffLogout = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof staffLogout>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof staffLogout>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getStaffLogoutMutationOptions(options));
+};
+
+export const getGetStaffMeUrl = () => {
+  return `/api/staff/me`;
+};
+
+export const getStaffMe = async (
+  options?: RequestInit,
+): Promise<TeacherPortalData> => {
+  return customFetch<TeacherPortalData>(getGetStaffMeUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetStaffMeQueryKey = () => {
+  return [`/api/staff/me`] as const;
+};
+
+export const getGetStaffMeQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStaffMe>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStaffMe>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetStaffMeQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStaffMe>>> = ({
+    signal,
+  }) => getStaffMe({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStaffMe>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetStaffMeQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getStaffMe>>
+>;
+export type GetStaffMeQueryError = ErrorType<ErrorResponse>;
+
+export function useGetStaffMe<
+  TData = Awaited<ReturnType<typeof getStaffMe>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getStaffMe>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetStaffMeQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 export const getListStaffUrl = (params?: ListStaffParams) => {
   const normalizedParams = new URLSearchParams();

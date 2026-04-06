@@ -5,9 +5,8 @@ import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 import { logAction } from "../lib/audit.js";
 
 const router: IRouter = Router();
-router.use(requireAuth);
 
-router.get("/academic-years", async (req, res): Promise<void> => {
+router.get("/academic-years", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const years = await db.select().from(academicYearsTable)
     .where(eq(academicYearsTable.schoolId, schoolId))
@@ -15,7 +14,7 @@ router.get("/academic-years", async (req, res): Promise<void> => {
   res.json(years);
 });
 
-router.post("/academic-years", async (req, res): Promise<void> => {
+router.post("/academic-years", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const { year, term, isCurrent, startDate, endDate } = req.body;
   if (!year || !term) { res.status(400).json({ error: "Year and term are required" }); return; }
@@ -35,7 +34,7 @@ router.post("/academic-years", async (req, res): Promise<void> => {
   res.status(201).json(ay);
 });
 
-router.patch("/academic-years/:id", async (req, res): Promise<void> => {
+router.patch("/academic-years/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const id = parseInt(req.params.id);
   const { year, term, isCurrent, startDate, endDate } = req.body;
@@ -58,7 +57,7 @@ router.patch("/academic-years/:id", async (req, res): Promise<void> => {
   res.json(ay);
 });
 
-router.delete("/academic-years/:id", async (req, res): Promise<void> => {
+router.delete("/academic-years/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const id = parseInt(req.params.id);
   const [ay] = await db.delete(academicYearsTable)

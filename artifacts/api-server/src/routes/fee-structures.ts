@@ -10,9 +10,8 @@ import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
 
-router.use(requireAuth);
 
-router.get("/fee-structures", async (req, res): Promise<void> => {
+router.get("/fee-structures", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const structures = await db
     .select()
@@ -36,7 +35,7 @@ router.get("/fee-structures", async (req, res): Promise<void> => {
   res.json(result);
 });
 
-router.post("/fee-structures", async (req, res): Promise<void> => {
+router.post("/fee-structures", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const parsed = CreateFeeStructureBody.safeParse(req.body);
   if (!parsed.success) {
@@ -75,7 +74,7 @@ router.post("/fee-structures", async (req, res): Promise<void> => {
   });
 });
 
-router.get("/fee-structures/:id", async (req, res): Promise<void> => {
+router.get("/fee-structures/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const params = GetFeeStructureParams.safeParse(req.params);
   if (!params.success) {
@@ -101,7 +100,7 @@ router.get("/fee-structures/:id", async (req, res): Promise<void> => {
   res.json({ ...structure, amount: Number(structure.amount), invoiceCount: Number(invoiceCount) });
 });
 
-router.delete("/fee-structures/:id", async (req, res): Promise<void> => {
+router.delete("/fee-structures/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const params = DeleteFeeStructureParams.safeParse(req.params);
   if (!params.success) {

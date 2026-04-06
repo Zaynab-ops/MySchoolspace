@@ -12,23 +12,34 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Users2, User, Mail, Phone, BookOpen, Hash, Briefcase } from "lucide-react";
+import { Plus, Pencil, Trash2, Users2, User, Mail, Phone, BookOpen, Hash, Briefcase, KeyRound, Eye, EyeOff, ShieldCheck } from "lucide-react";
 
 const ROLES = ["teacher", "admin", "accountant", "principal", "librarian", "nurse", "other"];
 
 function StaffForm({ initial, onSave, onCancel }: { initial?: Record<string, string>; onSave: (data: Record<string, string>) => void; onCancel: () => void }) {
+  const isEdit = !!initial?.name;
   const [form, setForm] = useState<Record<string, string>>({
     name: initial?.name ?? "", email: initial?.email ?? "", phone: initial?.phone ?? "",
     role: initial?.role ?? "teacher", subject: initial?.subject ?? "",
     employeeNumber: initial?.employeeNumber ?? "", status: initial?.status ?? "active",
+    password: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
   const update = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) => setForm(p => ({ ...p, [field]: e.target.value }));
+
+  const handleSave = () => {
+    if (!form.name || !form.role) return;
+    const data = { ...form };
+    if (!data.password) delete data.password; // don't send empty password
+    onSave(data);
+  };
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5"><Label>Full Name *</Label><Input placeholder="John Kamau" value={form.name} onChange={update("name")} /></div>
         <div className="space-y-1.5"><Label>Employee No.</Label><Input placeholder="EMP-001" value={form.employeeNumber} onChange={update("employeeNumber")} /></div>
-        <div className="space-y-1.5"><Label>Email</Label><Input type="email" value={form.email} onChange={update("email")} /></div>
+        <div className="space-y-1.5"><Label>Email</Label><Input type="email" placeholder="teacher@school.com" value={form.email} onChange={update("email")} /></div>
         <div className="space-y-1.5"><Label>Phone</Label><Input placeholder="+254..." value={form.phone} onChange={update("phone")} /></div>
         <div className="space-y-1.5">
           <Label>Role *</Label>
@@ -38,17 +49,53 @@ function StaffForm({ initial, onSave, onCancel }: { initial?: Record<string, str
           </Select>
         </div>
         <div className="space-y-1.5"><Label>Subject (if teacher)</Label><Input placeholder="Mathematics" value={form.subject} onChange={update("subject")} /></div>
-        <div className="space-y-1.5">
+        <div className="space-y-1.5 col-span-2">
           <Label>Status</Label>
           <Select value={form.status} onValueChange={(v) => setForm(p => ({ ...p, status: v }))}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-48"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="active">Active</SelectItem><SelectItem value="inactive">Inactive</SelectItem></SelectContent>
           </Select>
         </div>
       </div>
-      <div className="flex justify-end gap-3 pt-2 border-t">
+
+      {/* Portal access section */}
+      <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4 space-y-3">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4 text-indigo-600" />
+          <Label className="text-indigo-900 font-semibold text-sm">Teacher Portal Access</Label>
+        </div>
+        <p className="text-xs text-indigo-700">
+          {isEdit
+            ? "Leave blank to keep the existing password. Enter a new password to update it."
+            : "Set a password so this staff member can log in at the Teacher Portal. Optional — can be added later."}
+        </p>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Portal Password {!isEdit && <span className="text-muted-foreground">(optional)</span>}</Label>
+          <div className="relative">
+            <Input
+              type={showPassword ? "text" : "password"}
+              placeholder={isEdit ? "Leave blank to keep current" : "Set a login password..."}
+              value={form.password}
+              onChange={update("password")}
+              className="pr-10 bg-white"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(v => !v)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          {form.email && (
+            <p className="text-xs text-indigo-600">Login email: <strong>{form.email}</strong></p>
+          )}
+        </div>
+      </div>
+
+      <div className="flex justify-end gap-3 pt-1 border-t">
         <Button variant="outline" onClick={onCancel}>Cancel</Button>
-        <Button onClick={() => { if (!form.name || !form.role) return; onSave(form); }}>Save</Button>
+        <Button onClick={handleSave} disabled={!form.name || !form.role}>Save</Button>
       </div>
     </div>
   );

@@ -13,9 +13,7 @@ import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
 
-router.use(requireAuth);
-
-router.get("/students", async (req, res): Promise<void> => {
+router.get("/students", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const params = ListStudentsQueryParams.safeParse(req.query);
   if (!params.success) {
@@ -37,7 +35,7 @@ router.get("/students", async (req, res): Promise<void> => {
   res.json(students);
 });
 
-router.post("/students", async (req, res): Promise<void> => {
+router.post("/students", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const parsed = CreateStudentBody.safeParse(req.body);
   if (!parsed.success) {
@@ -49,7 +47,7 @@ router.post("/students", async (req, res): Promise<void> => {
   res.status(201).json(student);
 });
 
-router.get("/students/:id", async (req, res): Promise<void> => {
+router.get("/students/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const params = GetStudentParams.safeParse(req.params);
   if (!params.success) {
@@ -70,7 +68,7 @@ router.get("/students/:id", async (req, res): Promise<void> => {
   res.json(student);
 });
 
-router.patch("/students/:id", async (req, res): Promise<void> => {
+router.patch("/students/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const params = UpdateStudentParams.safeParse(req.params);
   if (!params.success) {
@@ -98,7 +96,7 @@ router.patch("/students/:id", async (req, res): Promise<void> => {
   res.json(student);
 });
 
-router.delete("/students/:id", async (req, res): Promise<void> => {
+router.delete("/students/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const params = DeleteStudentParams.safeParse(req.params);
   if (!params.success) {

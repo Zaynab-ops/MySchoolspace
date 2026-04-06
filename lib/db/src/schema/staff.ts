@@ -11,6 +11,7 @@ export const staffTable = pgTable("staff", {
   subject: text("subject"),
   employeeNumber: text("employee_number"),
   status: text("status").notNull().default("active"),
+  passwordHash: text("password_hash"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

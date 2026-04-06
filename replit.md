@@ -87,10 +87,19 @@ artifacts-monorepo/
 14. **Parent Login** — at `/parent-portal/login` — separate session from admin
 15. **Parent Dashboard** — view children's invoices, balances, and fee statuses
 
+### Teacher Portal
+16. **Teacher Login** — at `/teacher-login` — separate session from admin/parent
+17. **Teacher Dashboard** — read-only view: student list, fee statuses, grades by subject/class; logout
+18. **Staff Portal Access** — admin sets staff password via Staff Management form (Teacher Portal Access section)
+
+### Settings
+19. **School Settings** — general info + per-school M-Pesa configuration (shortcode, keys, passkey, env toggle, callback URL, Safaricom setup guide)
+
 ## Session Keys
 
 - Admin: `adminId`, `schoolId`
 - Parent: `parentId`, `parentSchoolId`
+- Staff/Teacher: `staffId`, `staffSchoolId`
 
 ## Grade Computation
 
@@ -121,8 +130,11 @@ artifacts-monorepo/
 - `POST /api/parents/:id/students` — link student to parent
 
 ### Staff
-- `GET/POST /api/staff`
-- `GET/PATCH/DELETE /api/staff/:id`
+- `POST /api/staff/login` — staff/teacher login (no admin auth required)
+- `POST /api/staff/logout`
+- `GET /api/staff/me` — teacher portal data (students, grades, invoices, subjects)
+- `GET/POST /api/staff` — admin: list/create staff
+- `GET/PATCH/DELETE /api/staff/:id` — admin: view/update/delete staff
 
 ### Academic Years
 - `GET/POST /api/academic-years`

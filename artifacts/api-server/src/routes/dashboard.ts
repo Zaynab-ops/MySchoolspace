@@ -4,9 +4,8 @@ import { eq, sum, count, and, gte, lte, desc } from "drizzle-orm";
 import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
-router.use(requireAuth);
 
-router.get("/dashboard/summary", async (req, res): Promise<void> => {
+router.get("/dashboard/summary", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
 
   const [studentCount] = await db.select({ count: count() }).from(studentsTable).where(eq(studentsTable.schoolId, schoolId));
@@ -38,7 +37,7 @@ router.get("/dashboard/summary", async (req, res): Promise<void> => {
   });
 });
 
-router.get("/dashboard/recent-payments", async (req, res): Promise<void> => {
+router.get("/dashboard/recent-payments", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const recent = await db.select({
     id: paymentsTable.id, invoiceId: paymentsTable.invoiceId,
@@ -57,7 +56,7 @@ router.get("/dashboard/recent-payments", async (req, res): Promise<void> => {
   res.json(recent.map((r) => ({ ...r, amount: Number(r.amount) })));
 });
 
-router.get("/dashboard/class-breakdown", async (req, res): Promise<void> => {
+router.get("/dashboard/class-breakdown", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const students = await db.select().from(studentsTable).where(eq(studentsTable.schoolId, schoolId));
   const invoices = await db.select({ inv: invoicesTable, class: studentsTable.class })
@@ -83,7 +82,7 @@ router.get("/dashboard/class-breakdown", async (req, res): Promise<void> => {
   res.json(result);
 });
 
-router.get("/dashboard/fee-trends", async (req, res): Promise<void> => {
+router.get("/dashboard/fee-trends", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   // Last 6 months of payment trends
   const months: { month: string; collected: number; expected: number }[] = [];
@@ -109,7 +108,7 @@ router.get("/dashboard/fee-trends", async (req, res): Promise<void> => {
   res.json(months);
 });
 
-router.get("/dashboard/grade-performance", async (req, res): Promise<void> => {
+router.get("/dashboard/grade-performance", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
 
   // Find the most recent academic year for this school

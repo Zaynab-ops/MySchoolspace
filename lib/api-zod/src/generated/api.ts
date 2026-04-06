@@ -369,6 +369,117 @@ export const LinkParentStudentResponse = zod.object({
   message: zod.string(),
 });
 
+export const StaffLoginBody = zod.object({
+  email: zod.string(),
+  password: zod.string(),
+});
+
+export const StaffLoginResponse = zod.object({
+  id: zod.number(),
+  schoolId: zod.number(),
+  name: zod.string(),
+  email: zod.string().nullish(),
+  phone: zod.string().nullish(),
+  role: zod.string(),
+  subject: zod.string().nullish(),
+  employeeNumber: zod.string().nullish(),
+  status: zod.string(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+export const StaffLogoutResponse = zod.object({
+  message: zod.string(),
+});
+
+export const GetStaffMeResponse = zod.object({
+  staff: zod.object({
+    id: zod.number(),
+    schoolId: zod.number(),
+    name: zod.string(),
+    email: zod.string().nullish(),
+    phone: zod.string().nullish(),
+    role: zod.string(),
+    subject: zod.string().nullish(),
+    employeeNumber: zod.string().nullish(),
+    status: zod.string(),
+    createdAt: zod.coerce.date(),
+    updatedAt: zod.coerce.date(),
+  }),
+  students: zod.array(
+    zod.object({
+      id: zod.number(),
+      schoolId: zod.number(),
+      name: zod.string(),
+      admissionNumber: zod.string(),
+      class: zod.string(),
+      stream: zod.string().nullish(),
+      gender: zod.string().nullish(),
+      dateOfBirth: zod.string().nullish(),
+      admissionDate: zod.string().nullish(),
+      parentPhone: zod.string(),
+      parentName: zod.string().nullish(),
+      parentEmail: zod.string().nullish(),
+      photoUrl: zod.string().nullish(),
+      createdAt: zod.coerce.date(),
+      updatedAt: zod.coerce.date(),
+    }),
+  ),
+  classes: zod.array(zod.string()),
+  subjects: zod.array(
+    zod.object({
+      id: zod.number(),
+      schoolId: zod.number(),
+      name: zod.string(),
+      code: zod.string().nullish(),
+      class: zod.string().nullish(),
+      category: zod.string().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  grades: zod.array(
+    zod.object({
+      id: zod.number(),
+      studentId: zod.number(),
+      subjectId: zod.number(),
+      academicYearId: zod.number(),
+      score: zod.number(),
+      maxScore: zod.number(),
+      grade: zod.string().nullish(),
+      remarks: zod.string().nullish(),
+      studentName: zod.string(),
+      subjectName: zod.string(),
+      academicYear: zod.string(),
+      term: zod.string(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  invoices: zod.array(
+    zod.object({
+      id: zod.number(),
+      studentName: zod.string(),
+      class: zod.string(),
+      amount: zod.number(),
+      amountPaid: zod.number(),
+      status: zod.string(),
+      feeName: zod.string(),
+      dueDate: zod.string().optional(),
+    }),
+  ),
+  academicYear: zod
+    .object({
+      id: zod.number(),
+      schoolId: zod.number(),
+      year: zod.string(),
+      term: zod.string(),
+      isCurrent: zod.number(),
+      startDate: zod.string().nullish(),
+      endDate: zod.string().nullish(),
+      createdAt: zod.coerce.date(),
+    })
+    .nullish(),
+});
+
 export const ListStaffQueryParams = zod.object({
   role: zod.coerce.string().optional(),
   status: zod.coerce.string().optional(),
@@ -397,6 +508,7 @@ export const CreateStaffBody = zod.object({
   subject: zod.string().optional(),
   employeeNumber: zod.string().optional(),
   status: zod.string().optional(),
+  password: zod.string().optional(),
 });
 
 export const GetStaffMemberParams = zod.object({
@@ -429,6 +541,7 @@ export const UpdateStaffBody = zod.object({
   subject: zod.string().optional(),
   employeeNumber: zod.string().optional(),
   status: zod.string().optional(),
+  password: zod.string().optional(),
 });
 
 export const UpdateStaffResponse = zod.object({

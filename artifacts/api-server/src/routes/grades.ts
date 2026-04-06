@@ -5,7 +5,6 @@ import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 import { logAction } from "../lib/audit.js";
 
 const router: IRouter = Router();
-router.use(requireAuth);
 
 type GradingSystem = "cbc" | "cbe";
 
@@ -60,7 +59,7 @@ async function getGradeWithDetails(grade: typeof gradesTable.$inferSelect) {
   };
 }
 
-router.get("/grades", async (req, res): Promise<void> => {
+router.get("/grades", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const conditions = [eq(gradesTable.schoolId, schoolId)];
   if (req.query.studentId) conditions.push(eq(gradesTable.studentId, parseInt(req.query.studentId as string)));
@@ -72,7 +71,7 @@ router.get("/grades", async (req, res): Promise<void> => {
   res.json(detailed);
 });
 
-router.post("/grades", async (req, res): Promise<void> => {
+router.post("/grades", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const { studentId, subjectId, academicYearId, score, maxScore, grade, remarks, gradingSystem } = req.body;
   if (!studentId || !subjectId || !academicYearId || score === undefined) {
@@ -102,7 +101,7 @@ router.post("/grades", async (req, res): Promise<void> => {
   res.status(201).json(detailed);
 });
 
-router.delete("/grades/:id", async (req, res): Promise<void> => {
+router.delete("/grades/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const id = parseInt(req.params.id);
   const [g] = await db.delete(gradesTable)
@@ -112,7 +111,7 @@ router.delete("/grades/:id", async (req, res): Promise<void> => {
   res.sendStatus(204);
 });
 
-router.get("/grades/report-card/:studentId", async (req, res): Promise<void> => {
+router.get("/grades/report-card/:studentId", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const studentId = parseInt(req.params.studentId);
   const academicYearId = req.query.academicYearId ? parseInt(req.query.academicYearId as string) : undefined;

@@ -4,9 +4,8 @@ import { eq, and } from "drizzle-orm";
 import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 
 const router: IRouter = Router();
-router.use(requireAuth);
 
-router.get("/subjects", async (req, res): Promise<void> => {
+router.get("/subjects", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const conditions = [eq(subjectsTable.schoolId, schoolId)];
   if (req.query.class) conditions.push(eq(subjectsTable.class, req.query.class as string));
@@ -14,7 +13,7 @@ router.get("/subjects", async (req, res): Promise<void> => {
   res.json(subjects);
 });
 
-router.post("/subjects", async (req, res): Promise<void> => {
+router.post("/subjects", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const { name, code, class: cls, category } = req.body;
   if (!name) { res.status(400).json({ error: "Subject name is required" }); return; }
@@ -22,7 +21,7 @@ router.post("/subjects", async (req, res): Promise<void> => {
   res.status(201).json(subject);
 });
 
-router.patch("/subjects/:id", async (req, res): Promise<void> => {
+router.patch("/subjects/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const id = parseInt(req.params.id);
   const { name, code, class: cls, category } = req.body;
@@ -34,7 +33,7 @@ router.patch("/subjects/:id", async (req, res): Promise<void> => {
   res.json(subject);
 });
 
-router.delete("/subjects/:id", async (req, res): Promise<void> => {
+router.delete("/subjects/:id", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const id = parseInt(req.params.id);
   const [subject] = await db.delete(subjectsTable)

@@ -226,54 +226,21 @@ export interface StaffMember {
   updatedAt: string;
 }
 
-export interface CreateStaffBody {
-  name: string;
-  email?: string;
-  phone?: string;
-  role: string;
-  subject?: string;
-  employeeNumber?: string;
-  status?: string;
+export interface StaffLoginBody {
+  email: string;
+  password: string;
 }
 
-export interface UpdateStaffBody {
-  name?: string;
-  email?: string;
-  phone?: string;
-  role?: string;
-  subject?: string;
-  employeeNumber?: string;
-  status?: string;
-}
-
-export interface AcademicYear {
+export type TeacherPortalDataInvoicesItem = {
   id: number;
-  schoolId: number;
-  year: string;
-  term: string;
-  isCurrent: number;
-  /** @nullable */
-  startDate?: string | null;
-  /** @nullable */
-  endDate?: string | null;
-  createdAt: string;
-}
-
-export interface CreateAcademicYearBody {
-  year: string;
-  term: string;
-  isCurrent?: number;
-  startDate?: string;
-  endDate?: string;
-}
-
-export interface UpdateAcademicYearBody {
-  year?: string;
-  term?: string;
-  isCurrent?: number;
-  startDate?: string;
-  endDate?: string;
-}
+  studentName: string;
+  class: string;
+  amount: number;
+  amountPaid: number;
+  status: string;
+  feeName: string;
+  dueDate?: string;
+};
 
 export interface Subject {
   id: number;
@@ -286,13 +253,6 @@ export interface Subject {
   /** @nullable */
   category?: string | null;
   createdAt: string;
-}
-
-export interface CreateSubjectBody {
-  name: string;
-  code?: string;
-  class?: string;
-  category?: string;
 }
 
 export interface GradeWithDetails {
@@ -311,6 +271,74 @@ export interface GradeWithDetails {
   academicYear: string;
   term: string;
   createdAt: string;
+}
+
+export interface AcademicYear {
+  id: number;
+  schoolId: number;
+  year: string;
+  term: string;
+  isCurrent: number;
+  /** @nullable */
+  startDate?: string | null;
+  /** @nullable */
+  endDate?: string | null;
+  createdAt: string;
+}
+
+export interface TeacherPortalData {
+  staff: StaffMember;
+  students: Student[];
+  classes: string[];
+  subjects: Subject[];
+  grades: GradeWithDetails[];
+  invoices: TeacherPortalDataInvoicesItem[];
+  academicYear?: AcademicYear | null;
+}
+
+export interface CreateStaffBody {
+  name: string;
+  email?: string;
+  phone?: string;
+  role: string;
+  subject?: string;
+  employeeNumber?: string;
+  status?: string;
+  password?: string;
+}
+
+export interface UpdateStaffBody {
+  name?: string;
+  email?: string;
+  phone?: string;
+  role?: string;
+  subject?: string;
+  employeeNumber?: string;
+  status?: string;
+  password?: string;
+}
+
+export interface CreateAcademicYearBody {
+  year: string;
+  term: string;
+  isCurrent?: number;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface UpdateAcademicYearBody {
+  year?: string;
+  term?: string;
+  isCurrent?: number;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface CreateSubjectBody {
+  name: string;
+  code?: string;
+  class?: string;
+  category?: string;
 }
 
 /**

@@ -27,6 +27,8 @@ import ParentDashboardPage from "@/pages/parent-portal/dashboard";
 import StudentDocumentsPage from "@/pages/students/documents";
 import MpesaReconcilePage from "@/pages/mpesa-reconcile/index";
 import SettingsPage from "@/pages/settings";
+import TeacherLoginPage from "@/pages/teacher-portal/login";
+import TeacherDashboardPage from "@/pages/teacher-portal/dashboard";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -109,6 +111,9 @@ function Router() {
       <Route path="/settings">
         <Layout><SettingsPage /></Layout>
       </Route>
+
+      <Route path="/teacher-login" component={TeacherLoginPage} />
+      <Route path="/teacher-portal" component={TeacherDashboardPage} />
 
       <Route component={NotFound} />
     </Switch>

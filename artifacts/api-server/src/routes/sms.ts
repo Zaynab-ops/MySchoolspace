@@ -6,13 +6,12 @@ import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 import { logAction } from "../lib/audit.js";
 
 const router: IRouter = Router();
-router.use(requireAuth);
 
 async function logSms(schoolId: number, channel: string, message: string, total: number, sent: number, failed: number, triggeredBy: string) {
   await db.insert(smsLogsTable).values({ schoolId, channel, message, recipients: total, sent, failed, triggeredBy });
 }
 
-router.post("/sms/send-reminders", async (req, res): Promise<void> => {
+router.post("/sms/send-reminders", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const { feeStructureId, channel = "sms", dueDate } = req.body;
   if (!feeStructureId) { res.status(400).json({ error: "feeStructureId is required" }); return; }
@@ -52,7 +51,7 @@ router.post("/sms/send-reminders", async (req, res): Promise<void> => {
   res.json({ sent, failed, total: pendingInvoices.length, message: `SMS reminders sent to ${sent} out of ${pendingInvoices.length} parents.` });
 });
 
-router.post("/sms/bulk", async (req, res): Promise<void> => {
+router.post("/sms/bulk", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const { message, class: targetClass, channel = "sms" } = req.body;
   if (!message) { res.status(400).json({ error: "Message is required" }); return; }
@@ -75,7 +74,7 @@ router.post("/sms/bulk", async (req, res): Promise<void> => {
   res.json({ sent, failed, total: students.length, message: `Bulk ${channel.toUpperCase()} sent to ${sent} of ${students.length} parents.` });
 });
 
-router.get("/sms/logs", async (req, res): Promise<void> => {
+router.get("/sms/logs", requireAuth, async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
   const logs = await db.select().from(smsLogsTable)
     .where(eq(smsLogsTable.schoolId, schoolId))
