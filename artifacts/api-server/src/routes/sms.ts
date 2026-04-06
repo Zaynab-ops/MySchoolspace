@@ -4,6 +4,7 @@ import { eq, and, ne, desc } from "drizzle-orm";
 import { sendSms } from "../lib/sms.js";
 import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 import { logAction } from "../lib/audit.js";
+import { logActivity } from "../lib/activity.js";
 
 const router: IRouter = Router();
 
@@ -48,6 +49,7 @@ router.post("/sms/send-reminders", requireAuth, async (req, res): Promise<void> 
 
   await logSms(schoolId, channel, messageTemplate, pendingInvoices.length, sent, failed, `fee_structure:${feeStructureId}`);
   await logAction(req, "SEND_REMINDERS", "sms", feeStructureId, `Sent ${sent}/${pendingInvoices.length}`);
+  await logActivity(schoolId, "SMS_SENT", `SMS reminders sent to ${sent} of ${pendingInvoices.length} parents`);
   res.json({ sent, failed, total: pendingInvoices.length, message: `SMS reminders sent to ${sent} out of ${pendingInvoices.length} parents.` });
 });
 
@@ -71,6 +73,7 @@ router.post("/sms/bulk", requireAuth, async (req, res): Promise<void> => {
 
   await logSms(schoolId, channel, message, students.length, sent, failed, `bulk:${targetClass ?? "all"}`);
   await logAction(req, "BULK_SMS", "sms", undefined, `Sent to ${targetClass ?? "all"}: ${sent}/${students.length}`);
+  await logActivity(schoolId, "SMS_SENT", `Bulk SMS sent to ${sent} of ${students.length} parents${targetClass ? ` (${targetClass})` : ""}`);
   res.json({ sent, failed, total: students.length, message: `Bulk ${channel.toUpperCase()} sent to ${sent} of ${students.length} parents.` });
 });
 

@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db, paymentsTable, invoicesTable, studentsTable, feeStructuresTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
+import { logActivity } from "../lib/activity.js";
 import {
   RecordPaymentBody,
   ListPaymentsQueryParams,
@@ -96,6 +97,12 @@ router.post("/payments", requireAuth, async (req, res): Promise<void> => {
     .update(invoicesTable)
     .set({ amountPaid: String(newAmountPaid), status: newStatus })
     .where(eq(invoicesTable.id, inv.id));
+
+  // Log activity
+  const [stn] = await db.select({ name: studentsTable.name }).from(studentsTable).where(eq(studentsTable.id, inv.studentId));
+  if (schoolId) {
+    await logActivity(schoolId, "PAYMENT_RECEIVED", `Fee payment of KES ${parsed.data.amount.toLocaleString()} received for ${stn?.name ?? "student"}`);
+  }
 
   res.status(201).json({ ...payment, amount: Number(payment.amount) });
 });

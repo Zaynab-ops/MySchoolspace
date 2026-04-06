@@ -1075,6 +1075,12 @@ paths:
     get:
       operationId: getDashboardSummary
       tags: [dashboard]
+      parameters:
+        - in: query
+          name: academicYearId
+          required: false
+          schema:
+            type: integer
       responses:
         "200":
           description: OK
@@ -1158,6 +1164,132 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/StudentClassPerformance"
+
+  /dashboard/unpaid-students:
+    get:
+      operationId: getUnpaidStudents
+      tags: [dashboard]
+      parameters:
+        - in: query
+          name: academicYearId
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Students with outstanding fee balances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UnpaidStudent"
+
+  /dashboard/activity-feed:
+    get:
+      operationId: getActivityFeed
+      tags: [dashboard]
+      responses:
+        "200":
+          description: Last 10 system activity events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityFeedItem"
+
+  /dashboard/academic-years:
+    get:
+      operationId: getDashboardAcademicYears
+      tags: [dashboard]
+      responses:
+        "200":
+          description: List of academic years for term selector
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AcademicYear"
+
+  /dashboard/send-all-reminders:
+    post:
+      operationId: sendAllReminders
+      tags: [dashboard]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                academicYearId:
+                  type: integer
+      responses:
+        "200":
+          description: Reminders sent count
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sent, failed, total, message]
+                properties:
+                  sent:
+                    type: integer
+                  failed:
+                    type: integer
+                  total:
+                    type: integer
+                  message:
+                    type: string
+
+  /dashboard/send-student-reminder:
+    post:
+      operationId: sendStudentReminder
+      tags: [dashboard]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [studentId, amount]
+              properties:
+                studentId:
+                  type: integer
+                amount:
+                  type: number
+      responses:
+        "200":
+          description: Reminder sent
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [success, message]
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+
+  /dashboard/term-report:
+    get:
+      operationId: downloadTermReport
+      tags: [dashboard]
+      parameters:
+        - in: query
+          name: academicYearId
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: CSV fee collection report for the term
+          content:
+            text/csv:
+              schema:
+                type: string
 
   /storage/uploads/request-url:
     post:
@@ -2074,6 +2206,8 @@ components:
           type: number
         totalPendingBalance:
           type: number
+        collectionRate:
+          type: number
         invoicesPaid:
           type: integer
         invoicesPartial:
@@ -2082,7 +2216,47 @@ components:
           type: integer
         totalInvoices:
           type: integer
-      required: [totalStudents, totalStaff, totalFeesCollected, totalFeesExpected, totalPendingBalance, invoicesPaid, invoicesPartial, invoicesPending, totalInvoices]
+        currentTerm:
+          type: string
+          nullable: true
+        academicYearId:
+          type: integer
+          nullable: true
+      required: [totalStudents, totalStaff, totalFeesCollected, totalFeesExpected, totalPendingBalance, collectionRate, invoicesPaid, invoicesPartial, invoicesPending, totalInvoices]
+
+    ActivityFeedItem:
+      type: object
+      required: [id, schoolId, eventType, description, createdAt]
+      properties:
+        id:
+          type: integer
+        schoolId:
+          type: integer
+        eventType:
+          type: string
+        description:
+          type: string
+        createdAt:
+          type: string
+
+    UnpaidStudent:
+      type: object
+      required: [studentId, studentName, admissionNumber, class, parentPhone, balance, invoiceId]
+      properties:
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        admissionNumber:
+          type: string
+        class:
+          type: string
+        parentPhone:
+          type: string
+        balance:
+          type: number
+        invoiceId:
+          type: integer
 
     ClassBreakdown:
       type: object

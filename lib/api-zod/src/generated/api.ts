@@ -974,16 +974,23 @@ export const ListAuditLogsResponseItem = zod.object({
 });
 export const ListAuditLogsResponse = zod.array(ListAuditLogsResponseItem);
 
+export const GetDashboardSummaryQueryParams = zod.object({
+  academicYearId: zod.coerce.number().optional(),
+});
+
 export const GetDashboardSummaryResponse = zod.object({
   totalStudents: zod.number(),
   totalStaff: zod.number(),
   totalFeesCollected: zod.number(),
   totalFeesExpected: zod.number(),
   totalPendingBalance: zod.number(),
+  collectionRate: zod.number(),
   invoicesPaid: zod.number(),
   invoicesPartial: zod.number(),
   invoicesPending: zod.number(),
   totalInvoices: zod.number(),
+  currentTerm: zod.string().nullish(),
+  academicYearId: zod.number().nullish(),
 });
 
 export const GetRecentPaymentsResponseItem = zod.object({
@@ -1061,6 +1068,71 @@ export const GetClassPerformanceResponseItem = zod.object({
 export const GetClassPerformanceResponse = zod.array(
   GetClassPerformanceResponseItem,
 );
+
+export const GetUnpaidStudentsQueryParams = zod.object({
+  academicYearId: zod.coerce.number().optional(),
+});
+
+export const GetUnpaidStudentsResponseItem = zod.object({
+  studentId: zod.number(),
+  studentName: zod.string(),
+  admissionNumber: zod.string(),
+  class: zod.string(),
+  parentPhone: zod.string(),
+  balance: zod.number(),
+  invoiceId: zod.number(),
+});
+export const GetUnpaidStudentsResponse = zod.array(
+  GetUnpaidStudentsResponseItem,
+);
+
+export const GetActivityFeedResponseItem = zod.object({
+  id: zod.number(),
+  schoolId: zod.number(),
+  eventType: zod.string(),
+  description: zod.string(),
+  createdAt: zod.string(),
+});
+export const GetActivityFeedResponse = zod.array(GetActivityFeedResponseItem);
+
+export const GetDashboardAcademicYearsResponseItem = zod.object({
+  id: zod.number(),
+  schoolId: zod.number(),
+  year: zod.string(),
+  term: zod.string(),
+  isCurrent: zod.number(),
+  startDate: zod.string().nullish(),
+  endDate: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const GetDashboardAcademicYearsResponse = zod.array(
+  GetDashboardAcademicYearsResponseItem,
+);
+
+export const SendAllRemindersBody = zod.object({
+  academicYearId: zod.number().optional(),
+});
+
+export const SendAllRemindersResponse = zod.object({
+  sent: zod.number(),
+  failed: zod.number(),
+  total: zod.number(),
+  message: zod.string(),
+});
+
+export const SendStudentReminderBody = zod.object({
+  studentId: zod.number(),
+  amount: zod.number(),
+});
+
+export const SendStudentReminderResponse = zod.object({
+  success: zod.boolean(),
+  message: zod.string(),
+});
+
+export const DownloadTermReportQueryParams = zod.object({
+  academicYearId: zod.coerce.number().optional(),
+});
 
 /**
  * @summary Request a presigned URL for file upload

@@ -14,3 +14,4 @@ export * from "./audit-logs";
 export * from "./mpesa-transactions";
 export * from "./sms-logs";
 export * from "./student-documents";
+export * from "./activity-log";

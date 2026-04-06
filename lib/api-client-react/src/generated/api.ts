@@ -18,6 +18,7 @@ import type {
 
 import type {
   AcademicYear,
+  ActivityFeedItem,
   AdminWithSchool,
   AuditLog,
   BulkSmsBody,
@@ -30,11 +31,14 @@ import type {
   CreateStudentBody,
   CreateSubjectBody,
   DashboardSummary,
+  DownloadTermReportParams,
   ErrorResponse,
   FeeStructure,
   FeeTrend,
   GetClassPerformanceParams,
+  GetDashboardSummaryParams,
   GetReportCardParams,
+  GetUnpaidStudentsParams,
   GradeWithDetails,
   HealthStatus,
   Invoice,
@@ -61,7 +65,11 @@ import type {
   RegisterSchoolBody,
   ReportCard,
   School,
+  SendAllReminders200,
+  SendAllRemindersBody,
   SendRemindersBody,
+  SendStudentReminder200,
+  SendStudentReminderBody,
   SmsLog,
   SmsRemindersResponse,
   StaffLoginBody,
@@ -72,6 +80,7 @@ import type {
   StudentClassPerformance,
   Subject,
   TeacherPortalData,
+  UnpaidStudent,
   UpdateAcademicYearBody,
   UpdateSchoolBody,
   UpdateSchoolMpesaBody,
@@ -4588,41 +4597,63 @@ export function useListAuditLogs<
   return { ...query, queryKey: queryOptions.queryKey };
 }
 
-export const getGetDashboardSummaryUrl = () => {
-  return `/api/dashboard/summary`;
+export const getGetDashboardSummaryUrl = (
+  params?: GetDashboardSummaryParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/dashboard/summary?${stringifiedParams}`
+    : `/api/dashboard/summary`;
 };
 
 export const getDashboardSummary = async (
+  params?: GetDashboardSummaryParams,
   options?: RequestInit,
 ): Promise<DashboardSummary> => {
-  return customFetch<DashboardSummary>(getGetDashboardSummaryUrl(), {
+  return customFetch<DashboardSummary>(getGetDashboardSummaryUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getGetDashboardSummaryQueryKey = () => {
-  return [`/api/dashboard/summary`] as const;
+export const getGetDashboardSummaryQueryKey = (
+  params?: GetDashboardSummaryParams,
+) => {
+  return [`/api/dashboard/summary`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetDashboardSummaryQueryOptions = <
   TData = Awaited<ReturnType<typeof getDashboardSummary>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getDashboardSummary>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
+>(
+  params?: GetDashboardSummaryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getDashboardSummary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetDashboardSummaryQueryKey();
+  const queryKey =
+    queryOptions?.queryKey ?? getGetDashboardSummaryQueryKey(params);
 
   const queryFn: QueryFunction<
     Awaited<ReturnType<typeof getDashboardSummary>>
-  > = ({ signal }) => getDashboardSummary({ signal, ...requestOptions });
+  > = ({ signal }) =>
+    getDashboardSummary(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getDashboardSummary>>,
@@ -4639,15 +4670,18 @@ export type GetDashboardSummaryQueryError = ErrorType<unknown>;
 export function useGetDashboardSummary<
   TData = Awaited<ReturnType<typeof getDashboardSummary>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof getDashboardSummary>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getGetDashboardSummaryQueryOptions(options);
+>(
+  params?: GetDashboardSummaryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getDashboardSummary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetDashboardSummaryQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -5019,6 +5053,486 @@ export function useGetClassPerformance<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetClassPerformanceQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetUnpaidStudentsUrl = (params?: GetUnpaidStudentsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/dashboard/unpaid-students?${stringifiedParams}`
+    : `/api/dashboard/unpaid-students`;
+};
+
+export const getUnpaidStudents = async (
+  params?: GetUnpaidStudentsParams,
+  options?: RequestInit,
+): Promise<UnpaidStudent[]> => {
+  return customFetch<UnpaidStudent[]>(getGetUnpaidStudentsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetUnpaidStudentsQueryKey = (
+  params?: GetUnpaidStudentsParams,
+) => {
+  return [
+    `/api/dashboard/unpaid-students`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetUnpaidStudentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getUnpaidStudents>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetUnpaidStudentsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getUnpaidStudents>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetUnpaidStudentsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getUnpaidStudents>>
+  > = ({ signal }) => getUnpaidStudents(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getUnpaidStudents>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetUnpaidStudentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getUnpaidStudents>>
+>;
+export type GetUnpaidStudentsQueryError = ErrorType<unknown>;
+
+export function useGetUnpaidStudents<
+  TData = Awaited<ReturnType<typeof getUnpaidStudents>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetUnpaidStudentsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getUnpaidStudents>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetUnpaidStudentsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetActivityFeedUrl = () => {
+  return `/api/dashboard/activity-feed`;
+};
+
+export const getActivityFeed = async (
+  options?: RequestInit,
+): Promise<ActivityFeedItem[]> => {
+  return customFetch<ActivityFeedItem[]>(getGetActivityFeedUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetActivityFeedQueryKey = () => {
+  return [`/api/dashboard/activity-feed`] as const;
+};
+
+export const getGetActivityFeedQueryOptions = <
+  TData = Awaited<ReturnType<typeof getActivityFeed>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getActivityFeed>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetActivityFeedQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getActivityFeed>>> = ({
+    signal,
+  }) => getActivityFeed({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getActivityFeed>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetActivityFeedQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getActivityFeed>>
+>;
+export type GetActivityFeedQueryError = ErrorType<unknown>;
+
+export function useGetActivityFeed<
+  TData = Awaited<ReturnType<typeof getActivityFeed>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getActivityFeed>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetActivityFeedQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getGetDashboardAcademicYearsUrl = () => {
+  return `/api/dashboard/academic-years`;
+};
+
+export const getDashboardAcademicYears = async (
+  options?: RequestInit,
+): Promise<AcademicYear[]> => {
+  return customFetch<AcademicYear[]>(getGetDashboardAcademicYearsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetDashboardAcademicYearsQueryKey = () => {
+  return [`/api/dashboard/academic-years`] as const;
+};
+
+export const getGetDashboardAcademicYearsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getDashboardAcademicYears>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getDashboardAcademicYears>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetDashboardAcademicYearsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getDashboardAcademicYears>>
+  > = ({ signal }) => getDashboardAcademicYears({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getDashboardAcademicYears>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetDashboardAcademicYearsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getDashboardAcademicYears>>
+>;
+export type GetDashboardAcademicYearsQueryError = ErrorType<unknown>;
+
+export function useGetDashboardAcademicYears<
+  TData = Awaited<ReturnType<typeof getDashboardAcademicYears>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getDashboardAcademicYears>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetDashboardAcademicYearsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getSendAllRemindersUrl = () => {
+  return `/api/dashboard/send-all-reminders`;
+};
+
+export const sendAllReminders = async (
+  sendAllRemindersBody: SendAllRemindersBody,
+  options?: RequestInit,
+): Promise<SendAllReminders200> => {
+  return customFetch<SendAllReminders200>(getSendAllRemindersUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(sendAllRemindersBody),
+  });
+};
+
+export const getSendAllRemindersMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendAllReminders>>,
+    TError,
+    { data: BodyType<SendAllRemindersBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendAllReminders>>,
+  TError,
+  { data: BodyType<SendAllRemindersBody> },
+  TContext
+> => {
+  const mutationKey = ["sendAllReminders"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendAllReminders>>,
+    { data: BodyType<SendAllRemindersBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return sendAllReminders(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SendAllRemindersMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendAllReminders>>
+>;
+export type SendAllRemindersMutationBody = BodyType<SendAllRemindersBody>;
+export type SendAllRemindersMutationError = ErrorType<unknown>;
+
+export const useSendAllReminders = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendAllReminders>>,
+    TError,
+    { data: BodyType<SendAllRemindersBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof sendAllReminders>>,
+  TError,
+  { data: BodyType<SendAllRemindersBody> },
+  TContext
+> => {
+  return useMutation(getSendAllRemindersMutationOptions(options));
+};
+
+export const getSendStudentReminderUrl = () => {
+  return `/api/dashboard/send-student-reminder`;
+};
+
+export const sendStudentReminder = async (
+  sendStudentReminderBody: SendStudentReminderBody,
+  options?: RequestInit,
+): Promise<SendStudentReminder200> => {
+  return customFetch<SendStudentReminder200>(getSendStudentReminderUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(sendStudentReminderBody),
+  });
+};
+
+export const getSendStudentReminderMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendStudentReminder>>,
+    TError,
+    { data: BodyType<SendStudentReminderBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendStudentReminder>>,
+  TError,
+  { data: BodyType<SendStudentReminderBody> },
+  TContext
+> => {
+  const mutationKey = ["sendStudentReminder"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendStudentReminder>>,
+    { data: BodyType<SendStudentReminderBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return sendStudentReminder(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SendStudentReminderMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendStudentReminder>>
+>;
+export type SendStudentReminderMutationBody = BodyType<SendStudentReminderBody>;
+export type SendStudentReminderMutationError = ErrorType<unknown>;
+
+export const useSendStudentReminder = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendStudentReminder>>,
+    TError,
+    { data: BodyType<SendStudentReminderBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof sendStudentReminder>>,
+  TError,
+  { data: BodyType<SendStudentReminderBody> },
+  TContext
+> => {
+  return useMutation(getSendStudentReminderMutationOptions(options));
+};
+
+export const getDownloadTermReportUrl = (params?: DownloadTermReportParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/dashboard/term-report?${stringifiedParams}`
+    : `/api/dashboard/term-report`;
+};
+
+export const downloadTermReport = async (
+  params?: DownloadTermReportParams,
+  options?: RequestInit,
+): Promise<string> => {
+  return customFetch<string>(getDownloadTermReportUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getDownloadTermReportQueryKey = (
+  params?: DownloadTermReportParams,
+) => {
+  return [`/api/dashboard/term-report`, ...(params ? [params] : [])] as const;
+};
+
+export const getDownloadTermReportQueryOptions = <
+  TData = Awaited<ReturnType<typeof downloadTermReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: DownloadTermReportParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof downloadTermReport>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getDownloadTermReportQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof downloadTermReport>>
+  > = ({ signal }) => downloadTermReport(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof downloadTermReport>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type DownloadTermReportQueryResult = NonNullable<
+  Awaited<ReturnType<typeof downloadTermReport>>
+>;
+export type DownloadTermReportQueryError = ErrorType<unknown>;
+
+export function useDownloadTermReport<
+  TData = Awaited<ReturnType<typeof downloadTermReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: DownloadTermReportParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof downloadTermReport>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getDownloadTermReportQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

@@ -4,6 +4,7 @@ import { eq, and } from "drizzle-orm";
 import { initiateStkPush, type SchoolMpesaConfig } from "../lib/mpesa.js";
 import { requireAuth, getSessionSchoolId } from "../lib/session.js";
 import { logAction } from "../lib/audit.js";
+import { logActivity } from "../lib/activity.js";
 
 const router: IRouter = Router();
 
@@ -65,6 +66,7 @@ router.post("/mpesa/stk-push", requireAuth, async (req, res): Promise<void> => {
   }).where(eq(mpesaTransactionsTable.id, txn.id));
 
   await logAction(req, "STK_PUSH", "mpesa_transaction", txn.id, `Phone: ${phone}, Amount: ${amount}`);
+  await logActivity(schoolId, "STK_PUSH", `M-Pesa STK push of KES ${amount} sent to ${phone}`);
   res.json({ transactionId: txn.id, checkoutRequestId: result.checkoutRequestId, message: "STK push sent. Please complete payment on your phone." });
 });
 

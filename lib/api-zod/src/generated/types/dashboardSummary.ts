@@ -12,8 +12,11 @@ export interface DashboardSummary {
   totalFeesCollected: number;
   totalFeesExpected: number;
   totalPendingBalance: number;
+  collectionRate: number;
   invoicesPaid: number;
   invoicesPartial: number;
   invoicesPending: number;
   totalInvoices: number;
+  currentTerm?: string | null;
+  academicYearId?: number | null;
 }

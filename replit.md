@@ -59,7 +59,8 @@ artifacts-monorepo/
 │           ├── payments.ts
 │           ├── audit-logs.ts
 │           ├── mpesa-transactions.ts
-│           └── sms-logs.ts
+│           ├── sms-logs.ts
+│           └── activity-log.ts   # System event feed (PAYMENT_RECEIVED, STUDENT_ENROLLED, SMS_SENT, STK_PUSH)
 ├── pnpm-workspace.yaml
 ├── tsconfig.base.json
 ├── tsconfig.json
@@ -70,7 +71,7 @@ artifacts-monorepo/
 
 ### Admin Portal
 1. **Multi-School Support** — each school has isolated data; register at `/register`
-2. **Dashboard** — stats (students, staff, fees, invoices), 6-month fee trend chart, class breakdown chart, recent payments
+2. **Dashboard** — redesigned with KPI stat cards (fees collected, outstanding, collection rate %, total students), term selector, quick actions (add student, record payment modal, bulk SMS, download term report), unpaid students list with per-student M-Pesa STK reminder, activity feed of recent system events, CBC deadline strip; all data filterable by academic year term
 3. **Student Management** — full CRUD with expanded profiles: gender, DOB, stream, parent name/email/phone, admission date
 4. **Staff Management** — CRUD for all staff roles (teacher, admin, accountant, principal, etc.)
 5. **Academic Years** — create/manage academic years and terms; set current term

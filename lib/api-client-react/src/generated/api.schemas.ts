@@ -528,10 +528,31 @@ export interface DashboardSummary {
   totalFeesCollected: number;
   totalFeesExpected: number;
   totalPendingBalance: number;
+  collectionRate: number;
   invoicesPaid: number;
   invoicesPartial: number;
   invoicesPending: number;
   totalInvoices: number;
+  currentTerm?: string | null;
+  academicYearId?: number | null;
+}
+
+export interface ActivityFeedItem {
+  id: number;
+  schoolId: number;
+  eventType: string;
+  description: string;
+  createdAt: string;
+}
+
+export interface UnpaidStudent {
+  studentId: number;
+  studentName: string;
+  admissionNumber: string;
+  class: string;
+  parentPhone: string;
+  balance: number;
+  invoiceId: number;
 }
 
 export interface ClassBreakdown {
@@ -650,6 +671,39 @@ export type ListAuditLogsParams = {
   limit?: number;
 };
 
+export type GetDashboardSummaryParams = {
+  academicYearId?: number;
+};
+
 export type GetClassPerformanceParams = {
   class: string;
+};
+
+export type GetUnpaidStudentsParams = {
+  academicYearId?: number;
+};
+
+export type SendAllRemindersBody = {
+  academicYearId?: number;
+};
+
+export type SendAllReminders200 = {
+  sent: number;
+  failed: number;
+  total: number;
+  message: string;
+};
+
+export type SendStudentReminderBody = {
+  studentId: number;
+  amount: number;
+};
+
+export type SendStudentReminder200 = {
+  success: boolean;
+  message: string;
+};
+
+export type DownloadTermReportParams = {
+  academicYearId?: number;
 };

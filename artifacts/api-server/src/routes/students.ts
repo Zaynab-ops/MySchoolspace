@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, studentsTable } from "@workspace/db";
+import { logActivity } from "../lib/activity.js";
 import { eq, ilike, and, sql } from "drizzle-orm";
 import {
   CreateStudentBody,
@@ -44,6 +45,7 @@ router.post("/students", requireAuth, async (req, res): Promise<void> => {
   }
 
   const [student] = await db.insert(studentsTable).values({ ...parsed.data, schoolId }).returning();
+  await logActivity(schoolId, "STUDENT_ENROLLED", `New student enrolled: ${student.name} (${student.class})`);
   res.status(201).json(student);
 });
 

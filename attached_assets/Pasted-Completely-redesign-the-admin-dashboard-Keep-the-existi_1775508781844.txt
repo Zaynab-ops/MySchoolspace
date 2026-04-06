@@ -1,0 +1,56 @@
+Completely redesign the admin dashboard. Keep the existing data and API connections but change the layout and content as follows:
+1. Header
+Show "Good morning/afternoon/evening · Term 1, 2026" on the left based on time of day. On the right, a term selector dropdown and a "Send all reminders" button that triggers STK push to all unpaid parents at once. Show a success toast after clicking: "Reminders sent to X parents."
+2. Stat cards row — 4 cards only
+
+Fees collected this term (KSh total, green)
+Outstanding balance (KSh total, amber)
+Collection rate % with a progress bar underneath (blue)
+Total students enrolled this term (purple)
+
+All four cards filter based on the selected term.
+3. Quick actions row — 4 buttons below the stat cards
+
+"Add new student" — navigates to the add student page
+"Record manual payment" — opens a modal to log a manual cash/cheque payment against a student
+"Send bulk SMS" — opens a modal to type and send an SMS to all parents
+"Download term report" — exports a PDF summary of the current term's fee collection
+
+4. Two column section below quick actions
+Left column — Unpaid students
+
+Query students where fee balance > 0 and no full payment this term
+Show count at top: "X students with outstanding balances"
+Each row shows: student name, class, balance owed, and a "Send reminder" button
+Clicking "Send reminder" triggers STK push to that student's parent phone via the existing /api/mpesa/request endpoint
+After sending, grey out the button and show "Sent" for 24 hours using a last_reminded_at timestamp
+If no unpaid students, show a green "All fees collected" empty state
+
+Right column — Activity feed
+
+Show the last 10 system events in reverse chronological order
+Event types to track and display: fee payment received, student enrolled, attendance marked, SMS sent, STK push triggered
+Each item shows the event description and how long ago it happened e.g. "2 hours ago", "yesterday"
+Pull from a new activity_log table — create it in Drizzle with columns: id, school_id, event_type, description, created_at
+Automatically insert a row into this table whenever any of the above events happen in the existing API routes
+
+5. Bottom row — two info strips
+Left — Attendance today
+
+Show today's attendance rate as a percentage and a simple bar
+Pull from existing attendance data if it exists, otherwise show "Not marked yet" with a "Mark attendance" link
+
+Right — Upcoming CBC deadline
+
+Hardcode the next major CBC deadline for now: "Report cards due — End of Term 1, 2026"
+Style it with an amber warning tone if the deadline is within 14 days
+
+6. Remove these completely from the dashboard:
+
+The recent payments table
+The fee collection trend chart
+The class breakdown chart
+The paid/partial/unpaid invoice metric row
+
+These should still exist but move them to a dedicated Finance page and Reports page respectively.
+Keep the existing sidebar navigation, authentication, and all other pages exactly as they are. Only change the dashboard page.
