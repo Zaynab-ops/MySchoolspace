@@ -4,6 +4,7 @@ export * from "./students";
 export * from "./parents";
 export * from "./student-parents";
 export * from "./staff";
+export * from "./staff-invite-tokens";
 export * from "./attendance";
 export * from "./academic-years";
 export * from "./subjects";

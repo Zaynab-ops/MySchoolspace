@@ -384,6 +384,10 @@ export const StaffLoginResponse = zod.object({
   subject: zod.string().nullish(),
   employeeNumber: zod.string().nullish(),
   status: zod.string(),
+  hasPassword: zod.boolean().optional(),
+  pendingInvite: zod.boolean().optional(),
+  setupUrl: zod.string().nullish(),
+  emailSent: zod.boolean().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -403,6 +407,10 @@ export const GetStaffMeResponse = zod.object({
     subject: zod.string().nullish(),
     employeeNumber: zod.string().nullish(),
     status: zod.string(),
+    hasPassword: zod.boolean().optional(),
+    pendingInvite: zod.boolean().optional(),
+    setupUrl: zod.string().nullish(),
+    emailSent: zod.boolean().nullish(),
     createdAt: zod.coerce.date(),
     updatedAt: zod.coerce.date(),
   }),
@@ -495,6 +503,10 @@ export const ListStaffResponseItem = zod.object({
   subject: zod.string().nullish(),
   employeeNumber: zod.string().nullish(),
   status: zod.string(),
+  hasPassword: zod.boolean().optional(),
+  pendingInvite: zod.boolean().optional(),
+  setupUrl: zod.string().nullish(),
+  emailSent: zod.boolean().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -508,7 +520,6 @@ export const CreateStaffBody = zod.object({
   subject: zod.string().optional(),
   employeeNumber: zod.string().optional(),
   status: zod.string().optional(),
-  password: zod.string().optional(),
 });
 
 export const GetStaffMemberParams = zod.object({
@@ -525,6 +536,10 @@ export const GetStaffMemberResponse = zod.object({
   subject: zod.string().nullish(),
   employeeNumber: zod.string().nullish(),
   status: zod.string(),
+  hasPassword: zod.boolean().optional(),
+  pendingInvite: zod.boolean().optional(),
+  setupUrl: zod.string().nullish(),
+  emailSent: zod.boolean().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -554,12 +569,51 @@ export const UpdateStaffResponse = zod.object({
   subject: zod.string().nullish(),
   employeeNumber: zod.string().nullish(),
   status: zod.string(),
+  hasPassword: zod.boolean().optional(),
+  pendingInvite: zod.boolean().optional(),
+  setupUrl: zod.string().nullish(),
+  emailSent: zod.boolean().nullish(),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
 
 export const DeleteStaffParams = zod.object({
   id: zod.coerce.number(),
+});
+
+export const ResendStaffInviteParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ResendStaffInviteResponse = zod.object({
+  success: zod.boolean().optional(),
+  emailSent: zod.boolean().optional(),
+  setupUrl: zod.string().optional(),
+  message: zod.string().optional(),
+});
+
+export const ValidateSetupTokenParams = zod.object({
+  token: zod.coerce.string(),
+});
+
+export const ValidateSetupTokenResponse = zod.object({
+  valid: zod.boolean().optional(),
+  name: zod.string().optional(),
+  email: zod.string().nullish(),
+  role: zod.string().optional(),
+});
+
+export const CompleteAccountSetupParams = zod.object({
+  token: zod.coerce.string(),
+});
+
+export const CompleteAccountSetupBody = zod.object({
+  password: zod.string(),
+});
+
+export const CompleteAccountSetupResponse = zod.object({
+  success: zod.boolean().optional(),
+  message: zod.string().optional(),
 });
 
 export const ListAcademicYearsResponseItem = zod.object({

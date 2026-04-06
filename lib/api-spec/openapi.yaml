@@ -548,6 +548,94 @@ paths:
         "204":
           description: No Content
 
+  /staff/{id}/resend-invite:
+    post:
+      operationId: resendStaffInvite
+      tags: [staff]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Invite resent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  emailSent:
+                    type: boolean
+                  setupUrl:
+                    type: string
+                  message:
+                    type: string
+
+  /staff/setup/{token}:
+    get:
+      operationId: validateSetupToken
+      tags: [staff]
+      security: []
+      parameters:
+        - in: path
+          name: token
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Token valid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid:
+                    type: boolean
+                  name:
+                    type: string
+                  email:
+                    type: string
+                    nullable: true
+                  role:
+                    type: string
+    post:
+      operationId: completeAccountSetup
+      tags: [staff]
+      security: []
+      parameters:
+        - in: path
+          name: token
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Password set
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+
   /academic-years:
     get:
       operationId: listAcademicYears
@@ -1812,6 +1900,16 @@ components:
           type: ["string", "null"]
         status:
           type: string
+        hasPassword:
+          type: boolean
+        pendingInvite:
+          type: boolean
+        setupUrl:
+          type: string
+          nullable: true
+        emailSent:
+          type: boolean
+          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -1885,8 +1983,6 @@ components:
         employeeNumber:
           type: string
         status:
-          type: string
-        password:
           type: string
       required: [name, role]
 

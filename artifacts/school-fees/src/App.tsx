@@ -29,6 +29,7 @@ import MpesaReconcilePage from "@/pages/mpesa-reconcile/index";
 import SettingsPage from "@/pages/settings";
 import TeacherLoginPage from "@/pages/teacher-portal/login";
 import TeacherDashboardPage from "@/pages/teacher-portal/dashboard";
+import StaffSetupPage from "@/pages/staff/setup";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -114,6 +115,9 @@ function Router() {
 
       <Route path="/teacher-login" component={TeacherLoginPage} />
       <Route path="/teacher-portal" component={TeacherDashboardPage} />
+
+      {/* Staff account setup — public, no Layout */}
+      <Route path="/staff/setup/:token" component={StaffSetupPage} />
 
       <Route component={NotFound} />
     </Switch>

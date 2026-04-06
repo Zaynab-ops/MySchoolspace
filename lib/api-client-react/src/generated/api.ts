@@ -26,6 +26,8 @@ import type {
   BulkSmsBody,
   ClassBreakdown,
   ClassGradePerformance,
+  CompleteAccountSetup200,
+  CompleteAccountSetupBody,
   CreateAcademicYearBody,
   CreateFeeStructureBody,
   CreateParentBody,
@@ -73,6 +75,7 @@ import type {
   RecordPaymentBody,
   RegisterSchoolBody,
   ReportCard,
+  ResendStaffInvite200,
   School,
   SendAllReminders200,
   SendAllRemindersBody,
@@ -99,6 +102,7 @@ import type {
   UploadUrlRequest,
   UploadUrlResponse,
   UpsertGradeBody,
+  ValidateSetupToken200,
 } from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
@@ -2338,6 +2342,250 @@ export const useDeleteStaff = <
   TContext
 > => {
   return useMutation(getDeleteStaffMutationOptions(options));
+};
+
+export const getResendStaffInviteUrl = (id: number) => {
+  return `/api/staff/${id}/resend-invite`;
+};
+
+export const resendStaffInvite = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ResendStaffInvite200> => {
+  return customFetch<ResendStaffInvite200>(getResendStaffInviteUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getResendStaffInviteMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof resendStaffInvite>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof resendStaffInvite>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["resendStaffInvite"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof resendStaffInvite>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return resendStaffInvite(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ResendStaffInviteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof resendStaffInvite>>
+>;
+
+export type ResendStaffInviteMutationError = ErrorType<unknown>;
+
+export const useResendStaffInvite = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof resendStaffInvite>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof resendStaffInvite>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getResendStaffInviteMutationOptions(options));
+};
+
+export const getValidateSetupTokenUrl = (token: string) => {
+  return `/api/staff/setup/${token}`;
+};
+
+export const validateSetupToken = async (
+  token: string,
+  options?: RequestInit,
+): Promise<ValidateSetupToken200> => {
+  return customFetch<ValidateSetupToken200>(getValidateSetupTokenUrl(token), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getValidateSetupTokenQueryKey = (token: string) => {
+  return [`/api/staff/setup/${token}`] as const;
+};
+
+export const getValidateSetupTokenQueryOptions = <
+  TData = Awaited<ReturnType<typeof validateSetupToken>>,
+  TError = ErrorType<unknown>,
+>(
+  token: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof validateSetupToken>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getValidateSetupTokenQueryKey(token);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof validateSetupToken>>
+  > = ({ signal }) => validateSetupToken(token, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!token,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof validateSetupToken>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ValidateSetupTokenQueryResult = NonNullable<
+  Awaited<ReturnType<typeof validateSetupToken>>
+>;
+export type ValidateSetupTokenQueryError = ErrorType<unknown>;
+
+export function useValidateSetupToken<
+  TData = Awaited<ReturnType<typeof validateSetupToken>>,
+  TError = ErrorType<unknown>,
+>(
+  token: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof validateSetupToken>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getValidateSetupTokenQueryOptions(token, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+export const getCompleteAccountSetupUrl = (token: string) => {
+  return `/api/staff/setup/${token}`;
+};
+
+export const completeAccountSetup = async (
+  token: string,
+  completeAccountSetupBody: CompleteAccountSetupBody,
+  options?: RequestInit,
+): Promise<CompleteAccountSetup200> => {
+  return customFetch<CompleteAccountSetup200>(
+    getCompleteAccountSetupUrl(token),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(completeAccountSetupBody),
+    },
+  );
+};
+
+export const getCompleteAccountSetupMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof completeAccountSetup>>,
+    TError,
+    { token: string; data: BodyType<CompleteAccountSetupBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof completeAccountSetup>>,
+  TError,
+  { token: string; data: BodyType<CompleteAccountSetupBody> },
+  TContext
+> => {
+  const mutationKey = ["completeAccountSetup"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof completeAccountSetup>>,
+    { token: string; data: BodyType<CompleteAccountSetupBody> }
+  > = (props) => {
+    const { token, data } = props ?? {};
+
+    return completeAccountSetup(token, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompleteAccountSetupMutationResult = NonNullable<
+  Awaited<ReturnType<typeof completeAccountSetup>>
+>;
+export type CompleteAccountSetupMutationBody =
+  BodyType<CompleteAccountSetupBody>;
+export type CompleteAccountSetupMutationError = ErrorType<unknown>;
+
+export const useCompleteAccountSetup = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof completeAccountSetup>>,
+    TError,
+    { token: string; data: BodyType<CompleteAccountSetupBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof completeAccountSetup>>,
+  TError,
+  { token: string; data: BodyType<CompleteAccountSetupBody> },
+  TContext
+> => {
+  return useMutation(getCompleteAccountSetupMutationOptions(options));
 };
 
 export const getListAcademicYearsUrl = () => {

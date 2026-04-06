@@ -14,5 +14,4 @@ export interface CreateStaffBody {
   subject?: string;
   employeeNumber?: string;
   status?: string;
-  password?: string;
 }

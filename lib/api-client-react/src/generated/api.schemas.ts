@@ -222,6 +222,10 @@ export interface StaffMember {
   /** @nullable */
   employeeNumber?: string | null;
   status: string;
+  hasPassword?: boolean;
+  pendingInvite?: boolean;
+  setupUrl?: string | null;
+  emailSent?: boolean | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -304,7 +308,6 @@ export interface CreateStaffBody {
   subject?: string;
   employeeNumber?: string;
   status?: string;
-  password?: string;
 }
 
 export interface UpdateStaffBody {
@@ -677,6 +680,29 @@ export type ListStudentsParams = {
 export type ListStaffParams = {
   role?: string;
   status?: string;
+};
+
+export type ResendStaffInvite200 = {
+  success?: boolean;
+  emailSent?: boolean;
+  setupUrl?: string;
+  message?: string;
+};
+
+export type ValidateSetupToken200 = {
+  valid?: boolean;
+  name?: string;
+  email?: string | null;
+  role?: string;
+};
+
+export type CompleteAccountSetupBody = {
+  password: string;
+};
+
+export type CompleteAccountSetup200 = {
+  success?: boolean;
+  message?: string;
 };
 
 export type ListSubjectsParams = {

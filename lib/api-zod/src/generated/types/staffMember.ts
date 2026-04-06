@@ -20,6 +20,10 @@ export interface StaffMember {
   /** @nullable */
   employeeNumber?: string | null;
   status: string;
+  hasPassword?: boolean;
+  pendingInvite?: boolean;
+  setupUrl?: string | null;
+  emailSent?: boolean | null;
   createdAt: Date;
   updatedAt: Date;
 }
