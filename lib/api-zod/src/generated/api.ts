@@ -801,6 +801,12 @@ export const ListMpesaTransactionsResponse = zod.array(
 export const SendSmsRemindersBody = zod.object({
   feeStructureId: zod.number(),
   channel: zod.enum(["sms", "whatsapp"]).optional(),
+  dueDate: zod
+    .string()
+    .optional()
+    .describe(
+      "Optional override for the due date shown in the SMS message (ISO date string)",
+    ),
 });
 
 export const SendSmsRemindersResponse = zod.object({

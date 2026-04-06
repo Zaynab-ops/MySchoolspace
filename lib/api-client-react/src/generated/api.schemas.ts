@@ -441,6 +441,8 @@ export const SendRemindersBodyChannel = {
 export interface SendRemindersBody {
   feeStructureId: number;
   channel?: SendRemindersBodyChannel;
+  /** Optional override for the due date shown in the SMS message (ISO date string) */
+  dueDate?: string;
 }
 
 export type BulkSmsBodyChannel =

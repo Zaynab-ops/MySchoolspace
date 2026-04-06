@@ -1856,6 +1856,9 @@ components:
         channel:
           type: string
           enum: [sms, whatsapp]
+        dueDate:
+          type: string
+          description: Optional override for the due date shown in the SMS message (ISO date string)
       required: [feeStructureId]
 
     BulkSmsBody:

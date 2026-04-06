@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSendSmsReminders, useSendBulkSms, useListSmsLogs, useListFeeStructures, useListStudents, getListSmsLogsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -11,7 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { Send, MessageSquare, History, Loader2 } from "lucide-react";
+import { Send, MessageSquare, History, Loader2, Calendar, Info } from "lucide-react";
 import { formatDate } from "@/lib/format";
 
 export default function SmsRemindersPage() {
@@ -28,13 +29,40 @@ export default function SmsRemindersPage() {
   const [channel, setChannel] = useState("sms");
   const [bulkMessage, setBulkMessage] = useState("");
   const [bulkClass, setBulkClass] = useState("all");
+  const [dueDateOverride, setDueDateOverride] = useState("");
 
   const classes = [...new Set(students?.map((s) => s.class) ?? [])].sort();
+
+  // When fee structure changes, pre-fill due date from that structure
+  const selectedFeeStructure = feeStructures?.find((f) => String(f.id) === selectedFee);
+  useEffect(() => {
+    if (selectedFeeStructure?.dueDate) {
+      // Format as YYYY-MM-DD for the date input
+      const d = new Date(selectedFeeStructure.dueDate);
+      const iso = d.toISOString().split("T")[0];
+      setDueDateOverride(iso);
+    } else {
+      setDueDateOverride("");
+    }
+  }, [selectedFee, selectedFeeStructure?.dueDate]);
+
+  // Build live message preview
+  const previewDueDate = dueDateOverride
+    ? new Date(dueDateOverride).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })
+    : "[due date]";
+  const previewFeeName = selectedFeeStructure?.name ?? "[Fee Name]";
+  const messagePreview = `Dear Parent, your child's ${previewFeeName} fee balance is KES [balance]. Please pay by ${previewDueDate}. Thank you.`;
 
   const handleSendReminders = async () => {
     if (!selectedFee) { toast({ variant: "destructive", title: "Select a fee structure" }); return; }
     try {
-      const result = await remindersMutation.mutateAsync({ data: { feeStructureId: parseInt(selectedFee), channel: channel as "sms" | "whatsapp" } });
+      const result = await remindersMutation.mutateAsync({
+        data: {
+          feeStructureId: parseInt(selectedFee),
+          channel: channel as "sms" | "whatsapp",
+          dueDate: dueDateOverride || undefined,
+        },
+      });
       toast({ title: "Reminders sent!", description: `${result.sent} sent, ${result.failed} failed out of ${result.total} parents.` });
       queryClient.invalidateQueries({ queryKey: getListSmsLogsQueryKey() });
     } catch { toast({ variant: "destructive", title: "Failed to send reminders" }); }
@@ -66,8 +94,10 @@ export default function SmsRemindersPage() {
 
         <TabsContent value="reminders" className="mt-4">
           <Card>
-            <CardHeader><CardTitle>Send Fee Payment Reminders</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
+            <CardHeader>
+              <CardTitle>Send Fee Payment Reminders</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label>Fee Structure *</Label>
@@ -91,13 +121,51 @@ export default function SmsRemindersPage() {
                   </Select>
                 </div>
               </div>
-              <div className="bg-muted/50 p-4 rounded-lg text-sm text-muted-foreground">
-                <p className="font-medium mb-1">Message Preview:</p>
-                <p>Dear Parent, your child's {feeStructures?.find((f) => String(f.id) === selectedFee)?.name ?? "[Fee Name]"} fee balance is KES [balance]. Please pay by [due date]. Thank you.</p>
+
+              {/* Due date field */}
+              <div className="space-y-1.5">
+                <Label htmlFor="due-date" className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-muted-foreground" />
+                  Payment Due Date
+                </Label>
+                <Input
+                  id="due-date"
+                  type="date"
+                  value={dueDateOverride}
+                  onChange={(e) => setDueDateOverride(e.target.value)}
+                  className="max-w-xs"
+                />
+                {selectedFeeStructure && (
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <Info className="h-3 w-3" />
+                    Pre-filled from the selected fee structure. Edit to override in the reminder message.
+                  </p>
+                )}
+                {!selectedFeeStructure && (
+                  <p className="text-xs text-muted-foreground">
+                    Select a fee structure above to pre-fill the due date, or enter a custom date.
+                  </p>
+                )}
               </div>
-              <p className="text-sm text-muted-foreground">Reminders will only be sent to parents with pending or partial invoices.</p>
-              <Button onClick={handleSendReminders} disabled={remindersMutation.isPending || !selectedFee} className="w-full">
-                {remindersMutation.isPending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sending...</> : <><Send className="mr-2 h-4 w-4" />Send Reminders</>}
+
+              {/* Live preview */}
+              <div className="bg-muted/50 border rounded-lg p-4 text-sm">
+                <p className="font-medium text-muted-foreground mb-1.5">Message Preview:</p>
+                <p className="text-foreground leading-relaxed">{messagePreview}</p>
+              </div>
+
+              <p className="text-sm text-muted-foreground">
+                Reminders will only be sent to parents with <strong>pending or partial</strong> invoices for the selected fee.
+              </p>
+
+              <Button
+                onClick={handleSendReminders}
+                disabled={remindersMutation.isPending || !selectedFee}
+                className="w-full"
+              >
+                {remindersMutation.isPending
+                  ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sending...</>
+                  : <><Send className="mr-2 h-4 w-4" />Send Reminders</>}
               </Button>
             </CardContent>
           </Card>
@@ -141,7 +209,9 @@ export default function SmsRemindersPage() {
                 <p className="text-xs text-muted-foreground">{bulkMessage.length} characters</p>
               </div>
               <Button onClick={handleBulkSend} disabled={bulkMutation.isPending || !bulkMessage} className="w-full">
-                {bulkMutation.isPending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sending...</> : <><MessageSquare className="mr-2 h-4 w-4" />Send to {bulkClass === "all" ? "All Parents" : bulkClass}</>}
+                {bulkMutation.isPending
+                  ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Sending...</>
+                  : <><MessageSquare className="mr-2 h-4 w-4" />Send to {bulkClass === "all" ? "All Parents" : bulkClass}</>}
               </Button>
             </CardContent>
           </Card>

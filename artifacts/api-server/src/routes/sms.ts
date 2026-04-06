@@ -14,7 +14,7 @@ async function logSms(schoolId: number, channel: string, message: string, total:
 
 router.post("/sms/send-reminders", async (req, res): Promise<void> => {
   const schoolId = getSessionSchoolId(req);
-  const { feeStructureId, channel = "sms" } = req.body;
+  const { feeStructureId, channel = "sms", dueDate } = req.body;
   if (!feeStructureId) { res.status(400).json({ error: "feeStructureId is required" }); return; }
 
   const [feeStructure] = await db.select().from(feeStructuresTable)
@@ -32,8 +32,13 @@ router.post("/sms/send-reminders", async (req, res): Promise<void> => {
   .innerJoin(studentsTable, and(eq(invoicesTable.studentId, studentsTable.id), eq(studentsTable.schoolId, schoolId)))
   .where(and(eq(invoicesTable.feeStructureId, feeStructureId), ne(invoicesTable.status, "paid")));
 
+  // Use the provided override date, or fall back to the fee structure's due date
+  const effectiveDueDate = dueDate
+    ? new Date(dueDate).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })
+    : new Date(feeStructure.dueDate).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" });
+
   let sent = 0, failed = 0;
-  const messageTemplate = `Dear Parent, your child's ${feeStructure.name} fee balance is KES {balance}. Please pay by ${new Date(feeStructure.dueDate).toLocaleDateString()}. Thank you.`;
+  const messageTemplate = `Dear Parent, your child's ${feeStructure.name} fee balance is KES {balance}. Please pay by ${effectiveDueDate}. Thank you.`;
 
   for (const invoice of pendingInvoices) {
     const balance = Number(invoice.amount) - Number(invoice.amountPaid);
