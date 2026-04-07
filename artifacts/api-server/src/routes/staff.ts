@@ -113,7 +113,7 @@ router.get("/staff/me", requireStaffAuth, async (req, res): Promise<void> => {
 
   const [latestYear] = await db.select().from(academicYearsTable)
     .where(eq(academicYearsTable.schoolId, schoolId))
-    .orderBy(desc(academicYearsTable.createdAt))
+    .orderBy(desc(academicYearsTable.isCurrent), desc(academicYearsTable.year), academicYearsTable.term)
     .limit(1);
 
   const subjects = await db.select().from(subjectsTable).where(eq(subjectsTable.schoolId, schoolId));
