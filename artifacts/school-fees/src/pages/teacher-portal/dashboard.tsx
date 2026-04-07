@@ -3,7 +3,7 @@ import {
   useGetStudentsForClass, useMarkAttendance,
 } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -153,15 +153,14 @@ export default function TeacherDashboardPage() {
     return year ? `${termLabel}, ${year}` : termLabel;
   })();
 
-  // Filtered students (My Students tab — teacher's class only for attendance, all for list)
-  const myClassStudents = useMemo(() =>
-    attClass ? students.filter(s => s.class === attClass) : students,
-    [students, attClass]
-  );
+  // Filtered students — teacher's assigned class only
+  const myClassStudents = attClass ? students.filter(s => s.class === attClass) : students;
 
-  const filteredStudents = myClassStudents.filter((s) => {
-    return !studentSearch || s.name.toLowerCase().includes(studentSearch.toLowerCase()) || s.admissionNumber.toLowerCase().includes(studentSearch.toLowerCase());
-  });
+  const filteredStudents = myClassStudents.filter((s) =>
+    !studentSearch ||
+    s.name.toLowerCase().includes(studentSearch.toLowerCase()) ||
+    s.admissionNumber.toLowerCase().includes(studentSearch.toLowerCase())
+  );
 
   // Attendance quick counts from local state
   const presentCount = Object.values(localStatuses).filter((s) => s === "present").length;
@@ -173,14 +172,12 @@ export default function TeacherDashboardPage() {
   const absentToday = attStudents?.filter(s => s.marked && s.status === "absent").length ?? 0;
 
   // CBC / grades pending for this teacher's class
-  const gradedStudentIds = useMemo(() => new Set(grades.map(g => g.studentId)), [grades]);
+  const gradedStudentIds = new Set(grades.map(g => g.studentId));
   const cbcReportsPending = myClassStudents.filter(s => !gradedStudentIds.has(s.id)).length;
-  const gradesToSubmit = useMemo(() => {
-    const subjectIds = [...new Set(grades.map(g => g.subjectId).filter(Boolean))];
-    const subjectCount = Math.max(subjectIds.length, 1);
-    const existingGradeEntries = grades.filter(g => myClassStudents.some(s => s.id === g.studentId)).length;
-    return Math.max(0, myClassStudents.length * subjectCount - existingGradeEntries);
-  }, [grades, myClassStudents]);
+  const subjectIds = [...new Set(grades.map(g => g.subjectId).filter(Boolean))];
+  const subjectCount = Math.max(subjectIds.length, 1);
+  const existingGradeEntries = grades.filter(g => myClassStudents.some(s => s.id === g.studentId)).length;
+  const gradesToSubmit = Math.max(0, myClassStudents.length * subjectCount - existingGradeEntries);
 
   return (
     <div className="min-h-[100dvh] bg-slate-50">
