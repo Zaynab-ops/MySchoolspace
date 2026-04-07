@@ -30,6 +30,8 @@ import SettingsPage from "@/pages/settings";
 import TeacherLoginPage from "@/pages/teacher-portal/login";
 import TeacherDashboardPage from "@/pages/teacher-portal/dashboard";
 import StaffSetupPage from "@/pages/staff/setup";
+import PrivacyPolicyPage from "@/pages/privacy-policy";
+import TermsPage from "@/pages/terms";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -118,6 +120,10 @@ function Router() {
 
       {/* Staff account setup — public, no Layout */}
       <Route path="/staff/setup/:token" component={StaffSetupPage} />
+
+      {/* Legal pages — public, no Layout */}
+      <Route path="/privacy-policy" component={PrivacyPolicyPage} />
+      <Route path="/terms" component={TermsPage} />
 
       <Route component={NotFound} />
     </Switch>

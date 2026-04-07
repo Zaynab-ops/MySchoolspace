@@ -3,6 +3,7 @@ import {
   GraduationCap, Users, CreditCard, BookOpen, BarChart3, MessageSquare,
   ShieldCheck, ChevronRight, CheckCircle2, Smartphone, ClipboardList,
   Star, TrendingUp, Bell, FileText, DollarSign, UserCheck, Zap, ArrowRight,
+  Mail, MapPin, PhoneCall, CheckCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -15,7 +16,7 @@ const features = [
   {
     icon: CreditCard,
     title: "Fee Collection via M-Pesa",
-    description: "STK Push directly to parents' phones. Payments reconcile automatically — no manual entry.",
+    description: "STK Push prompts parents to pay directly from their phone. Money goes straight to your school's M-Pesa account — we just record the confirmation.",
   },
   {
     icon: BookOpen,
@@ -85,7 +86,7 @@ function DashboardMockup() {
         <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
         <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
         <div className="flex-1 mx-4 h-4 bg-white/10 rounded text-[9px] text-slate-400 flex items-center px-2">
-          myschoolspace.com/dashboard
+          app.myschoolspace.co.ke
         </div>
       </div>
 
@@ -252,6 +253,7 @@ export default function WelcomePage() {
 
           <nav className="hidden md:flex items-center gap-6">
             <a href="#features" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">Features</a>
+            <a href="#how-it-works" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">How it works</a>
             <a href="#testimonials" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">Reviews</a>
             <a href="#portals" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">Portals</a>
           </nav>
@@ -501,8 +503,81 @@ export default function WelcomePage() {
         </div>
       </section>
 
+      {/* ── How STK Push works ── */}
+      <section id="how-it-works" className="py-20 bg-slate-50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-slate-900 mb-3">How M-Pesa fee collection works</h2>
+            <p className="text-slate-500 text-lg max-w-2xl mx-auto">
+              We are a <strong className="text-slate-700">software provider</strong>, not a payment processor.
+              Money moves directly between parents and your school — we just make it effortless.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-4 gap-6 items-start">
+            {[
+              {
+                step: "1",
+                icon: FileText,
+                color: "bg-blue-100 text-blue-700",
+                title: "School raises invoice",
+                desc: "The admin creates a fee invoice for a student or sends a bulk reminder to all parents in a class.",
+              },
+              {
+                step: "2",
+                icon: Smartphone,
+                color: "bg-green-100 text-green-700",
+                title: "Parent receives STK Push",
+                desc: "Safaricom sends a payment prompt directly to the parent's phone. They enter their M-Pesa PIN to confirm.",
+              },
+              {
+                step: "3",
+                icon: PhoneCall,
+                color: "bg-indigo-100 text-indigo-700",
+                title: "Safaricom processes it",
+                desc: "Safaricom handles the entire transaction. Funds go directly to your school's registered M-Pesa Till or Paybill — we never touch the money.",
+              },
+              {
+                step: "4",
+                icon: CheckCheck,
+                color: "bg-emerald-100 text-emerald-700",
+                title: "Invoice auto-reconciled",
+                desc: "MySchoolspace receives the payment confirmation and instantly marks the invoice paid. No manual entry needed.",
+              },
+            ].map(({ step, icon: Icon, color, title, desc }) => (
+              <div key={step} className="relative">
+                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm h-full">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center flex-shrink-0`}>
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Step {step}</span>
+                  </div>
+                  <h3 className="font-bold text-slate-900 mb-2">{title}</h3>
+                  <p className="text-sm text-slate-500 leading-relaxed">{desc}</p>
+                </div>
+                {step !== "4" && (
+                  <div className="hidden md:flex absolute top-10 -right-3 z-10 w-6 h-6 bg-white border border-slate-200 rounded-full items-center justify-center shadow-sm">
+                    <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-10 bg-blue-50 border border-blue-100 rounded-2xl px-6 py-4 flex items-start gap-3 max-w-3xl mx-auto">
+            <ShieldCheck className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-blue-800 leading-relaxed">
+              <strong>Important:</strong> MySchoolspace does not hold, process, or intermediate any school fees.
+              All payments are processed by Safaricom's M-Pesa platform and deposited directly into your school's account.
+              We simply facilitate the request and record the confirmation.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* ── Testimonials ── */}
-      <section id="testimonials" className="py-20 bg-slate-50">
+      <section id="testimonials" className="py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-slate-900 mb-3">What schools are saying</h2>
@@ -623,23 +698,102 @@ export default function WelcomePage() {
       </section>
 
       {/* ── Footer ── */}
-      <footer className="border-t border-slate-100 py-8 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <div className="bg-blue-900 w-7 h-7 rounded-lg flex items-center justify-center">
-              <GraduationCap className="h-4 w-4 text-white" />
+      <footer className="border-t border-slate-100 bg-white">
+        {/* Main footer */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {/* Brand */}
+          <div className="lg:col-span-1">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="bg-blue-900 w-8 h-8 rounded-lg flex items-center justify-center">
+                <GraduationCap className="h-4 w-4 text-white" />
+              </div>
+              <span className="font-bold text-slate-800">MySchoolspace</span>
             </div>
-            <span className="font-bold text-slate-700 text-sm">MySchoolspace</span>
+            <p className="text-xs text-slate-500 leading-relaxed mb-4">
+              School management software built for Kenyan schools. CBC-ready, M-Pesa integrated.
+            </p>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <Mail className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
+                <a href="mailto:hello@myschoolspace.co.ke" className="hover:text-blue-700 transition-colors">
+                  hello@myschoolspace.co.ke
+                </a>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <MapPin className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
+                <span>Nairobi, Kenya</span>
+              </div>
+            </div>
           </div>
-          <p className="text-xs text-slate-400">
-            &copy; {new Date().getFullYear()} MySchoolspace. Built for Kenyan schools.
-          </p>
-          <div className="flex gap-5 text-xs text-slate-400">
-            <a href="#features" className="hover:text-slate-700 transition-colors">Features</a>
-            <a href="#testimonials" className="hover:text-slate-700 transition-colors">Reviews</a>
-            <Link href="/login" className="hover:text-slate-700 transition-colors">Sign In</Link>
-            <Link href="/register" className="hover:text-slate-700 transition-colors">Register</Link>
-            <Link href="/parent-login" className="hover:text-slate-700 transition-colors">Parent Portal</Link>
+
+          {/* Product */}
+          <div>
+            <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Product</h4>
+            <ul className="space-y-2">
+              {[
+                { label: "Features", href: "#features" },
+                { label: "How STK Push works", href: "#how-it-works" },
+                { label: "Reviews", href: "#testimonials" },
+                { label: "Register Your School", href: "/register" },
+              ].map(({ label, href }) => (
+                <li key={label}>
+                  {href.startsWith("#") ? (
+                    <a href={href} className="text-sm text-slate-500 hover:text-slate-900 transition-colors">{label}</a>
+                  ) : (
+                    <Link href={href} className="text-sm text-slate-500 hover:text-slate-900 transition-colors">{label}</Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Portals */}
+          <div>
+            <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Portals</h4>
+            <ul className="space-y-2">
+              {[
+                { label: "Admin Login", href: "/login" },
+                { label: "Teacher Login", href: "/teacher-login" },
+                { label: "Parent Portal", href: "/parent-login" },
+              ].map(({ label, href }) => (
+                <li key={label}>
+                  <Link href={href} className="text-sm text-slate-500 hover:text-slate-900 transition-colors">{label}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Legal */}
+          <div>
+            <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Legal</h4>
+            <ul className="space-y-2">
+              {[
+                { label: "Privacy Policy", href: "/privacy-policy" },
+                { label: "Terms of Service", href: "/terms" },
+              ].map(({ label, href }) => (
+                <li key={label}>
+                  <Link href={href} className="text-sm text-slate-500 hover:text-slate-900 transition-colors">{label}</Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                MySchoolspace is a software provider. We do not process or hold school fees. Payments are handled by Safaricom M-Pesa.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="border-t border-slate-100 py-4">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p className="text-xs text-slate-400">
+              &copy; {new Date().getFullYear()} MySchoolspace. All rights reserved.
+            </p>
+            <div className="flex gap-4 text-xs text-slate-400">
+              <Link href="/privacy-policy" className="hover:text-slate-700 transition-colors">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-slate-700 transition-colors">Terms of Service</Link>
+            </div>
           </div>
         </div>
       </footer>

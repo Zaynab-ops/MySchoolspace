@@ -1,0 +1,52 @@
+⚠️ What needs fixing or attention
+1. The dashboard link at the bottom
+You have mySchoolspace.com/dashboard hardcoded as text. That either needs to be:
+
+Removed entirely, or
+
+Turned into an actual working link (if you have a dashboard)
+
+Right now it looks like a copy-paste artifact.
+
+2. No legal pages (critical for sole proprietor)
+You have no:
+
+Privacy Policy — required by Kenyan data protection law if you collect school/parent data
+
+Terms of Service — to protect you from liability
+
+Disclaimer that you don't handle payments (just STK facilitation)
+
+Without these, you're exposed.
+
+3. No actual payment flow visible
+I can't see how STK Push would work. Even a demo or "How it works" step-through would help schools trust you.
+
+4. "Register Your School" leads nowhere
+Currently it's a # anchor. That's fine for now, but the moment you start marketing, schools will click it and expect a form.
+
+5. No contact or company info
+As a sole proprietor, you don't need a full office, but schools expect:
+
+An email address (not just a contact form)
+
+Maybe a physical town/city (Nairobi, Mombasa, Kisumu — even just "Nairobi, Kenya" builds trust)
+
+Right now there's zero way to reach you.
+
+🛠️ Priority to-do list (before onboarding real schools)
+Priority	Task	Why
+High	Add a simple signup form for schools (name, email, phone, school name)	So "Register Your School" actually works
+High	Add a Privacy Policy page	Legal requirement in Kenya
+High	Add a Terms of Service page	Protects you as sole proprietor
+Medium	Add a Contact page or at least an email	Schools need to reach you
+Medium	Replace the stray /dashboard text	Looks unprofessional
+Low	Add a "How STK Push works" diagram/steps	Builds trust around payments
+💡 One strategic suggestion
+Since you're a sole proprietor using STK Push, frame yourself as a software provider, not a payment processor.
+
+On the site, change language like:
+
+"We don't touch your fees — STK Push sends a request directly to parents' phones. Money goes school → parent → school. We just make it easy."
+
+That immediately lowers legal anxiety for schools.
