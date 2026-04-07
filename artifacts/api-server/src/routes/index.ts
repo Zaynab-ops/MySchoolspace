@@ -19,6 +19,10 @@ import documentsRouter from "./documents";
 import reconciliationRouter from "./reconciliation";
 import storageRouter from "./storage";
 import attendanceRouter from "./attendance";
+import timetableRouter from "./timetable";
+import announcementsRouter from "./announcements";
+import assignmentsRouter from "./assignments";
+import principalRouter from "./principal";
 
 const router: IRouter = Router();
 
@@ -42,5 +46,9 @@ router.use(documentsRouter);
 router.use(reconciliationRouter);
 router.use(storageRouter);
 router.use(attendanceRouter);
+router.use(timetableRouter);
+router.use(announcementsRouter);
+router.use(assignmentsRouter);
+router.use(principalRouter);
 
 export default router;

@@ -32,6 +32,10 @@ import TeacherDashboardPage from "@/pages/teacher-portal/dashboard";
 import StaffSetupPage from "@/pages/staff/setup";
 import PrivacyPolicyPage from "@/pages/privacy-policy";
 import TermsPage from "@/pages/terms";
+import PrincipalLoginPage from "@/pages/principal-portal/login";
+import PrincipalDashboardPage from "@/pages/principal-portal/dashboard";
+import AnnouncementsPage from "@/pages/announcements/index";
+import TimetablePage from "@/pages/timetable/index";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -117,6 +121,18 @@ function Router() {
 
       <Route path="/teacher-login" component={TeacherLoginPage} />
       <Route path="/teacher-portal" component={TeacherDashboardPage} />
+
+      {/* Principal portal */}
+      <Route path="/principal-login" component={PrincipalLoginPage} />
+      <Route path="/principal-portal" component={PrincipalDashboardPage} />
+
+      {/* Admin: Announcements & Timetable */}
+      <Route path="/announcements">
+        <Layout><AnnouncementsPage /></Layout>
+      </Route>
+      <Route path="/timetable">
+        <Layout><TimetablePage /></Layout>
+      </Route>
 
       {/* Staff account setup — public, no Layout */}
       <Route path="/staff/setup/:token" component={StaffSetupPage} />

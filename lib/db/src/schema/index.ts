@@ -17,3 +17,7 @@ export * from "./mpesa-transactions";
 export * from "./sms-logs";
 export * from "./student-documents";
 export * from "./activity-log";
+export * from "./timetable";
+export * from "./announcements";
+export * from "./assignments";
+export * from "./student-accounts";

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Users, CreditCard, FileText, Send, LogOut, Loader2,
   GraduationCap, DollarSign, Building2, UserCheck, BookOpen, ShieldCheck,
-  ChevronLeft, ChevronRight, Menu, RefreshCw, Settings
+  ChevronLeft, ChevronRight, Menu, RefreshCw, Settings, Megaphone, Calendar
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -47,6 +47,13 @@ const NAV_GROUPS = [
     label: "Communication",
     items: [
       { href: "/sms", label: "SMS & Messaging", icon: Send },
+      { href: "/announcements", label: "Announcements", icon: Megaphone },
+    ],
+  },
+  {
+    label: "Schedule",
+    items: [
+      { href: "/timetable", label: "Timetable", icon: Calendar },
     ],
   },
   {
