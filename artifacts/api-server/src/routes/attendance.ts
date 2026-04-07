@@ -201,7 +201,7 @@ router.get("/attendance/today", requireAuth, async (req, res): Promise<void> => 
   const schoolId = getSessionSchoolId(req);
   const today = new Date().toISOString().split("T")[0];
 
-  const [row] = await db.execute(sql`
+  const todayResult = await db.execute(sql`
     SELECT
       COUNT(*) as total,
       SUM(CASE WHEN a.status = 'present' THEN 1 ELSE 0 END) as present,
@@ -212,6 +212,7 @@ router.get("/attendance/today", requireAuth, async (req, res): Promise<void> => 
     WHERE a.school_id = ${schoolId}
       AND a.date = ${today}
   `);
+  const row = (todayResult.rows ?? todayResult)[0] as any;
 
   // Get total student count for percentage
   const [{ count: totalStudents }] = await db
@@ -219,16 +220,15 @@ router.get("/attendance/today", requireAuth, async (req, res): Promise<void> => 
     .from(studentsTable)
     .where(eq(studentsTable.schoolId, schoolId));
 
-  const result = row as any;
   res.json({
     date: today,
-    total: Number(result?.total ?? 0),
-    present: Number(result?.present ?? 0),
-    absent: Number(result?.absent ?? 0),
-    late: Number(result?.late ?? 0),
-    excused: Number(result?.excused ?? 0),
+    total: Number(row?.total ?? 0),
+    present: Number(row?.present ?? 0),
+    absent: Number(row?.absent ?? 0),
+    late: Number(row?.late ?? 0),
+    excused: Number(row?.excused ?? 0),
     totalStudents: Number(totalStudents ?? 0),
-    marked: Number(result?.total ?? 0) > 0,
+    marked: Number(row?.total ?? 0) > 0,
   });
 });
 
