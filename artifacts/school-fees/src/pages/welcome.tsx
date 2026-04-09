@@ -3,9 +3,10 @@ import {
   GraduationCap, Users, CreditCard, BookOpen, BarChart3, MessageSquare,
   ShieldCheck, ChevronRight, CheckCircle2, Smartphone, ClipboardList,
   Star, TrendingUp, Bell, FileText, DollarSign, UserCheck, Zap, ArrowRight,
-  Mail, MapPin, PhoneCall, CheckCheck, Calendar, Download,
+  Mail, MapPin, PhoneCall, CheckCheck, Calendar, Download, Languages,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLang } from "@/lib/i18n";
 
 const features = [
   {
@@ -242,6 +243,8 @@ function DashboardMockup() {
 }
 
 export default function WelcomePage() {
+  const { lang, setLang, t } = useLang();
+
   return (
     <div className="min-h-screen bg-white flex flex-col">
 
@@ -256,19 +259,27 @@ export default function WelcomePage() {
           </div>
 
           <nav className="hidden md:flex items-center gap-6">
-            <a href="#features" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">Features</a>
-            <a href="#how-it-works" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">How it works</a>
-            <a href="#testimonials" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">Reviews</a>
-            <a href="#portals" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">Portals</a>
+            <a href="#features" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">{t("features")}</a>
+            <a href="#how-it-works" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">{t("howItWorks")}</a>
+            <a href="#testimonials" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">{t("reviews")}</a>
+            <a href="#portals" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">{t("portals")}</a>
           </nav>
 
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => setLang(lang === "en" ? "so" : "en")}
+              className="flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 border border-slate-200 rounded-lg px-2.5 py-1.5 hover:bg-slate-50 transition-colors"
+              title={lang === "en" ? "Switch to Somali" : "Switch to English"}
+            >
+              <Languages className="h-3.5 w-3.5" />
+              {lang === "en" ? "Af Soomaali" : "English"}
+            </button>
             <Link href="/login" className="text-sm text-slate-600 hover:text-slate-900 font-medium transition-colors">
-              Sign In
+              {t("signIn")}
             </Link>
             <Link href="/register">
               <Button className="bg-blue-900 hover:bg-blue-800 text-white font-semibold px-5 rounded-xl shadow-sm">
-                Get Started
+                {t("getStarted")}
               </Button>
             </Link>
           </div>

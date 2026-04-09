@@ -23,6 +23,7 @@ import timetableRouter from "./timetable";
 import announcementsRouter from "./announcements";
 import assignmentsRouter from "./assignments";
 import principalRouter from "./principal";
+import ministryExportRouter from "./ministry-export";
 
 const router: IRouter = Router();
 
@@ -50,5 +51,6 @@ router.use(timetableRouter);
 router.use(announcementsRouter);
 router.use(assignmentsRouter);
 router.use(principalRouter);
+router.use(ministryExportRouter);
 
 export default router;

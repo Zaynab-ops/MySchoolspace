@@ -34,6 +34,8 @@ import PrincipalLoginPage from "@/pages/principal-portal/login";
 import PrincipalDashboardPage from "@/pages/principal-portal/dashboard";
 import AnnouncementsPage from "@/pages/announcements/index";
 import TimetablePage from "@/pages/timetable/index";
+import MinistryExportPage from "@/pages/ministry-export/index";
+import { LanguageProvider } from "@/lib/i18n";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -126,6 +128,9 @@ function Router() {
       <Route path="/timetable">
         <Layout><TimetablePage /></Layout>
       </Route>
+      <Route path="/ministry-export">
+        <Layout><MinistryExportPage /></Layout>
+      </Route>
 
       {/* Staff account setup — public, no Layout */}
       <Route path="/staff/setup/:token" component={StaffSetupPage} />
@@ -141,14 +146,16 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <LanguageProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </LanguageProvider>
   );
 }
 

@@ -5,65 +5,15 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Users, CreditCard, FileText, Send, LogOut, Loader2,
   GraduationCap, DollarSign, Building2, UserCheck, BookOpen, ShieldCheck,
-  ChevronLeft, ChevronRight, Menu, RefreshCw, Settings, Megaphone, Calendar
+  ChevronLeft, ChevronRight, Menu, RefreshCw, Settings, Megaphone, Calendar,
+  Download, Languages,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLang } from "@/lib/i18n";
 
 interface LayoutProps {
   children: React.ReactNode;
 }
-
-const NAV_GROUPS = [
-  {
-    label: "Overview",
-    items: [
-      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    ],
-  },
-  {
-    label: "People",
-    items: [
-      { href: "/students", label: "Students", icon: Users },
-      { href: "/staff", label: "Staff", icon: UserCheck },
-    ],
-  },
-  {
-    label: "Academics",
-    items: [
-      { href: "/academics", label: "Subjects & Years", icon: BookOpen },
-      { href: "/grades", label: "Grades", icon: GraduationCap },
-    ],
-  },
-  {
-    label: "Finance",
-    items: [
-      { href: "/fee-structures", label: "Fee Structures", icon: CreditCard },
-      { href: "/invoices", label: "Invoices", icon: FileText },
-      { href: "/payments", label: "Payments", icon: DollarSign },
-      { href: "/mpesa-reconcile", label: "Mobile Money", icon: RefreshCw },
-    ],
-  },
-  {
-    label: "Communication",
-    items: [
-      { href: "/sms", label: "SMS & Messaging", icon: Send },
-      { href: "/announcements", label: "Announcements", icon: Megaphone },
-    ],
-  },
-  {
-    label: "Schedule",
-    items: [
-      { href: "/timetable", label: "Timetable", icon: Calendar },
-    ],
-  },
-  {
-    label: "Admin",
-    items: [
-      { href: "/audit-logs", label: "Audit Logs", icon: ShieldCheck },
-      { href: "/settings", label: "School Settings", icon: Settings },
-    ],
-  },
-];
 
 export default function Layout({ children }: LayoutProps) {
   const [location, setLocation] = useLocation();
@@ -72,6 +22,7 @@ export default function Layout({ children }: LayoutProps) {
   const queryClient = useQueryClient();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { lang, setLang, t } = useLang();
 
   useEffect(() => {
     if (!isPending && (isError || !user)) {
@@ -87,9 +38,7 @@ export default function Layout({ children }: LayoutProps) {
     );
   }
 
-  if (isError || !user) {
-    return null;
-  }
+  if (isError || !user) return null;
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {
@@ -103,9 +52,67 @@ export default function Layout({ children }: LayoutProps) {
   const schoolName = (user as { schoolName?: string }).schoolName ?? "My School";
   const sidebarW = collapsed ? "w-16" : "w-64";
 
+  const NAV_GROUPS = [
+    {
+      label: "Overview",
+      items: [
+        { href: "/dashboard", label: t("dashboard"), icon: LayoutDashboard },
+      ],
+    },
+    {
+      label: "People",
+      items: [
+        { href: "/students", label: t("students"), icon: Users },
+        { href: "/staff", label: t("staff"), icon: UserCheck },
+      ],
+    },
+    {
+      label: "Academics",
+      items: [
+        { href: "/academics", label: t("academics"), icon: BookOpen },
+        { href: "/grades", label: t("grades"), icon: GraduationCap },
+      ],
+    },
+    {
+      label: "Finance",
+      items: [
+        { href: "/fee-structures", label: t("feeStructures"), icon: CreditCard },
+        { href: "/invoices", label: t("invoices"), icon: FileText },
+        { href: "/payments", label: t("payments"), icon: DollarSign },
+        { href: "/mpesa-reconcile", label: t("mobileMoney"), icon: RefreshCw },
+      ],
+    },
+    {
+      label: "Communication",
+      items: [
+        { href: "/sms", label: t("sms"), icon: Send },
+        { href: "/announcements", label: t("announcements"), icon: Megaphone },
+      ],
+    },
+    {
+      label: "Schedule",
+      items: [
+        { href: "/timetable", label: t("timetable"), icon: Calendar },
+      ],
+    },
+    {
+      label: "Ministry",
+      items: [
+        { href: "/ministry-export", label: t("ministryExport"), icon: Download },
+      ],
+    },
+    {
+      label: "Admin",
+      items: [
+        { href: "/audit-logs", label: t("auditLogs"), icon: ShieldCheck },
+        { href: "/settings", label: t("settings"), icon: Settings },
+      ],
+    },
+  ];
+
   const NavContent = () => (
     <>
-      <div className={`h-16 flex items-center px-4 border-b border-sidebar-border bg-sidebar/95 backdrop-blur gap-3 flex-shrink-0`}>
+      <div className="h-16 flex items-center px-4 border-b border-sidebar-border bg-sidebar/95 backdrop-blur gap-3 flex-shrink-0">
         <div className="bg-primary/20 p-1.5 rounded-md flex-shrink-0">
           <GraduationCap className="h-5 w-5 text-primary" />
         </div>
@@ -115,7 +122,12 @@ export default function Layout({ children }: LayoutProps) {
             <span className="text-[10px] text-sidebar-foreground/50 uppercase tracking-widest">MySchoolspace</span>
           </div>
         )}
-        <Button variant="ghost" size="icon" className="hidden md:flex ml-auto h-7 w-7 text-sidebar-foreground/60 hover:text-sidebar-foreground" onClick={() => setCollapsed(!collapsed)}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden md:flex ml-auto h-7 w-7 text-sidebar-foreground/60 hover:text-sidebar-foreground"
+          onClick={() => setCollapsed(!collapsed)}
+        >
           {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </Button>
       </div>
@@ -124,7 +136,9 @@ export default function Layout({ children }: LayoutProps) {
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             {!collapsed && (
-              <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40">{group.label}</p>
+              <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40">
+                {group.label}
+              </p>
             )}
             <div className="space-y-0.5">
               {group.items.map((item) => {
@@ -151,15 +165,29 @@ export default function Layout({ children }: LayoutProps) {
         ))}
       </div>
 
-      <div className="p-3 border-t border-sidebar-border bg-sidebar/50">
+      <div className="p-3 border-t border-sidebar-border bg-sidebar/50 space-y-2">
+        {/* Language toggle */}
+        <Button
+          variant="ghost"
+          size="sm"
+          className={`w-full ${collapsed ? "justify-center px-0" : "justify-start gap-2"} text-sidebar-foreground/60 hover:text-sidebar-foreground text-xs`}
+          onClick={() => setLang(lang === "en" ? "so" : "en")}
+          title={collapsed ? (lang === "en" ? "Switch to Somali" : "Switch to English") : undefined}
+        >
+          <Languages className="h-4 w-4 flex-shrink-0" />
+          {!collapsed && (lang === "en" ? "🇸🇴 Af Soomaali" : "🇬🇧 English")}
+        </Button>
+
         {!collapsed && (
-          <div className="flex items-center gap-3 px-2 mb-2">
+          <div className="flex items-center gap-3 px-2">
             <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold uppercase flex-shrink-0">
               {user.name.charAt(0)}
             </div>
             <div className="overflow-hidden">
               <p className="text-sm font-medium truncate">{user.name}</p>
-              <p className="text-xs text-sidebar-foreground/60 truncate flex items-center gap-1"><Building2 className="h-3 w-3" />{schoolName}</p>
+              <p className="text-xs text-sidebar-foreground/60 truncate flex items-center gap-1">
+                <Building2 className="h-3 w-3" />{schoolName}
+              </p>
             </div>
           </div>
         )}
@@ -168,10 +196,10 @@ export default function Layout({ children }: LayoutProps) {
           className={`w-full ${collapsed ? "justify-center px-0" : "justify-start gap-3"} border-sidebar-border hover:bg-sidebar-accent hover:text-sidebar-accent-foreground`}
           onClick={handleLogout}
           disabled={logoutMutation.isPending}
-          title={collapsed ? "Logout" : undefined}
+          title={collapsed ? t("logout") : undefined}
         >
           {logoutMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-          {!collapsed && "Logout"}
+          {!collapsed && t("logout")}
         </Button>
       </div>
     </>
