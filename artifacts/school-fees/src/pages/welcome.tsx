@@ -3,91 +3,13 @@ import {
   GraduationCap, Users, CreditCard, BookOpen, BarChart3, MessageSquare,
   ShieldCheck, ChevronRight, CheckCircle2, Smartphone, ClipboardList,
   Star, TrendingUp, Bell, FileText, DollarSign, UserCheck, Zap, ArrowRight,
-  Mail, MapPin, PhoneCall, CheckCheck, Calendar, Download, Languages,
+  Mail, MapPin, Calendar, Download, Languages,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLang } from "@/lib/i18n";
 
-const features = [
-  {
-    icon: Users,
-    title: "Student Management",
-    description: "Complete student profiles with academic history, documents, and family contacts — all in one place, for every grade.",
-  },
-  {
-    icon: CreditCard,
-    title: "Zaad & e-Dahab Fee Collection",
-    description: "Record and reconcile school fee payments made via Telesom Zaad and Somtel e-Dahab. No more manual ledgers or missed payments.",
-  },
-  {
-    icon: BookOpen,
-    title: "2-8-4-4 Curriculum Ready",
-    description: "Fully aligned to Somaliland's national education system. Manage grades from Primary to Secondary with the correct grade bands.",
-  },
-  {
-    icon: BarChart3,
-    title: "Reports & Analytics",
-    description: "Live dashboards on fee collection rates, academic performance, attendance, and class breakdowns — at a glance.",
-  },
-  {
-    icon: Download,
-    title: "Ministry Export",
-    description: "Generate attendance and grade reports formatted for Somaliland Ministry of Education submissions. One click, ready to submit.",
-  },
-  {
-    icon: MessageSquare,
-    title: "SMS & Bulk Alerts",
-    description: "Send fee reminders and results to every parent in your school in seconds — in English or Somali.",
-  },
-  {
-    icon: Calendar,
-    title: "Hijri Calendar Support",
-    description: "Track Islamic holidays, school events, and term dates alongside the Gregorian calendar — both displayed side by side.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Audit Logs",
-    description: "Every action is logged. Stay compliant and trace any change with a full, tamper-proof audit trail.",
-  },
-];
-
-const highlights = [
-  "Multi-school architecture — every school's data is fully isolated",
-  "Zaad & e-Dahab merchant code reconciliation built in",
-  "Report cards generated in seconds for any student or class",
-  "Ministry of Education export with one click",
-  "Staff management with roles and attendance records",
-  "Hijri and Gregorian calendar support side by side",
-  "Secure, cloud-hosted — accessible from any device, anywhere",
-];
-
-const testimonials = [
-  {
-    quote: "Waxaan ku jirnay 3 maalmood sidii aan lacagta iskuugaarsiino. MySchoolspace, waalidiintu way ku bixiyaan Zaad oo dhamaaday.",
-    quoteen: "We used to spend 3 days chasing fee payments every term. With MySchoolspace, parents pay via Zaad and it's done instantly.",
-    name: "Khadija Maxamed",
-    title: "Principal, Rays of Light Academy, Hargeisa",
-    initials: "KM",
-    color: "bg-blue-700",
-  },
-  {
-    quote: "Warbixinnada ardayda ayaan ku samayn jirnay hal usbuuc. Hadda dhowr daqiiqo ayay qaadataa.",
-    quoteen: "Student report cards used to take us a full week to prepare. Now it takes a few minutes for the entire school.",
-    name: "Abdirahman Cumar",
-    title: "Deputy Head, Burao Central School",
-    initials: "AC",
-    color: "bg-teal-700",
-  },
-  {
-    quote: "The Ministry export alone saved us two full days of paperwork at the end of every term. This is the future.",
-    name: "Saado Xirsi",
-    title: "School Administrator, Berbera Primary School",
-    initials: "SX",
-    color: "bg-indigo-700",
-  },
-];
-
 function DashboardMockup() {
+  const { t } = useLang();
   const barData = [65, 80, 55, 90, 72, 88];
   const barLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
   const maxBar = 90;
@@ -112,13 +34,13 @@ function DashboardMockup() {
             <span className="text-[9px] font-bold text-white">MySchoolspace</span>
           </div>
           {[
-            { icon: BarChart3, label: "Dashboard", active: true },
-            { icon: Users, label: "Students", active: false },
-            { icon: UserCheck, label: "Staff", active: false },
-            { icon: BookOpen, label: "Grades", active: false },
-            { icon: CreditCard, label: "Fee Structures", active: false },
-            { icon: FileText, label: "Invoices", active: false },
-            { icon: DollarSign, label: "Payments", active: false },
+            { icon: BarChart3, label: t("dashboard"), active: true },
+            { icon: Users, label: t("students"), active: false },
+            { icon: UserCheck, label: t("staff"), active: false },
+            { icon: BookOpen, label: t("grades"), active: false },
+            { icon: CreditCard, label: t("feeStructures"), active: false },
+            { icon: FileText, label: t("invoices"), active: false },
+            { icon: DollarSign, label: t("payments"), active: false },
             { icon: MessageSquare, label: "SMS", active: false },
           ].map(({ icon: Icon, label, active }) => (
             <div
@@ -135,7 +57,7 @@ function DashboardMockup() {
 
         <div className="flex-1 bg-[#f8fafc] overflow-hidden">
           <div className="h-8 bg-white border-b border-slate-100 flex items-center justify-between px-3">
-            <span className="text-[9px] font-semibold text-slate-700">Dashboard — 2026 Term 1</span>
+            <span className="text-[9px] font-semibold text-slate-700">{t("dashboard")} — 2026 Term 1</span>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1 bg-green-50 border border-green-200 rounded-full px-2 py-0.5">
                 <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
@@ -151,10 +73,10 @@ function DashboardMockup() {
           <div className="p-3 space-y-2.5 overflow-hidden">
             <div className="grid grid-cols-4 gap-2">
               {[
-                { label: "Total Students", value: "287", sub: "+8 this term", icon: Users, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100" },
-                { label: "Fees Collected", value: "$42,500", sub: "84% of target", icon: TrendingUp, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-100" },
+                { label: t("dashTotalStudents"), value: "287", sub: "+8 this term", icon: Users, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100" },
+                { label: t("dashFeesCollected"), value: "$42,500", sub: "84% of target", icon: TrendingUp, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-100" },
                 { label: "Outstanding", value: "$8,100", sub: "31 invoices", icon: FileText, color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-100" },
-                { label: "Active Staff", value: "22", sub: "All present", icon: UserCheck, color: "text-violet-600", bg: "bg-violet-50", border: "border-violet-100" },
+                { label: t("dashActiveStaff"), value: "22", sub: "All present", icon: UserCheck, color: "text-violet-600", bg: "bg-violet-50", border: "border-violet-100" },
               ].map(({ label, value, sub, icon: Icon, color, bg, border }) => (
                 <div key={label} className={`bg-white rounded-xl p-2 border ${border}`}>
                   <div className="flex items-center justify-between mb-1">
@@ -172,9 +94,9 @@ function DashboardMockup() {
             <div className="grid grid-cols-5 gap-2">
               <div className="col-span-3 bg-white rounded-xl p-3 border border-slate-100">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[9px] font-semibold text-slate-700">Fee Collection Trend</span>
+                  <span className="text-[9px] font-semibold text-slate-700">{t("dashFeesCollected")}</span>
                   <div className="flex items-center gap-1 text-[7px] text-emerald-600 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded-full">
-                    <TrendingUp className="h-2 w-2" />+11% vs last term
+                    <TrendingUp className="h-2 w-2" />+11%
                   </div>
                 </div>
                 <div className="flex items-end gap-1 h-16">
@@ -191,7 +113,7 @@ function DashboardMockup() {
               </div>
 
               <div className="col-span-2 bg-white rounded-xl p-2 border border-slate-100">
-                <div className="text-[9px] font-semibold text-slate-700 mb-2">Zaad Payments</div>
+                <div className="text-[9px] font-semibold text-slate-700 mb-2">Zaad</div>
                 <div className="space-y-1.5">
                   {[
                     { name: "A. Warsame", amount: "$150", status: "Paid" },
@@ -214,7 +136,7 @@ function DashboardMockup() {
             </div>
 
             <div className="bg-white rounded-xl p-2 border border-slate-100">
-              <div className="text-[8px] font-semibold text-slate-700 mb-1.5">Grade Distribution — Grade 5</div>
+              <div className="text-[8px] font-semibold text-slate-700 mb-1.5">{t("grades")} — Grade 5</div>
               <div className="flex gap-2">
                 {[
                   { short: "A", pct: 28, color: "bg-emerald-500", label: "Excellent" },
@@ -245,6 +167,51 @@ function DashboardMockup() {
 export default function WelcomePage() {
   const { lang, setLang, t } = useLang();
 
+  const features = [
+    { icon: Users, title: t("feat1Title"), description: t("feat1Desc") },
+    { icon: CreditCard, title: t("feat2Title"), description: t("feat2Desc") },
+    { icon: BookOpen, title: t("feat3Title"), description: t("feat3Desc") },
+    { icon: BarChart3, title: t("feat4Title"), description: t("feat4Desc") },
+    { icon: Download, title: t("feat5Title"), description: t("feat5Desc") },
+    { icon: MessageSquare, title: t("feat6Title"), description: t("feat6Desc") },
+    { icon: Calendar, title: t("feat7Title"), description: t("feat7Desc") },
+    { icon: ShieldCheck, title: t("feat8Title"), description: t("feat8Desc") },
+  ];
+
+  const highlights = [
+    t("hi1"), t("hi2"), t("hi3"), t("hi4"), t("hi5"), t("hi6"), t("hi7"),
+  ];
+
+  const testimonials = [
+    {
+      quote: lang === "so"
+        ? "Waxaan ku jirnay 3 maalmood sidii aan lacagta iskuugaarsiino. MySchoolspace, waalidiintu way ku bixiyaan Zaad oo dhamaaday."
+        : "We used to spend 3 days chasing fee payments every term. With MySchoolspace, parents pay via Zaad and it's done instantly.",
+      name: "Khadija Maxamed",
+      title: "Principal, Rays of Light Academy, Hargeisa",
+      initials: "KM",
+      color: "bg-blue-700",
+    },
+    {
+      quote: lang === "so"
+        ? "Warbixinnada ardayda ayaan ku samayn jirnay hal usbuuc. Hadda dhowr daqiiqo ayay qaadataa."
+        : "Student report cards used to take us a full week to prepare. Now it takes a few minutes for the entire school.",
+      name: "Abdirahman Cumar",
+      title: lang === "so" ? "Agaasime Ku-Xigeenka, Dugsi Dhexe Burco" : "Deputy Head, Burao Central School",
+      initials: "AC",
+      color: "bg-teal-700",
+    },
+    {
+      quote: lang === "so"
+        ? "Dhoofinta Waaxda oo keliya ayaa naga badbaadisay laba maalmood oo qoraalka ka buuxa caddadka kasta. Tan waa mustaqbalka."
+        : "The Ministry export alone saved us two full days of paperwork at the end of every term. This is the future.",
+      name: "Saado Xirsi",
+      title: lang === "so" ? "Maamulaha Dugsiga, Dugsi Hoose Berbera" : "School Administrator, Berbera Primary School",
+      initials: "SX",
+      color: "bg-indigo-700",
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-white flex flex-col">
 
@@ -260,7 +227,6 @@ export default function WelcomePage() {
 
           <nav className="hidden md:flex items-center gap-6">
             <a href="#features" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">{t("features")}</a>
-            <a href="#how-it-works" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">{t("howItWorks")}</a>
             <a href="#testimonials" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">{t("reviews")}</a>
             <a href="#portals" className="text-sm text-slate-500 hover:text-slate-900 font-medium transition-colors">{t("portals")}</a>
           </nav>
@@ -269,10 +235,9 @@ export default function WelcomePage() {
             <button
               onClick={() => setLang(lang === "en" ? "so" : "en")}
               className="flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 border border-slate-200 rounded-lg px-2.5 py-1.5 hover:bg-slate-50 transition-colors"
-              title={lang === "en" ? "Switch to Somali" : "Switch to English"}
             >
               <Languages className="h-3.5 w-3.5" />
-              {lang === "en" ? "Af Soomaali" : "English"}
+              {lang === "en" ? t("switchToSomali") : t("switchToEnglish")}
             </button>
             <Link href="/login" className="text-sm text-slate-600 hover:text-slate-900 font-medium transition-colors">
               {t("signIn")}
@@ -299,33 +264,32 @@ export default function WelcomePage() {
         <div className="absolute bottom-0 left-0 w-[500px] h-[400px] rounded-full opacity-15 blur-3xl pointer-events-none" style={{ background: "radial-gradient(circle, #6366f1 0%, transparent 70%)" }} />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-0">
-
           <div className="flex justify-center gap-3 mb-8 flex-wrap">
             <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-sm text-blue-100 font-medium backdrop-blur-sm">
               <span>🇸🇴</span>
-              Built for Somaliland schools
+              {t("heroBuiltFor")}
             </div>
             <div className="inline-flex items-center gap-2 bg-green-500/20 border border-green-400/30 rounded-full px-4 py-1.5 text-sm text-green-200 font-medium backdrop-blur-sm">
               <Zap className="h-3.5 w-3.5 text-green-400" />
-              Zaad &amp; e-Dahab integrated
+              {t("heroZaadBadge")}
             </div>
             <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-sm text-blue-100 font-medium backdrop-blur-sm">
               <BookOpen className="h-3.5 w-3.5 text-blue-300" />
-              2-8-4-4 curriculum ready
+              {t("heroCurriculum")}
             </div>
           </div>
 
           <div className="text-center mb-6">
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-white leading-[1.05] tracking-tight mb-5">
-              Run your school
+              {t("heroTitle1")}
               <br />
               <span style={{ background: "linear-gradient(90deg, #60a5fa, #a78bfa, #34d399)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                smarter, not harder.
+                {t("heroTitle2")}
               </span>
             </h1>
             <p className="text-lg sm:text-xl text-blue-200 max-w-2xl mx-auto leading-relaxed">
-              The first school management system built specifically for Somaliland's{" "}
-              <span className="text-white font-semibold">2-8-4-4 education system.</span>
+              {t("heroSub")}{" "}
+              <span className="text-white font-semibold">{t("heroSub2")}</span>
             </p>
           </div>
 
@@ -335,21 +299,21 @@ export default function WelcomePage() {
                 size="lg"
                 className="bg-white text-blue-900 hover:bg-blue-50 font-bold px-8 h-12 text-base rounded-xl shadow-2xl shadow-blue-900/40 group"
               >
-                Register Your School
+                {t("registerYourSchool")}
                 <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
               </Button>
             </Link>
             <Link href="/login" className="text-blue-300 hover:text-white text-sm font-medium transition-colors">
-              Already have an account? <span className="underline underline-offset-2">Sign in</span>
+              {t("alreadyHaveAccount")} <span className="underline underline-offset-2">{t("signInLink")}</span>
             </Link>
           </div>
 
           <div className="flex justify-center mb-12">
             <div className="inline-flex items-center gap-0 bg-white/5 border border-white/10 rounded-2xl overflow-hidden backdrop-blur-sm">
               {[
-                { value: "50+", label: "Schools onboarded" },
-                { value: "24 hrs", label: "Average setup time" },
-                { value: "4.9★", label: "Rated by administrators" },
+                { value: t("stat1Value"), label: t("stat1Label") },
+                { value: t("stat2Value"), label: t("stat2Label") },
+                { value: t("stat3Value"), label: t("stat3Label") },
               ].map(({ value, label }, i) => (
                 <div key={label} className={`px-7 py-4 text-center ${i < 2 ? "border-r border-white/10" : ""}`}>
                   <div className="text-2xl font-extrabold text-white">{value}</div>
@@ -360,17 +324,16 @@ export default function WelcomePage() {
           </div>
 
           <div className="relative max-w-4xl mx-auto">
-
             <div className="absolute -left-4 top-12 z-10 bg-white rounded-2xl shadow-2xl border border-slate-100 p-3 w-52 hidden lg:block">
               <div className="flex items-start gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-green-500 flex items-center justify-center flex-shrink-0">
                   <Smartphone className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-slate-800">Zaad Payment Received</div>
+                  <div className="text-[10px] font-bold text-slate-800">{t("zaadPaymentReceived")}</div>
                   <div className="text-[9px] text-slate-500 mt-0.5">Asad Warsame · Grade 5</div>
                   <div className="text-[13px] font-extrabold text-green-600 mt-1">$150.00</div>
-                  <div className="text-[8px] text-slate-400 mt-0.5">Invoice auto-reconciled ✓</div>
+                  <div className="text-[8px] text-slate-400 mt-0.5">{t("invoiceAutoReconciled")}</div>
                 </div>
               </div>
             </div>
@@ -381,9 +344,9 @@ export default function WelcomePage() {
                   <Download className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-slate-800">Ministry Export Ready</div>
-                  <div className="text-[9px] text-slate-500 mt-0.5">Term 1 · All grades</div>
-                  <div className="text-[9px] text-indigo-600 font-semibold mt-1">Generated in 3 seconds</div>
+                  <div className="text-[10px] font-bold text-slate-800">{t("ministryExportReady")}</div>
+                  <div className="text-[9px] text-slate-500 mt-0.5">{t("termAllGrades")}</div>
+                  <div className="text-[9px] text-indigo-600 font-semibold mt-1">{t("generatedIn3Sec")}</div>
                 </div>
               </div>
             </div>
@@ -394,9 +357,9 @@ export default function WelcomePage() {
                   <MessageSquare className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-slate-800">SMS Sent</div>
-                  <div className="text-[9px] text-slate-500 mt-0.5">287 parents notified</div>
-                  <div className="text-[9px] text-blue-600 font-semibold mt-1">Somali &amp; English</div>
+                  <div className="text-[10px] font-bold text-slate-800">{t("smsSent")}</div>
+                  <div className="text-[9px] text-slate-500 mt-0.5">{t("parentsNotified")}</div>
+                  <div className="text-[9px] text-blue-600 font-semibold mt-1">{t("somaliEnglish")}</div>
                 </div>
               </div>
             </div>
@@ -415,10 +378,10 @@ export default function WelcomePage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-14">
             <h2 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-3">
-              Everything your school needs
+              {t("featuresTitle")}
             </h2>
             <p className="text-slate-500 text-lg max-w-xl mx-auto">
-              From admission to graduation — one platform built for Somaliland, zero paperwork.
+              {t("featuresSub")}
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -450,15 +413,15 @@ export default function WelcomePage() {
                   </div>
                   <div>
                     <div className="font-bold">Rays of Light Academy</div>
-                    <div className="text-blue-300 text-xs">Academic Year 2026 · Term 1 · Hargeisa</div>
+                    <div className="text-blue-300 text-xs">{lang === "so" ? "Sanadka Waxbarashada 2026 · Xilli 1 · Hargeysa" : "Academic Year 2026 · Term 1 · Hargeisa"}</div>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 mb-6">
                   {[
-                    { label: "Total Students", value: "287" },
-                    { label: "Fees Collected", value: "$42,500" },
-                    { label: "Collection Rate", value: "84%" },
-                    { label: "Active Staff", value: "22" },
+                    { label: t("dashTotalStudents"), value: "287" },
+                    { label: t("dashFeesCollected"), value: "$42,500" },
+                    { label: t("dashCollectionRate"), value: "84%" },
+                    { label: t("dashActiveStaff"), value: "22" },
                   ].map(({ label, value }) => (
                     <div key={label} className="bg-white/10 rounded-xl p-3">
                       <div className="text-xl font-bold">{value}</div>
@@ -480,19 +443,18 @@ export default function WelcomePage() {
               </div>
               <div className="absolute -bottom-4 -right-4 bg-green-500 text-white text-xs font-bold rounded-xl px-4 py-2 shadow-lg flex items-center gap-2">
                 <Smartphone className="h-3.5 w-3.5" />
-                Zaad &amp; e-Dahab integrated
+                {t("heroZaadBadge")}
               </div>
             </div>
 
             <div>
               <h2 className="text-3xl font-bold text-slate-900 mb-3">
-                Built for Somaliland schools,
+                {t("whyTitle1")}
                 <br />
-                <span className="text-blue-900">2-8-4-4 ready from day one.</span>
+                <span className="text-blue-900">{t("whyTitle2")}</span>
               </h2>
               <p className="text-slate-500 mb-8 leading-relaxed">
-                Whether you run a primary school or an integrated primary/secondary —
-                MySchoolspace adapts to Somaliland's curriculum, fee structures, and reporting requirements.
+                {t("whySub")}
               </p>
               <ul className="space-y-3">
                 {highlights.map((item) => (
@@ -507,93 +469,20 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      {/* ── How Zaad/e-Dahab works ── */}
-      <section id="how-it-works" className="py-20 bg-slate-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-slate-900 mb-3">How Zaad &amp; e-Dahab fee collection works</h2>
-            <p className="text-slate-500 text-lg max-w-2xl mx-auto">
-              We are a <strong className="text-slate-700">software provider</strong>, not a payment processor.
-              Money moves directly between parents and your school — we make reconciliation effortless.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-4 gap-6 items-start">
-            {[
-              {
-                step: "1",
-                icon: FileText,
-                color: "bg-blue-100 text-blue-700",
-                title: "School raises invoice",
-                desc: "The admin creates a fee invoice for a student or sends a bulk reminder to all parents in a class.",
-              },
-              {
-                step: "2",
-                icon: Smartphone,
-                color: "bg-green-100 text-green-700",
-                title: "Parent pays via Zaad/e-Dahab",
-                desc: "Parent uses their Telesom Zaad or Somtel e-Dahab wallet to send payment to the school's merchant code.",
-              },
-              {
-                step: "3",
-                icon: PhoneCall,
-                color: "bg-indigo-100 text-indigo-700",
-                title: "Merchant code records it",
-                desc: "The mobile money provider processes the transaction and deposits funds directly into your school's registered merchant account.",
-              },
-              {
-                step: "4",
-                icon: CheckCheck,
-                color: "bg-emerald-100 text-emerald-700",
-                title: "Invoice auto-reconciled",
-                desc: "MySchoolspace reads the merchant statement and instantly marks the invoice paid. No manual entry needed.",
-              },
-            ].map(({ step, icon: Icon, color, title, desc }) => (
-              <div key={step} className="relative">
-                <div className="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm h-full">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center flex-shrink-0`}>
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Step {step}</span>
-                  </div>
-                  <h3 className="font-bold text-slate-900 mb-2">{title}</h3>
-                  <p className="text-sm text-slate-500 leading-relaxed">{desc}</p>
-                </div>
-                {step !== "4" && (
-                  <div className="hidden md:flex absolute top-10 -right-3 z-10 w-6 h-6 bg-white border border-slate-200 rounded-full items-center justify-center shadow-sm">
-                    <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-10 bg-blue-50 border border-blue-100 rounded-2xl px-6 py-4 flex items-start gap-3 max-w-3xl mx-auto">
-            <ShieldCheck className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-blue-800 leading-relaxed">
-              <strong>Important:</strong> MySchoolspace does not hold, process, or intermediate any school fees.
-              All payments are processed by Telesom Zaad or Somtel e-Dahab and deposited directly into your school's merchant account.
-              We simply facilitate reconciliation and record keeping.
-            </p>
-          </div>
-        </div>
-      </section>
-
       {/* ── Testimonials ── */}
-      <section id="testimonials" className="py-20 bg-white">
+      <section id="testimonials" className="py-20 bg-slate-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-slate-900 mb-3">What schools are saying</h2>
+            <h2 className="text-3xl font-bold text-slate-900 mb-3">{t("testimonialsTitle")}</h2>
             <div className="flex justify-center gap-0.5 mb-2">
               {[...Array(5)].map((_, i) => (
                 <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
               ))}
             </div>
-            <p className="text-slate-500">Rated 4.9/5 by school administrators across Somaliland</p>
+            <p className="text-slate-500">{t("testimonialsSub")}</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map(({ quote, quoteen, name, title, initials, color }) => (
+            {testimonials.map(({ quote, name, title, initials, color }) => (
               <div key={name} className="bg-white rounded-2xl border border-slate-100 p-6 flex flex-col gap-4">
                 <div className="flex gap-0.5">
                   {[...Array(5)].map((_, i) => (
@@ -601,9 +490,6 @@ export default function WelcomePage() {
                   ))}
                 </div>
                 <p className="text-slate-700 text-sm leading-relaxed font-medium">"{quote}"</p>
-                {quoteen && (
-                  <p className="text-slate-400 text-xs leading-relaxed italic">"{quoteen}"</p>
-                )}
                 <div className="flex items-center gap-3 pt-2 border-t border-slate-50">
                   <div className={`w-9 h-9 rounded-full ${color} flex items-center justify-center flex-shrink-0`}>
                     <span className="text-xs font-bold text-white">{initials}</span>
@@ -620,36 +506,36 @@ export default function WelcomePage() {
       </section>
 
       {/* ── Portals ── */}
-      <section id="portals" className="py-16 bg-slate-50">
+      <section id="portals" className="py-16 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-slate-900">One platform, three portals</h2>
-            <p className="text-slate-500 mt-2">Different access levels for every role in your school</p>
+            <h2 className="text-2xl font-bold text-slate-900">{t("portalsTitle")}</h2>
+            <p className="text-slate-500 mt-2">{t("portalsSub")}</p>
           </div>
           <div className="grid sm:grid-cols-3 gap-6">
             {[
               {
                 icon: ClipboardList,
-                role: "School Admin",
+                role: t("adminRole"),
                 color: "bg-blue-900",
-                description: "Full access — students, staff, grades, fees, SMS, reports, Ministry exports, and audit logs.",
-                cta: "Admin Login",
+                description: t("adminDesc"),
+                cta: t("adminCta"),
                 href: "/login",
               },
               {
                 icon: ShieldCheck,
-                role: "Principal / Headteacher",
+                role: t("principalRole"),
                 color: "bg-purple-700",
-                description: "School-wide overview — student counts, staff list, attendance, and academic performance at a glance.",
-                cta: "Principal Login",
+                description: t("principalDesc"),
+                cta: t("principalCta"),
                 href: "/principal-login",
               },
               {
                 icon: BookOpen,
-                role: "Teacher / Staff",
+                role: t("teacherRole"),
                 color: "bg-indigo-700",
-                description: "Enter grades, view class lists, submit reports, manage assignments, and track student progress.",
-                cta: "Teacher Login",
+                description: t("teacherDesc"),
+                cta: t("teacherCta"),
                 href: "/teacher-login",
               },
             ].map(({ icon: Icon, role, color, description, cta, href }) => (
@@ -681,24 +567,23 @@ export default function WelcomePage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
           <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-sm text-blue-100 font-medium mb-6">
             <Zap className="h-3.5 w-3.5 text-yellow-400" />
-            Setup takes less than 24 hours
+            {t("ctaBadge")}
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">
-            Ready to modernise your school?
+            {t("ctaTitle")}
           </h2>
           <p className="text-blue-200 text-lg mb-8 max-w-xl mx-auto">
-            Join schools across Somaliland already saving hours every week on admin,
-            fees, and Ministry reporting.
+            {t("ctaSub")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link href="/register">
               <Button size="lg" className="bg-white text-blue-900 hover:bg-blue-50 font-bold px-8 h-12 rounded-xl shadow-2xl">
-                Register Your School
+                {t("registerYourSchool")}
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>
             <Link href="/login" className="text-blue-200 hover:text-white text-sm font-medium underline underline-offset-2 transition-colors">
-              Already have an account? Sign in
+              {t("alreadyHaveAccount")} {t("signInLink")}
             </Link>
           </div>
         </div>
@@ -715,7 +600,7 @@ export default function WelcomePage() {
               <span className="font-bold text-slate-800">MySchoolspace</span>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed mb-4">
-              School management software built for Somaliland's 2-8-4-4 education system. Zaad &amp; e-Dahab integrated.
+              {t("footerTagline")}
             </p>
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-xs text-slate-500">
@@ -726,19 +611,18 @@ export default function WelcomePage() {
               </div>
               <div className="flex items-center gap-2 text-xs text-slate-500">
                 <MapPin className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
-                <span>Hargeisa, Somaliland</span>
+                <span>{lang === "so" ? "Hargeysa, Somaliland" : "Hargeisa, Somaliland"}</span>
               </div>
             </div>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Product</h4>
+            <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">{t("footerProduct")}</h4>
             <ul className="space-y-2">
               {[
-                { label: "Features", href: "#features" },
-                { label: "How Zaad/e-Dahab works", href: "#how-it-works" },
-                { label: "Reviews", href: "#testimonials" },
-                { label: "Register Your School", href: "/register" },
+                { label: t("features"), href: "#features" },
+                { label: t("reviews"), href: "#testimonials" },
+                { label: t("registerYourSchool"), href: "/register" },
               ].map(({ label, href }) => (
                 <li key={label}>
                   {href.startsWith("#") ? (
@@ -752,12 +636,12 @@ export default function WelcomePage() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Portals</h4>
+            <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">{t("footerPortals")}</h4>
             <ul className="space-y-2">
               {[
-                { label: "Admin Login", href: "/login" },
-                { label: "Principal Login", href: "/principal-login" },
-                { label: "Teacher Login", href: "/teacher-login" },
+                { label: t("adminCta"), href: "/login" },
+                { label: t("principalCta"), href: "/principal-login" },
+                { label: t("teacherCta"), href: "/teacher-login" },
               ].map(({ label, href }) => (
                 <li key={label}>
                   <Link href={href} className="text-sm text-slate-500 hover:text-slate-900 transition-colors">{label}</Link>
@@ -767,11 +651,11 @@ export default function WelcomePage() {
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Legal</h4>
+            <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">{t("footerLegal")}</h4>
             <ul className="space-y-2">
               {[
-                { label: "Privacy Policy", href: "/privacy-policy" },
-                { label: "Terms of Service", href: "/terms" },
+                { label: t("privacyPolicy"), href: "/privacy-policy" },
+                { label: t("termsOfService"), href: "/terms" },
               ].map(({ label, href }) => (
                 <li key={label}>
                   <Link href={href} className="text-sm text-slate-500 hover:text-slate-900 transition-colors">{label}</Link>
@@ -780,7 +664,7 @@ export default function WelcomePage() {
             </ul>
             <div className="mt-4 bg-slate-50 rounded-xl p-3 border border-slate-100">
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                MySchoolspace is a software provider. We do not process or hold school fees. Payments are handled by Telesom Zaad and Somtel e-Dahab.
+                {t("footerDisclaimer")}
               </p>
             </div>
           </div>
@@ -789,11 +673,11 @@ export default function WelcomePage() {
         <div className="border-t border-slate-100 py-4">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
             <p className="text-xs text-slate-400">
-              &copy; {new Date().getFullYear()} MySchoolspace. All rights reserved.
+              &copy; {new Date().getFullYear()} MySchoolspace. {t("allRightsReserved")}
             </p>
             <div className="flex gap-4 text-xs text-slate-400">
-              <Link href="/privacy-policy" className="hover:text-slate-700 transition-colors">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-slate-700 transition-colors">Terms of Service</Link>
+              <Link href="/privacy-policy" className="hover:text-slate-700 transition-colors">{t("privacyPolicy")}</Link>
+              <Link href="/terms" className="hover:text-slate-700 transition-colors">{t("termsOfService")}</Link>
             </div>
           </div>
         </div>
