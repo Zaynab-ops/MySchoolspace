@@ -9,14 +9,34 @@ import { Label } from "@/components/ui/label";
 import { GraduationCap, Loader2, Building2, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+const SOMALILAND_REGIONS = [
+  "Maroodi Jeex (Hargeisa)",
+  "Awdal (Borama)",
+  "Sahil (Berbera)",
+  "Togdheer (Burao)",
+  "Sanaag (Erigavo)",
+  "Sool (Las Anod)",
+];
+
+const SCHOOL_TYPES = [
+  "Primary School (Grades 1–8)",
+  "Secondary School (Grades 9–12)",
+  "Integrated Primary & Secondary",
+  "Nursery / Pre-Primary",
+  "Islamic School (Dugsi)",
+  "Vocational / Technical",
+];
+
 export default function RegisterPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const registerMutation = useRegisterSchool();
-  
+
   const [form, setForm] = useState({
     schoolName: "",
+    schoolType: "",
+    region: "",
     schoolAddress: "",
     schoolPhone: "",
     schoolEmail: "",
@@ -26,8 +46,9 @@ export default function RegisterPage() {
     confirmPassword: "",
   });
 
-  const update = (field: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+  const update = (field: string) => (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,11 +62,15 @@ export default function RegisterPage() {
       return;
     }
 
+    const address = [form.schoolType, form.region, form.schoolAddress]
+      .filter(Boolean)
+      .join(" · ");
+
     registerMutation.mutate(
       {
         data: {
           schoolName: form.schoolName,
-          schoolAddress: form.schoolAddress || undefined,
+          schoolAddress: address || undefined,
           schoolPhone: form.schoolPhone || undefined,
           schoolEmail: form.schoolEmail || undefined,
           adminName: form.adminName,
@@ -70,6 +95,11 @@ export default function RegisterPage() {
     );
   };
 
+  const selectClass =
+    "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background " +
+    "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 " +
+    "disabled:cursor-not-allowed disabled:opacity-50 text-foreground";
+
   return (
     <div className="min-h-[100dvh] flex items-center justify-center bg-muted/30 p-4">
       <Card className="w-full max-w-xl shadow-lg border-primary/10">
@@ -79,11 +109,12 @@ export default function RegisterPage() {
           </div>
           <CardTitle className="text-2xl font-bold tracking-tight">Register Your School</CardTitle>
           <CardDescription>
-            Set up your school and administrator account
+            Set up your school on MySchoolspace — built for Somaliland
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-6">
+
             {/* School Info */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground uppercase tracking-wide">
@@ -95,27 +126,63 @@ export default function RegisterPage() {
                   <Label htmlFor="schoolName">School Name <span className="text-destructive">*</span></Label>
                   <Input
                     id="schoolName"
-                    placeholder="e.g. Sunshine Primary School"
+                    placeholder="e.g. Rays of Light Academy"
                     required
                     value={form.schoolName}
                     onChange={update("schoolName")}
                   />
                 </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="schoolType">School Type <span className="text-destructive">*</span></Label>
+                    <select
+                      id="schoolType"
+                      required
+                      value={form.schoolType}
+                      onChange={update("schoolType")}
+                      className={selectClass}
+                    >
+                      <option value="">Select type...</option>
+                      {SCHOOL_TYPES.map((t) => (
+                        <option key={t} value={t}>{t}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="region">Region <span className="text-destructive">*</span></Label>
+                    <select
+                      id="region"
+                      required
+                      value={form.region}
+                      onChange={update("region")}
+                      className={selectClass}
+                    >
+                      <option value="">Select region...</option>
+                      {SOMALILAND_REGIONS.map((r) => (
+                        <option key={r} value={r}>{r}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
                 <div className="space-y-1.5">
-                  <Label htmlFor="schoolAddress">Address</Label>
+                  <Label htmlFor="schoolAddress">District / Street Address</Label>
                   <Input
                     id="schoolAddress"
-                    placeholder="e.g. 123 School Road, Nairobi"
+                    placeholder="e.g. Ahmed Dhagax District, Hargeisa"
                     value={form.schoolAddress}
                     onChange={update("schoolAddress")}
                   />
                 </div>
+
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label htmlFor="schoolPhone">Phone</Label>
                     <Input
                       id="schoolPhone"
-                      placeholder="+254700000000"
+                      placeholder="+252 63 0000000"
                       value={form.schoolPhone}
                       onChange={update("schoolPhone")}
                     />
@@ -125,7 +192,7 @@ export default function RegisterPage() {
                     <Input
                       id="schoolEmail"
                       type="email"
-                      placeholder="info@school.edu"
+                      placeholder="info@school.edu.so"
                       value={form.schoolEmail}
                       onChange={update("schoolEmail")}
                     />
@@ -145,7 +212,7 @@ export default function RegisterPage() {
                   <Label htmlFor="adminName">Your Full Name <span className="text-destructive">*</span></Label>
                   <Input
                     id="adminName"
-                    placeholder="e.g. John Kamau"
+                    placeholder="e.g. Khadija Maxamed"
                     required
                     value={form.adminName}
                     onChange={update("adminName")}
@@ -156,7 +223,7 @@ export default function RegisterPage() {
                   <Input
                     id="adminEmail"
                     type="email"
-                    placeholder="admin@school.edu"
+                    placeholder="admin@school.edu.so"
                     required
                     value={form.adminEmail}
                     onChange={update("adminEmail")}

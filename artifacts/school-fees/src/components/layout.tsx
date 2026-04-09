@@ -40,7 +40,7 @@ const NAV_GROUPS = [
       { href: "/fee-structures", label: "Fee Structures", icon: CreditCard },
       { href: "/invoices", label: "Invoices", icon: FileText },
       { href: "/payments", label: "Payments", icon: DollarSign },
-      { href: "/mpesa-reconcile", label: "M-Pesa Reconcile", icon: RefreshCw },
+      { href: "/mpesa-reconcile", label: "Mobile Money", icon: RefreshCw },
     ],
   },
   {

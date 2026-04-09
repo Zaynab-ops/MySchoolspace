@@ -22,8 +22,6 @@ import AcademicsPage from "@/pages/academics/index";
 import GradesPage from "@/pages/grades/index";
 import ReportCardPage from "@/pages/grades/report-card";
 import AuditLogsPage from "@/pages/audit-logs/index";
-import ParentLoginPage from "@/pages/parent-portal/login";
-import ParentDashboardPage from "@/pages/parent-portal/dashboard";
 import StudentDocumentsPage from "@/pages/students/documents";
 import MpesaReconcilePage from "@/pages/mpesa-reconcile/index";
 import SettingsPage from "@/pages/settings";
@@ -54,11 +52,6 @@ function Router() {
     <Switch>
       <Route path="/login" component={LoginPage} />
       <Route path="/register" component={RegisterPage} />
-
-      {/* Parent portal — no admin Layout */}
-      <Route path="/parent-login" component={ParentLoginPage} />
-      <Route path="/parent-portal/login" component={ParentLoginPage} />
-      <Route path="/parent-portal" component={ParentDashboardPage} />
 
       {/* Public welcome / landing page */}
       <Route path="/" component={WelcomePage} />

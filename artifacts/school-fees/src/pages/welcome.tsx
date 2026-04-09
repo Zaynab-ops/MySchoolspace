@@ -3,7 +3,7 @@ import {
   GraduationCap, Users, CreditCard, BookOpen, BarChart3, MessageSquare,
   ShieldCheck, ChevronRight, CheckCircle2, Smartphone, ClipboardList,
   Star, TrendingUp, Bell, FileText, DollarSign, UserCheck, Zap, ArrowRight,
-  Mail, MapPin, PhoneCall, CheckCheck,
+  Mail, MapPin, PhoneCall, CheckCheck, Calendar, Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -11,64 +11,77 @@ const features = [
   {
     icon: Users,
     title: "Student Management",
-    description: "Complete profiles with academic history, documents, and parent contacts — all in one place.",
+    description: "Complete student profiles with academic history, documents, and family contacts — all in one place, for every grade.",
   },
   {
     icon: CreditCard,
-    title: "Fee Collection via M-Pesa",
-    description: "STK Push prompts parents to pay directly from their phone. Money goes straight to your school's M-Pesa account — we just record the confirmation.",
+    title: "Zaad & e-Dahab Fee Collection",
+    description: "Record and reconcile school fee payments made via Telesom Zaad and Somtel e-Dahab. No more manual ledgers or missed payments.",
   },
   {
     icon: BookOpen,
-    title: "CBC Grading",
-    description: "Full CBC support from PP1 to Grade 12. EE, ME, AE, BE across all grade bands.",
+    title: "2-8-4-4 Curriculum Ready",
+    description: "Fully aligned to Somaliland's national education system. Manage grades from Primary to Secondary with the correct grade bands.",
   },
   {
     icon: BarChart3,
     title: "Reports & Analytics",
-    description: "Live dashboards on fee collection rates, academic performance, and class breakdowns.",
+    description: "Live dashboards on fee collection rates, academic performance, attendance, and class breakdowns — at a glance.",
+  },
+  {
+    icon: Download,
+    title: "Ministry Export",
+    description: "Generate attendance and grade reports formatted for Somaliland Ministry of Education submissions. One click, ready to submit.",
   },
   {
     icon: MessageSquare,
-    title: "Bulk SMS & WhatsApp",
-    description: "Send fee reminders and results to every parent in your school in under 30 seconds.",
+    title: "SMS & Bulk Alerts",
+    description: "Send fee reminders and results to every parent in your school in seconds — in English or Somali.",
+  },
+  {
+    icon: Calendar,
+    title: "Hijri Calendar Support",
+    description: "Track Islamic holidays, school events, and term dates alongside the Gregorian calendar — both displayed side by side.",
   },
   {
     icon: ShieldCheck,
     title: "Audit Logs",
-    description: "Every action is logged. Stay compliant and trace any change with a full audit trail.",
+    description: "Every action is logged. Stay compliant and trace any change with a full, tamper-proof audit trail.",
   },
 ];
 
 const highlights = [
   "Multi-school architecture — every school's data is fully isolated",
-  "M-Pesa STK Push for instant, reconciled fee collection",
+  "Zaad & e-Dahab merchant code reconciliation built in",
   "Report cards generated in seconds for any student or class",
-  "Parent portal for real-time fee and grade visibility",
+  "Ministry of Education export with one click",
   "Staff management with roles and attendance records",
+  "Hijri and Gregorian calendar support side by side",
   "Secure, cloud-hosted — accessible from any device, anywhere",
 ];
 
 const testimonials = [
   {
-    quote: "We used to spend 3 days every term chasing fee payments. With MySchoolspace, parents pay via M-Pesa and it's done.",
-    name: "Margaret Wangari",
-    title: "Principal, Greenfield Primary School",
-    initials: "MW",
+    quote: "Waxaan ku jirnay 3 maalmood sidii aan lacagta iskuugaarsiino. MySchoolspace, waalidiintu way ku bixiyaan Zaad oo dhamaaday.",
+    quoteen: "We used to spend 3 days chasing fee payments every term. With MySchoolspace, parents pay via Zaad and it's done instantly.",
+    name: "Khadija Maxamed",
+    title: "Principal, Rays of Light Academy, Hargeisa",
+    initials: "KM",
     color: "bg-blue-700",
   },
   {
-    quote: "The CBC report cards used to take us a week to prepare. Now I generate them in minutes for the entire school.",
-    name: "David Ochieng",
-    title: "Deputy Head, Sunrise Academy",
-    initials: "DO",
+    quote: "Warbixinnada ardayda ayaan ku samayn jirnay hal usbuuc. Hadda dhowr daqiiqo ayay qaadataa.",
+    quoteen: "Student report cards used to take us a full week to prepare. Now it takes a few minutes for the entire school.",
+    name: "Abdirahman Cumar",
+    title: "Deputy Head, Burao Central School",
+    initials: "AC",
     color: "bg-teal-700",
   },
   {
-    quote: "Parents actually call to thank us now — they love getting M-Pesa receipts and seeing grades online.",
-    name: "Grace Akinyi",
-    title: "School Administrator, Lakeside Junior",
-    initials: "GA",
+    quote: "The Ministry export alone saved us two full days of paperwork at the end of every term. This is the future.",
+    name: "Saado Xirsi",
+    title: "School Administrator, Berbera Primary School",
+    initials: "SX",
     color: "bg-indigo-700",
   },
 ];
@@ -80,19 +93,16 @@ function DashboardMockup() {
 
   return (
     <div className="w-full rounded-2xl overflow-hidden shadow-2xl border border-white/10 bg-slate-100 select-none">
-      {/* Window chrome */}
       <div className="h-8 bg-[#1e2330] flex items-center px-3 gap-1.5">
         <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
         <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
         <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
         <div className="flex-1 mx-4 h-4 bg-white/10 rounded text-[9px] text-slate-400 flex items-center px-2">
-          app.myschoolspace.co.ke
+          app.myschoolspace.so
         </div>
       </div>
 
-      {/* App shell */}
       <div className="flex h-[340px]">
-        {/* Sidebar */}
         <div className="w-36 bg-[#0f172a] flex flex-col py-3 px-2 flex-shrink-0">
           <div className="flex items-center gap-1.5 px-2 mb-5">
             <div className="w-5 h-5 rounded bg-blue-500 flex items-center justify-center flex-shrink-0">
@@ -122,7 +132,6 @@ function DashboardMockup() {
           ))}
         </div>
 
-        {/* Main content */}
         <div className="flex-1 bg-[#f8fafc] overflow-hidden">
           <div className="h-8 bg-white border-b border-slate-100 flex items-center justify-between px-3">
             <span className="text-[9px] font-semibold text-slate-700">Dashboard — 2026 Term 1</span>
@@ -139,17 +148,16 @@ function DashboardMockup() {
           </div>
 
           <div className="p-3 space-y-2.5 overflow-hidden">
-            {/* KPI cards */}
             <div className="grid grid-cols-4 gap-2">
               {[
-                { label: "Total Students", value: "342", sub: "+12 this term", icon: Users, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100" },
-                { label: "Fees Collected", value: "KES 1.2M", sub: "87% of target", icon: TrendingUp, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-100" },
-                { label: "Outstanding", value: "KES 178K", sub: "42 invoices", icon: FileText, color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-100" },
-                { label: "Active Staff", value: "28", sub: "All present", icon: UserCheck, color: "text-violet-600", bg: "bg-violet-50", border: "border-violet-100" },
+                { label: "Total Students", value: "287", sub: "+8 this term", icon: Users, color: "text-blue-600", bg: "bg-blue-50", border: "border-blue-100" },
+                { label: "Fees Collected", value: "$42,500", sub: "84% of target", icon: TrendingUp, color: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-100" },
+                { label: "Outstanding", value: "$8,100", sub: "31 invoices", icon: FileText, color: "text-orange-600", bg: "bg-orange-50", border: "border-orange-100" },
+                { label: "Active Staff", value: "22", sub: "All present", icon: UserCheck, color: "text-violet-600", bg: "bg-violet-50", border: "border-violet-100" },
               ].map(({ label, value, sub, icon: Icon, color, bg, border }) => (
                 <div key={label} className={`bg-white rounded-xl p-2 border ${border}`}>
                   <div className="flex items-center justify-between mb-1">
-                    <div className={`text-[7px] font-medium text-slate-500`}>{label}</div>
+                    <div className="text-[7px] font-medium text-slate-500">{label}</div>
                     <div className={`w-4 h-4 rounded ${bg} flex items-center justify-center`}>
                       <Icon className={`h-2.5 w-2.5 ${color}`} />
                     </div>
@@ -160,14 +168,12 @@ function DashboardMockup() {
               ))}
             </div>
 
-            {/* Chart + recent payments */}
             <div className="grid grid-cols-5 gap-2">
-              {/* Bar chart */}
               <div className="col-span-3 bg-white rounded-xl p-3 border border-slate-100">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[9px] font-semibold text-slate-700">Fee Collection Trend</span>
                   <div className="flex items-center gap-1 text-[7px] text-emerald-600 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded-full">
-                    <TrendingUp className="h-2 w-2" />+14% vs last term
+                    <TrendingUp className="h-2 w-2" />+11% vs last term
                   </div>
                 </div>
                 <div className="flex items-end gap-1 h-16">
@@ -183,20 +189,19 @@ function DashboardMockup() {
                 </div>
               </div>
 
-              {/* Recent payments */}
               <div className="col-span-2 bg-white rounded-xl p-2 border border-slate-100">
-                <div className="text-[9px] font-semibold text-slate-700 mb-2">M-Pesa Payments</div>
+                <div className="text-[9px] font-semibold text-slate-700 mb-2">Zaad Payments</div>
                 <div className="space-y-1.5">
                   {[
-                    { name: "J. Kamau", amount: "15,000", status: "Paid" },
-                    { name: "M. Wanjiku", amount: "7,500", status: "Partial" },
-                    { name: "D. Waweru", amount: "15,000", status: "Paid" },
-                    { name: "A. Omondi", amount: "12,000", status: "Paid" },
+                    { name: "A. Warsame", amount: "$150", status: "Paid" },
+                    { name: "F. Cilmi", amount: "$80", status: "Partial" },
+                    { name: "M. Xirsi", amount: "$150", status: "Paid" },
+                    { name: "I. Cabdi", amount: "$120", status: "Paid" },
                   ].map(({ name, amount, status }) => (
                     <div key={name} className="flex items-center justify-between">
                       <div>
                         <div className="text-[7.5px] font-medium text-slate-700">{name}</div>
-                        <div className="text-[6.5px] text-slate-400">KES {amount}</div>
+                        <div className="text-[6.5px] text-slate-400">{amount}</div>
                       </div>
                       <span className={`text-[6px] font-bold rounded-full px-1.5 py-0.5 ${
                         status === "Paid" ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
@@ -207,15 +212,14 @@ function DashboardMockup() {
               </div>
             </div>
 
-            {/* Grade bar */}
             <div className="bg-white rounded-xl p-2 border border-slate-100">
-              <div className="text-[8px] font-semibold text-slate-700 mb-1.5">Grade Distribution — Grade 4</div>
+              <div className="text-[8px] font-semibold text-slate-700 mb-1.5">Grade Distribution — Grade 5</div>
               <div className="flex gap-2">
                 {[
-                  { short: "EE", pct: 32, color: "bg-emerald-500", label: "Exceeds Expectation" },
-                  { short: "ME", pct: 45, color: "bg-blue-500", label: "Meets Expectation" },
-                  { short: "AE", pct: 18, color: "bg-yellow-400", label: "Approaches" },
-                  { short: "BE", pct: 5, color: "bg-red-400", label: "Below" },
+                  { short: "A", pct: 28, color: "bg-emerald-500", label: "Excellent" },
+                  { short: "B", pct: 42, color: "bg-blue-500", label: "Good" },
+                  { short: "C", pct: 22, color: "bg-yellow-400", label: "Average" },
+                  { short: "D", pct: 8, color: "bg-red-400", label: "Below Avg" },
                 ].map(({ short, pct, color, label }) => (
                   <div key={short} className="flex-1">
                     <div className="flex justify-between mb-0.5">
@@ -273,7 +277,6 @@ export default function WelcomePage() {
 
       {/* ── Hero ── */}
       <section className="relative overflow-hidden" style={{ background: "linear-gradient(135deg, #0c1445 0%, #0f2060 40%, #1a3a7a 70%, #1e4d8c 100%)" }}>
-        {/* Subtle grid pattern */}
         <div
           className="absolute inset-0 opacity-[0.04]"
           style={{
@@ -281,26 +284,26 @@ export default function WelcomePage() {
             backgroundSize: "40px 40px",
           }}
         />
-        {/* Glow blobs */}
         <div className="absolute top-0 right-0 w-[700px] h-[500px] rounded-full opacity-20 blur-3xl pointer-events-none" style={{ background: "radial-gradient(circle, #3b82f6 0%, transparent 70%)" }} />
         <div className="absolute bottom-0 left-0 w-[500px] h-[400px] rounded-full opacity-15 blur-3xl pointer-events-none" style={{ background: "radial-gradient(circle, #6366f1 0%, transparent 70%)" }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[300px] rounded-full opacity-10 blur-3xl pointer-events-none" style={{ background: "radial-gradient(ellipse, #22d3ee 0%, transparent 70%)" }} />
 
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-0">
 
-          {/* Badge row */}
           <div className="flex justify-center gap-3 mb-8 flex-wrap">
             <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-sm text-blue-100 font-medium backdrop-blur-sm">
-              <span>🇰🇪</span>
-              Built for Kenyan schools
+              <span>🇸🇴</span>
+              Built for Somaliland schools
             </div>
             <div className="inline-flex items-center gap-2 bg-green-500/20 border border-green-400/30 rounded-full px-4 py-1.5 text-sm text-green-200 font-medium backdrop-blur-sm">
               <Zap className="h-3.5 w-3.5 text-green-400" />
-              M-Pesa integrated
+              Zaad &amp; e-Dahab integrated
+            </div>
+            <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 rounded-full px-4 py-1.5 text-sm text-blue-100 font-medium backdrop-blur-sm">
+              <BookOpen className="h-3.5 w-3.5 text-blue-300" />
+              2-8-4-4 curriculum ready
             </div>
           </div>
 
-          {/* Headline */}
           <div className="text-center mb-6">
             <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-white leading-[1.05] tracking-tight mb-5">
               Run your school
@@ -310,12 +313,11 @@ export default function WelcomePage() {
               </span>
             </h1>
             <p className="text-lg sm:text-xl text-blue-200 max-w-2xl mx-auto leading-relaxed">
-              Less time chasing fees and filling registers.
-              More time on what actually matters: <span className="text-white font-semibold">teaching.</span>
+              The first school management system built specifically for Somaliland's{" "}
+              <span className="text-white font-semibold">2-8-4-4 education system.</span>
             </p>
           </div>
 
-          {/* CTA buttons */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-10">
             <Link href="/register">
               <Button
@@ -331,11 +333,10 @@ export default function WelcomePage() {
             </Link>
           </div>
 
-          {/* Stats row */}
           <div className="flex justify-center mb-12">
             <div className="inline-flex items-center gap-0 bg-white/5 border border-white/10 rounded-2xl overflow-hidden backdrop-blur-sm">
               {[
-                { value: "200+", label: "Schools onboarded" },
+                { value: "50+", label: "Schools onboarded" },
                 { value: "24 hrs", label: "Average setup time" },
                 { value: "4.9★", label: "Rated by administrators" },
               ].map(({ value, label }, i) => (
@@ -347,39 +348,35 @@ export default function WelcomePage() {
             </div>
           </div>
 
-          {/* Mockup with floating notification cards */}
           <div className="relative max-w-4xl mx-auto">
 
-            {/* Floating card — top left */}
             <div className="absolute -left-4 top-12 z-10 bg-white rounded-2xl shadow-2xl border border-slate-100 p-3 w-52 hidden lg:block">
               <div className="flex items-start gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-green-500 flex items-center justify-center flex-shrink-0">
                   <Smartphone className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-slate-800">M-Pesa Received</div>
-                  <div className="text-[9px] text-slate-500 mt-0.5">James Kamau · Grade 4</div>
-                  <div className="text-[13px] font-extrabold text-green-600 mt-1">KES 15,000</div>
+                  <div className="text-[10px] font-bold text-slate-800">Zaad Payment Received</div>
+                  <div className="text-[9px] text-slate-500 mt-0.5">Asad Warsame · Grade 5</div>
+                  <div className="text-[13px] font-extrabold text-green-600 mt-1">$150.00</div>
                   <div className="text-[8px] text-slate-400 mt-0.5">Invoice auto-reconciled ✓</div>
                 </div>
               </div>
             </div>
 
-            {/* Floating card — top right */}
             <div className="absolute -right-4 top-8 z-10 bg-white rounded-2xl shadow-2xl border border-slate-100 p-3 w-48 hidden lg:block">
               <div className="flex items-start gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-indigo-500 flex items-center justify-center flex-shrink-0">
-                  <FileText className="h-4 w-4 text-white" />
+                  <Download className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-slate-800">Report Card Ready</div>
-                  <div className="text-[9px] text-slate-500 mt-0.5">Grade 6 · 38 students</div>
-                  <div className="text-[9px] text-indigo-600 font-semibold mt-1">Generated in 4 seconds</div>
+                  <div className="text-[10px] font-bold text-slate-800">Ministry Export Ready</div>
+                  <div className="text-[9px] text-slate-500 mt-0.5">Term 1 · All grades</div>
+                  <div className="text-[9px] text-indigo-600 font-semibold mt-1">Generated in 3 seconds</div>
                 </div>
               </div>
             </div>
 
-            {/* Floating card — bottom left */}
             <div className="absolute -left-2 bottom-16 z-10 bg-white rounded-2xl shadow-2xl border border-slate-100 p-3 w-44 hidden lg:block">
               <div className="flex items-start gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-blue-500 flex items-center justify-center flex-shrink-0">
@@ -387,20 +384,18 @@ export default function WelcomePage() {
                 </div>
                 <div>
                   <div className="text-[10px] font-bold text-slate-800">SMS Sent</div>
-                  <div className="text-[9px] text-slate-500 mt-0.5">342 parents notified</div>
-                  <div className="text-[9px] text-blue-600 font-semibold mt-1">0.3 seconds flat</div>
+                  <div className="text-[9px] text-slate-500 mt-0.5">287 parents notified</div>
+                  <div className="text-[9px] text-blue-600 font-semibold mt-1">Somali &amp; English</div>
                 </div>
               </div>
             </div>
 
-            {/* The mockup itself */}
             <div className="relative z-0">
               <DashboardMockup />
             </div>
           </div>
         </div>
 
-        {/* Fade into next section */}
         <div className="h-20 bg-gradient-to-b from-transparent to-slate-50 mt-[-1px]" />
       </section>
 
@@ -412,10 +407,10 @@ export default function WelcomePage() {
               Everything your school needs
             </h2>
             <p className="text-slate-500 text-lg max-w-xl mx-auto">
-              From admission to graduation — one platform, zero paperwork.
+              From admission to graduation — one platform built for Somaliland, zero paperwork.
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map(({ icon: Icon, title, description }) => (
               <div
                 key={title}
@@ -436,7 +431,6 @@ export default function WelcomePage() {
       <section className="py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Left: visual card */}
             <div className="relative">
               <div className="bg-gradient-to-br from-blue-950 to-blue-800 rounded-3xl p-8 text-white shadow-2xl">
                 <div className="flex items-center gap-3 mb-6">
@@ -444,16 +438,16 @@ export default function WelcomePage() {
                     <GraduationCap className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <div className="font-bold">Greenfield Primary School</div>
-                    <div className="text-blue-300 text-xs">Academic Year 2026 · Term 1</div>
+                    <div className="font-bold">Rays of Light Academy</div>
+                    <div className="text-blue-300 text-xs">Academic Year 2026 · Term 1 · Hargeisa</div>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3 mb-6">
                   {[
-                    { label: "Total Students", value: "342" },
-                    { label: "Fees Collected", value: "KES 1.2M" },
-                    { label: "Collection Rate", value: "87%" },
-                    { label: "Active Staff", value: "28" },
+                    { label: "Total Students", value: "287" },
+                    { label: "Fees Collected", value: "$42,500" },
+                    { label: "Collection Rate", value: "84%" },
+                    { label: "Active Staff", value: "22" },
                   ].map(({ label, value }) => (
                     <div key={label} className="bg-white/10 rounded-xl p-3">
                       <div className="text-xl font-bold">{value}</div>
@@ -463,9 +457,9 @@ export default function WelcomePage() {
                 </div>
                 <div className="space-y-2">
                   {[
-                    "John Kamau — Grade 4 · KES 15,000 ✓",
-                    "Mary Wanjiku — Grade 4 · KES 7,500 (partial)",
-                    "Diana Waweru — Grade 9 · KES 15,000 ✓",
+                    "Asad Warsame — Grade 5 · $150 ✓ Zaad",
+                    "Faadumo Cilmi — Grade 5 · $80 (partial)",
+                    "Mustafe Xirsi — Grade 8 · $150 ✓ e-Dahab",
                   ].map((s) => (
                     <div key={s} className="text-xs text-blue-100 bg-white/10 rounded-lg px-3 py-2">
                       {s}
@@ -475,20 +469,19 @@ export default function WelcomePage() {
               </div>
               <div className="absolute -bottom-4 -right-4 bg-green-500 text-white text-xs font-bold rounded-xl px-4 py-2 shadow-lg flex items-center gap-2">
                 <Smartphone className="h-3.5 w-3.5" />
-                M-Pesa STK Push integrated
+                Zaad &amp; e-Dahab integrated
               </div>
             </div>
 
-            {/* Right: checklist */}
             <div>
               <h2 className="text-3xl font-bold text-slate-900 mb-3">
-                Built for Kenyan schools,
+                Built for Somaliland schools,
                 <br />
-                <span className="text-blue-900">CBC-ready from day one.</span>
+                <span className="text-blue-900">2-8-4-4 ready from day one.</span>
               </h2>
               <p className="text-slate-500 mb-8 leading-relaxed">
-                Whether you run a nursery or a senior secondary — MySchoolspace adapts
-                to your curriculum, your fee structures, and your workflows.
+                Whether you run a primary school or an integrated primary/secondary —
+                MySchoolspace adapts to Somaliland's curriculum, fee structures, and reporting requirements.
               </p>
               <ul className="space-y-3">
                 {highlights.map((item) => (
@@ -503,14 +496,14 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      {/* ── How STK Push works ── */}
+      {/* ── How Zaad/e-Dahab works ── */}
       <section id="how-it-works" className="py-20 bg-slate-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-slate-900 mb-3">How M-Pesa fee collection works</h2>
+            <h2 className="text-3xl font-bold text-slate-900 mb-3">How Zaad &amp; e-Dahab fee collection works</h2>
             <p className="text-slate-500 text-lg max-w-2xl mx-auto">
               We are a <strong className="text-slate-700">software provider</strong>, not a payment processor.
-              Money moves directly between parents and your school — we just make it effortless.
+              Money moves directly between parents and your school — we make reconciliation effortless.
             </p>
           </div>
 
@@ -527,22 +520,22 @@ export default function WelcomePage() {
                 step: "2",
                 icon: Smartphone,
                 color: "bg-green-100 text-green-700",
-                title: "Parent receives STK Push",
-                desc: "Safaricom sends a payment prompt directly to the parent's phone. They enter their M-Pesa PIN to confirm.",
+                title: "Parent pays via Zaad/e-Dahab",
+                desc: "Parent uses their Telesom Zaad or Somtel e-Dahab wallet to send payment to the school's merchant code.",
               },
               {
                 step: "3",
                 icon: PhoneCall,
                 color: "bg-indigo-100 text-indigo-700",
-                title: "Safaricom processes it",
-                desc: "Safaricom handles the entire transaction. Funds go directly to your school's registered M-Pesa Till or Paybill — we never touch the money.",
+                title: "Merchant code records it",
+                desc: "The mobile money provider processes the transaction and deposits funds directly into your school's registered merchant account.",
               },
               {
                 step: "4",
                 icon: CheckCheck,
                 color: "bg-emerald-100 text-emerald-700",
                 title: "Invoice auto-reconciled",
-                desc: "MySchoolspace receives the payment confirmation and instantly marks the invoice paid. No manual entry needed.",
+                desc: "MySchoolspace reads the merchant statement and instantly marks the invoice paid. No manual entry needed.",
               },
             ].map(({ step, icon: Icon, color, title, desc }) => (
               <div key={step} className="relative">
@@ -569,8 +562,8 @@ export default function WelcomePage() {
             <ShieldCheck className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
             <p className="text-sm text-blue-800 leading-relaxed">
               <strong>Important:</strong> MySchoolspace does not hold, process, or intermediate any school fees.
-              All payments are processed by Safaricom's M-Pesa platform and deposited directly into your school's account.
-              We simply facilitate the request and record the confirmation.
+              All payments are processed by Telesom Zaad or Somtel e-Dahab and deposited directly into your school's merchant account.
+              We simply facilitate reconciliation and record keeping.
             </p>
           </div>
         </div>
@@ -586,17 +579,20 @@ export default function WelcomePage() {
                 <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
               ))}
             </div>
-            <p className="text-slate-500">Rated 4.9/5 by school administrators across Kenya</p>
+            <p className="text-slate-500">Rated 4.9/5 by school administrators across Somaliland</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
-            {testimonials.map(({ quote, name, title, initials, color }) => (
+            {testimonials.map(({ quote, quoteen, name, title, initials, color }) => (
               <div key={name} className="bg-white rounded-2xl border border-slate-100 p-6 flex flex-col gap-4">
                 <div className="flex gap-0.5">
                   {[...Array(5)].map((_, i) => (
                     <Star key={i} className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
                   ))}
                 </div>
-                <p className="text-slate-600 text-sm leading-relaxed flex-1">"{quote}"</p>
+                <p className="text-slate-700 text-sm leading-relaxed font-medium">"{quote}"</p>
+                {quoteen && (
+                  <p className="text-slate-400 text-xs leading-relaxed italic">"{quoteen}"</p>
+                )}
                 <div className="flex items-center gap-3 pt-2 border-t border-slate-50">
                   <div className={`w-9 h-9 rounded-full ${color} flex items-center justify-center flex-shrink-0`}>
                     <span className="text-xs font-bold text-white">{initials}</span>
@@ -612,12 +608,12 @@ export default function WelcomePage() {
         </div>
       </section>
 
-      {/* ── Three portals ── */}
-      <section id="portals" className="py-16 bg-white">
+      {/* ── Portals ── */}
+      <section id="portals" className="py-16 bg-slate-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
             <h2 className="text-2xl font-bold text-slate-900">One platform, three portals</h2>
-            <p className="text-slate-500 mt-2">Different access levels for every stakeholder in your school</p>
+            <p className="text-slate-500 mt-2">Different access levels for every role in your school</p>
           </div>
           <div className="grid sm:grid-cols-3 gap-6">
             {[
@@ -625,30 +621,30 @@ export default function WelcomePage() {
                 icon: ClipboardList,
                 role: "School Admin",
                 color: "bg-blue-900",
-                description: "Full access — students, staff, grades, fees, SMS, reports, and audit logs.",
+                description: "Full access — students, staff, grades, fees, SMS, reports, Ministry exports, and audit logs.",
                 cta: "Admin Login",
                 href: "/login",
+              },
+              {
+                icon: ShieldCheck,
+                role: "Principal / Headteacher",
+                color: "bg-purple-700",
+                description: "School-wide overview — student counts, staff list, attendance, and academic performance at a glance.",
+                cta: "Principal Login",
+                href: "/principal-login",
               },
               {
                 icon: BookOpen,
                 role: "Teacher / Staff",
                 color: "bg-indigo-700",
-                description: "Enter grades, view class lists, submit reports, and track student progress.",
+                description: "Enter grades, view class lists, submit reports, manage assignments, and track student progress.",
                 cta: "Teacher Login",
                 href: "/teacher-login",
-              },
-              {
-                icon: Users,
-                role: "Parent",
-                color: "bg-teal-700",
-                description: "Check your child's fee balance, view report cards, and receive school updates.",
-                cta: "Parent Portal",
-                href: "/parent-login",
               },
             ].map(({ icon: Icon, role, color, description, cta, href }) => (
               <div
                 key={role}
-                className="bg-slate-50 rounded-2xl border border-slate-100 p-6 flex flex-col gap-4 hover:shadow-md transition-shadow"
+                className="bg-white rounded-2xl border border-slate-100 p-6 flex flex-col gap-4 hover:shadow-md transition-shadow"
               >
                 <div className={`w-11 h-11 rounded-xl ${color} flex items-center justify-center`}>
                   <Icon className="h-5 w-5 text-white" />
@@ -680,8 +676,8 @@ export default function WelcomePage() {
             Ready to modernise your school?
           </h2>
           <p className="text-blue-200 text-lg mb-8 max-w-xl mx-auto">
-            Join 200+ schools across Kenya already saving hours every week on admin,
-            fees, and parent communication.
+            Join schools across Somaliland already saving hours every week on admin,
+            fees, and Ministry reporting.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link href="/register">
@@ -699,9 +695,7 @@ export default function WelcomePage() {
 
       {/* ── Footer ── */}
       <footer className="border-t border-slate-100 bg-white">
-        {/* Main footer */}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* Brand */}
           <div className="lg:col-span-1">
             <div className="flex items-center gap-2 mb-3">
               <div className="bg-blue-900 w-8 h-8 rounded-lg flex items-center justify-center">
@@ -710,29 +704,28 @@ export default function WelcomePage() {
               <span className="font-bold text-slate-800">MySchoolspace</span>
             </div>
             <p className="text-xs text-slate-500 leading-relaxed mb-4">
-              School management software built for Kenyan schools. CBC-ready, M-Pesa integrated.
+              School management software built for Somaliland's 2-8-4-4 education system. Zaad &amp; e-Dahab integrated.
             </p>
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-xs text-slate-500">
                 <Mail className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
-                <a href="mailto:hello@myschoolspace.co.ke" className="hover:text-blue-700 transition-colors">
-                  hello@myschoolspace.co.ke
+                <a href="mailto:hello@myschoolspace.so" className="hover:text-blue-700 transition-colors">
+                  hello@myschoolspace.so
                 </a>
               </div>
               <div className="flex items-center gap-2 text-xs text-slate-500">
                 <MapPin className="h-3.5 w-3.5 text-slate-400 flex-shrink-0" />
-                <span>Nairobi, Kenya</span>
+                <span>Hargeisa, Somaliland</span>
               </div>
             </div>
           </div>
 
-          {/* Product */}
           <div>
             <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Product</h4>
             <ul className="space-y-2">
               {[
                 { label: "Features", href: "#features" },
-                { label: "How STK Push works", href: "#how-it-works" },
+                { label: "How Zaad/e-Dahab works", href: "#how-it-works" },
                 { label: "Reviews", href: "#testimonials" },
                 { label: "Register Your School", href: "/register" },
               ].map(({ label, href }) => (
@@ -747,14 +740,13 @@ export default function WelcomePage() {
             </ul>
           </div>
 
-          {/* Portals */}
           <div>
             <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Portals</h4>
             <ul className="space-y-2">
               {[
                 { label: "Admin Login", href: "/login" },
+                { label: "Principal Login", href: "/principal-login" },
                 { label: "Teacher Login", href: "/teacher-login" },
-                { label: "Parent Portal", href: "/parent-login" },
               ].map(({ label, href }) => (
                 <li key={label}>
                   <Link href={href} className="text-sm text-slate-500 hover:text-slate-900 transition-colors">{label}</Link>
@@ -763,7 +755,6 @@ export default function WelcomePage() {
             </ul>
           </div>
 
-          {/* Legal */}
           <div>
             <h4 className="text-xs font-semibold text-slate-700 uppercase tracking-wider mb-3">Legal</h4>
             <ul className="space-y-2">
@@ -778,13 +769,12 @@ export default function WelcomePage() {
             </ul>
             <div className="mt-4 bg-slate-50 rounded-xl p-3 border border-slate-100">
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                MySchoolspace is a software provider. We do not process or hold school fees. Payments are handled by Safaricom M-Pesa.
+                MySchoolspace is a software provider. We do not process or hold school fees. Payments are handled by Telesom Zaad and Somtel e-Dahab.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Bottom bar */}
         <div className="border-t border-slate-100 py-4">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
             <p className="text-xs text-slate-400">
